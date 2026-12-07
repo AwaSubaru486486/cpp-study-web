@@ -154,6 +154,7 @@
 .icon-pill-btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
   min-height: 34px;
   padding: 6px 12px;
@@ -3080,6 +3081,8 @@
   .topbar-actions .icon-circle-btn {
     width: 44px;
     height: 44px;
+    min-width: 44px;
+    min-height: 44px;
     padding: 0;
   }
 
@@ -3240,6 +3243,13 @@
 /* ===== Coarse Pointer Touch Targets (≥44px) ===== */
 @media (max-width: 560px), (hover: none) and (pointer: coarse) {
   .icon-pill-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .icon-pill-btn.icon-circle-btn {
+    width: 44px;
+    height: 44px;
     min-width: 44px;
     min-height: 44px;
   }

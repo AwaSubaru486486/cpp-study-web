@@ -3,6 +3,8 @@ import {
   ALL_QUESTIONS, CHOICE_QUESTIONS, CODING_QUESTIONS, getMockPaperById, getQuestionById,
   getQuestionsByChapter, MOCK_PAPERS,
 } from '../src/data/questions';
+import { CHOICE_QUESTIONS as ORIGINAL_CHOICE_QUESTIONS } from '../src/data/questions/choice';
+import { CODING_QUESTIONS as ORIGINAL_CODING_QUESTIONS } from '../src/data/questions/coding';
 import { ROADMAP_DAYS } from '../src/data/roadmap';
 import { scoreCodingRubric, validateQuestionBank } from '../src/engine';
 import type { ChapterId, LabId } from '../src/types';
@@ -17,6 +19,8 @@ describe('真实题库与冲刺计划', () => {
     expect(CHOICE_QUESTIONS.length).toBeGreaterThanOrEqual(60);
     expect(CODING_QUESTIONS.length).toBeGreaterThanOrEqual(16);
     expect(ALL_QUESTIONS).toHaveLength(CHOICE_QUESTIONS.length + CODING_QUESTIONS.length);
+    expect(CHOICE_QUESTIONS.slice(0, ORIGINAL_CHOICE_QUESTIONS.length)).toEqual(ORIGINAL_CHOICE_QUESTIONS);
+    expect(CODING_QUESTIONS.slice(0, ORIGINAL_CODING_QUESTIONS.length)).toEqual(ORIGINAL_CODING_QUESTIONS);
     expect(validateQuestionBank(ALL_QUESTIONS, MOCK_PAPERS)).toEqual([]);
     for (const chapter of chapters) {
       const questions = getQuestionsByChapter(chapter);
@@ -54,38 +58,108 @@ describe('真实题库与冲刺计划', () => {
       expect(question.pitfalls.length).toBeGreaterThan(0);
       expect(question.rubric.length).toBeGreaterThanOrEqual(3);
       expect(question.rubric.length).toBeLessThanOrEqual(6);
-      expect(question.modelAnswer).toMatch(question.chapterId === 'ch12' ? /\S[ \t]+-- \S/ : /\S[ \t]+\/\/ \S/);
+      expect(question.modelAnswer).toMatch(question.id === 'ch12-c01' ? /\S[ \t]+-- \S/ : /\S[ \t]+\/\/ \S/);
+      if (question.sourceTag === 'homework' || question.sourceTag === 'past-exam') {
+        expect(question.thinkingSteps?.length).toBeGreaterThanOrEqual(3);
+        expect(question.thinkingSteps?.length).toBeLessThanOrEqual(5);
+        expect(question.thinkingSteps?.every((step) => step.trim().length > 0)).toBe(true);
+        expect(question.codingCategory).toBeDefined();
+        expect(question.answerMode).toBeDefined();
+        if (question.codingCategory === 'read-output') {
+          expect(question.answerMode).toBe('output-trace');
+          expect(question.starterCode).toBeTruthy();
+        }
+        if (question.codingCategory === 'design' || question.codingCategory === 'comprehensive') {
+          expect(question.relatedChapters?.length).toBeGreaterThanOrEqual(3);
+          expect(question.relatedChapters?.every((id) => chapters.includes(id))).toBe(true);
+        }
+        if (question.codingCategory === 'comprehensive') {
+          expect(question.answerMode).toBe('pseudocode-guided');
+          expect(question.guiLayout).toMatch(/^\+[-+]+\+\n\|/);
+        }
+      }
     }
   });
 
-  it('两套 100 分模拟卷的题目互异、引用有效并严格按 30/70 分配置', () => {
-    expect(MOCK_PAPERS.map(({ id }) => id)).toEqual(['mock-1', 'mock-2']);
-    expect(getMockPaperById('mock-3')).toBeUndefined();
+  it('完整收录原编号的 19 道真题并按新卷面统一配分', () => {
+    const expectedByCategory = {
+      programming: ['编程题', [1, 2, 3, 4, 5, 8, 15, 16, 17], 10],
+      'read-output': ['编程题', [6, 7], 10],
+      design: ['设计题', [1, 2, 3, 4, 5], 20],
+      comprehensive: ['综合题', [1, 2, 5], 30],
+    } as const;
+    const pastExams = CODING_QUESTIONS.filter(({ sourceTag }) => sourceTag === 'past-exam');
+    expect(pastExams).toHaveLength(19);
+    for (const [category, [label, numbers, points]] of Object.entries(expectedByCategory)) {
+      const questions = pastExams.filter(({ codingCategory }) => codingCategory === category);
+      expect(questions.map(({ pptRef }) => pptRef)).toEqual(numbers.map((number) => `真题示例 · ${label} ${number}`));
+      for (const question of questions) {
+        expect(question.id).toMatch(new RegExp(`^exam-${question.chapterId}-c\\d{2}$`));
+        expect(scoreCodingRubric(question, []).totalPoints).toBe(points);
+      }
+    }
+  });
+
+  it('收录 22 道作业选择和 48 道大题，合并或跳过指定的重复题', () => {
+    const choices = CHOICE_QUESTIONS.filter(({ sourceTag }) => sourceTag === 'homework');
+    const coding = CODING_QUESTIONS.filter(({ sourceTag }) => sourceTag === 'homework');
+    expect(choices).toHaveLength(22);
+    expect(coding).toHaveLength(48);
+    for (const question of [...choices, ...coding]) {
+      const letter = question.type === 'choice' ? 'q' : 'c';
+      expect(question.id).toMatch(new RegExp(`^hw-${question.chapterId}-${letter}\\d{2}$`));
+      expect(question.pptRef).toBeTruthy();
+      expect(question.pptRef).not.toMatch(/串口通信作业|导论作业 · 第 [13] 题|复习基础练习2 · 第 3 题/);
+    }
+    expect(coding.filter(({ pptRef }) => pptRef?.includes('程序基础.docx · 第 3 题')).map(({ id }) => id))
+      .toEqual(['hw-ch02-c03']);
+    expect(coding.filter(({ pptRef }) => pptRef?.includes('继承.docx · 第 5 题')).map(({ id }) => id))
+      .toEqual(['hw-ch08-c02']);
+  });
+
+  it('三套 100 分模拟卷的题目互异且严格按 20/30/20/30 分配置', () => {
+    expect(MOCK_PAPERS.map(({ id }) => id)).toEqual(['mock-1', 'mock-2', 'mock-3']);
+    expect(getMockPaperById('mock-4')).toBeUndefined();
+    expect(MOCK_PAPERS.map(({ sections }) => sections?.designIds)).toEqual([
+      ['exam-ch08-c01'], ['exam-ch08-c04'], ['exam-ch08-c03'],
+    ]);
+    expect(MOCK_PAPERS.map(({ sections }) => sections?.comprehensiveIds)).toEqual([
+      ['exam-ch12-c01'], ['exam-ch12-c02'], ['exam-ch12-c05'],
+    ]);
     const seen = new Set<string>();
     for (const paper of MOCK_PAPERS) {
       expect(getMockPaperById(paper.id)).toBe(paper);
-      expect(paper.choiceIds).toHaveLength(15);
-      expect(paper.choicePointsEach * paper.choiceIds.length).toBe(30);
-      expect(paper.codingIds).toHaveLength(6);
+      expect(paper.durationMinutes).toBe(120);
+      expect(paper.choiceIds).toHaveLength(10);
+      expect(paper.choicePointsEach).toBe(2);
+      expect(paper.codingIds).toHaveLength(5);
       for (const id of [...paper.choiceIds, ...paper.codingIds]) {
         expect(seen.has(id)).toBe(false);
         seen.add(id);
       }
-      expect(paper.choiceIds.map((id) => getQuestionById(id)?.type)).toEqual(Array(15).fill('choice'));
-      const codingTotal = paper.codingIds.reduce((total, id) => {
+      expect(paper.choiceIds.map((id) => getQuestionById(id)?.type)).toEqual(Array(10).fill('choice'));
+      const sections = paper.sections;
+      if (!sections) throw new Error('缺少模拟卷分节 ' + paper.id);
+      expect(sections.programmingIds).toHaveLength(3);
+      expect(sections.designIds).toHaveLength(1);
+      expect(sections.comprehensiveIds).toHaveLength(1);
+      expect(paper.codingIds).toEqual([...sections.programmingIds, ...sections.designIds, ...sections.comprehensiveIds]);
+      const codingScores = paper.codingIds.map((id) => {
         const question = getQuestionById(id);
         if (question?.type !== 'coding') throw new Error('非法编程题 ID ' + id);
-        return total + scoreCodingRubric(question, []).totalPoints;
-      }, 0);
-      expect(codingTotal).toBe(70);
+        return scoreCodingRubric(question, []).totalPoints;
+      });
+      expect(codingScores).toEqual([10, 10, 10, 20, 30]);
       expect(paper.totalPoints).toBe(100);
     }
+    expect(seen.size).toBe(45);
   });
 
   it('路线共 20 天，首 12 天按章学习，实验室与模拟卷引用合法', () => {
     expect(ROADMAP_DAYS.map(({ day }) => day)).toEqual(Array.from({ length: 20 }, (_, i) => i + 1));
     expect(ROADMAP_DAYS.slice(0, 12).map(({ chapterIds }) => chapterIds)).toEqual(chapters.map((id) => [id]));
-    expect(ROADMAP_DAYS.flatMap(({ mockPaperId }) => mockPaperId ? [mockPaperId] : [])).toEqual(['mock-1', 'mock-2']);
+    expect(ROADMAP_DAYS.flatMap(({ mockPaperId, day }) => mockPaperId ? [[day, mockPaperId]] : []))
+      .toEqual([[17, 'mock-1'], [18, 'mock-2'], [19, 'mock-3']]);
     for (const day of ROADMAP_DAYS) {
       expect(day.chapterIds.length).toBeGreaterThan(0);
       expect(day.chapterIds.every((id) => chapters.includes(id))).toBe(true);

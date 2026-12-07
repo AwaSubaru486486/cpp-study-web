@@ -4,10 +4,11 @@ import {
 } from '../src/data/chapterCatalog';
 import { CHAPTERS, getAdjacentSections } from '../src/data/chapters';
 import {
-  countCurrentMistakes, PPT_ORIGINAL_QUESTION_COUNT, QUESTION_IDS_BY_CHAPTER,
+  countCurrentMistakes, EXAM_VARIANT_QUESTION_COUNT, HOMEWORK_QUESTION_COUNT, MOCK_PAPER_COUNT,
+  PAST_EXAM_QUESTION_COUNT, PPT_ORIGINAL_QUESTION_COUNT, QUESTION_IDS_BY_CHAPTER,
   TOTAL_QUESTION_COUNT, VALID_QUESTION_ID_SET,
 } from '../src/data/questionCatalog';
-import { ALL_QUESTIONS, getQuestionsByChapter } from '../src/data/questions';
+import { ALL_QUESTIONS, getQuestionsByChapter, MOCK_PAPERS } from '../src/data/questions';
 import { TRACER_IDS } from '../src/data/tracerCatalog';
 import { CODE_TRACER_SCENES } from '../src/data/tracers';
 import { getMistakeQueue } from '../src/engine/quiz';
@@ -52,7 +53,16 @@ describe('轻量目录与完整数据', () => {
       expect(QUESTION_IDS_BY_CHAPTER[id]).toEqual(getQuestionsByChapter(id).map((question) => question.id));
     }
     expect(TOTAL_QUESTION_COUNT).toBe(ALL_QUESTIONS.length);
-    expect(PPT_ORIGINAL_QUESTION_COUNT).toBe(ALL_QUESTIONS.filter((item) => item.sourceTag === 'ppt-original').length);
+    const sources = {
+      'ppt-original': PPT_ORIGINAL_QUESTION_COUNT,
+      'exam-variant': EXAM_VARIANT_QUESTION_COUNT,
+      homework: HOMEWORK_QUESTION_COUNT,
+      'past-exam': PAST_EXAM_QUESTION_COUNT,
+    };
+    for (const [source, count] of Object.entries(sources)) {
+      expect(count).toBe(ALL_QUESTIONS.filter((question) => question.sourceTag === source).length);
+    }
+    expect(MOCK_PAPER_COUNT).toBe(MOCK_PAPERS.length);
   });
 
   it('导航的错题计数保留旧记录、手动成员状态与有效题号校验', () => {

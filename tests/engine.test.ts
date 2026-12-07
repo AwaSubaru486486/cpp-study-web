@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CHOICE_QUESTIONS, CODING_QUESTIONS, MOCK_PAPERS } from '../src/data/questions';
+import { ALL_QUESTIONS, CHOICE_QUESTIONS, CODING_QUESTIONS, MOCK_PAPERS } from '../src/data/questions';
 import {
   FIXED_EXAM_DATE, FIXED_EXAM_TARGET_ISO, filterQuestions, getChapterProgress, getDaysUntilExam,
   getExamCountdown, getMistakeQueue, gradeChoiceQuestion,
@@ -49,6 +49,24 @@ describe('题目与学习进度', () => {
     expect(gradeChoiceQuestion(first, first.answerIndex)).toEqual({ correct: true, recommendedStatus: 'mastered' });
     expect(gradeChoiceQuestion(first, 8)).toEqual({ correct: false, recommendedStatus: 'mistake' });
     expect(gradeChoiceQuestion(first, 0).correct).toBe(false);
+  });
+
+  it('大题细分兼容旧题、排除选择题，并检索思维步骤和界面草图', () => {
+    const legacy = CODING_QUESTIONS[0];
+    const trace = { ...legacy, id: 'trace', codingCategory: 'read-output' } as const;
+    const comprehensive = {
+      ...legacy, id: 'sample-gui', codingCategory: 'comprehensive', sourceTag: 'past-exam',
+      thinkingSteps: ['汇总设备状态'], guiLayout: '| 告警台 |',
+    } as const satisfies typeof legacy;
+    const questions = [first, legacy, trace, comprehensive];
+    expect(filterQuestions(questions, { codingCategory: 'all' }, {})).toEqual(questions);
+    expect(filterQuestions(questions, { codingCategory: 'programming' }, {})).toEqual([legacy]);
+    expect(filterQuestions(questions, { codingCategory: 'read-output' }, {})).toEqual([trace]);
+    expect(filterQuestions(questions, { type: 'choice', codingCategory: 'programming' }, {})).toEqual([]);
+    expect(filterQuestions(questions, {
+      type: 'coding', codingCategory: 'comprehensive', sourceTag: 'past-exam', search: '设备状态 告警台',
+    }, {})).toEqual([comprehensive]);
+    expect(searchAllContent('告警台', [], questions)).toContainEqual(expect.objectContaining({ id: comprehensive.id }));
   });
 
   it('采分不重复计入勾选，正确处理 85%、50% 和零分边界', () => {
@@ -140,6 +158,37 @@ describe('全局搜索与题库校验', () => {
       expect.stringContaining('重复'), expect.stringContaining('章节无效'), expect.stringContaining('HTML 转义'),
       expect.stringContaining('索引无效'), expect.stringContaining('采分点无效'), expect.stringContaining('引用无效'),
       expect.stringContaining('总分无效'),
+    ]));
+  });
+
+  it('校验独立分节的题型、单题分值、顺序、题号和 ID', () => {
+    const paper = MOCK_PAPERS[0];
+    const sections = paper.sections;
+    if (!sections) throw new Error('缺少分节');
+    const [firstProgram, secondProgram, thirdProgram] = sections.programmingIds;
+    const alteredQuestions = ALL_QUESTIONS.map((question) => {
+      if (question.type !== 'coding') return question;
+      if (question.id === firstProgram) {
+        return { ...question, rubric: question.rubric.map((point, i) => ({ ...point, points: point.points + Number(i === 0) })) };
+      }
+      if (question.id === secondProgram) {
+        return { ...question, rubric: question.rubric.map((point, i) => ({ ...point, points: point.points - Number(i === 0) })) };
+      }
+      return question;
+    });
+    expect(validateQuestionBank(alteredQuestions, [paper])).toEqual([
+      expect.stringContaining('分值无效：' + firstProgram), expect.stringContaining('分值无效：' + secondProgram),
+    ]);
+    expect(validateQuestionBank(ALL_QUESTIONS, [{ ...paper, sections: undefined }])).toContain('mock-1 缺少有效的分节配置');
+    const invalid = {
+      ...paper, id: ' ', subtitle: '&#00060;',
+      codingIds: [sections.designIds[0], secondProgram, thirdProgram, sections.designIds[0], first.id],
+      sections: { ...sections, programmingIds: [sections.designIds[0], secondProgram, thirdProgram] },
+    };
+    expect(validateQuestionBank(ALL_QUESTIONS, [paper, paper, invalid])).toEqual(expect.arrayContaining([
+      '试卷 ID 无效或重复：mock-1', '试卷 ID 无效或重复： ', '  含重复题目',
+      expect.stringContaining('引用无效：' + first.id), expect.stringContaining('题型或分值无效：' + sections.designIds[0]),
+      expect.stringContaining('大题顺序'), expect.stringContaining('HTML 转义'),
     ]));
   });
 });

@@ -82,19 +82,19 @@ export const ROADMAP_DAYS: RoadmapDay[] = [
     tasks: ['默写 TCP 服务端的 API 顺序和错误收尾', '按联合主键写 SQL 增删改，补一条 JOIN', '快速复盘串口引脚、IPv4 掩码、tagMSG 和两种 E-R 基数'],
   },
   {
-    day: 17, phase: 'sprint', phaseLabel: '考前冲刺', chapterIds: ['ch01', 'ch02', 'ch04', 'ch05', 'ch08', 'ch09'],
-    mockPaperId: 'mock-1', title: '闭卷限时模拟一', focus: '按 120 分钟完整作答，交卷后核对每条编程采分点。', estimatedMinutes: 145,
-    tasks: ['完成全真模拟卷一', '将错题归入错题本或待二刷', '记录卡住最久的程序题和具体卡点'],
+    day: 17, phase: 'sprint', phaseLabel: '考前冲刺', chapterIds: ['ch03', 'ch05', 'ch08', 'ch10', 'ch11', 'ch12'],
+    mockPaperId: 'mock-1', title: '闭卷限时模拟一', focus: '按 120 分钟完成四部分，交卷后核对各道大题的采分点。', estimatedMinutes: 145,
+    tasks: ['完成全真模拟卷一', '将错题归入错题本或待二刷', '复盘图书馆继承关系和智慧农业的采集链路'],
   },
   {
-    day: 18, phase: 'sprint', phaseLabel: '考前冲刺', chapterIds: ['ch05', 'ch06', 'ch07', 'ch10', 'ch11', 'ch12'],
-    mockPaperId: 'mock-2', title: '闭卷限时模拟二', focus: '按 120 分钟完成工程与面向对象综合题。', estimatedMinutes: 145,
-    tasks: ['完成全真模拟卷二', '比较两份卷子的得分项和耗时', '重新默写所有漏掉的关键语句'],
+    day: 18, phase: 'sprint', phaseLabel: '考前冲刺', chapterIds: ['ch03', 'ch05', 'ch08', 'ch09', 'ch11', 'ch12'],
+    mockPaperId: 'mock-2', title: '闭卷限时模拟二', focus: '按 120 分钟完成四部分，复盘传感器节点和病房数据的处理。', estimatedMinutes: 145,
+    tasks: ['完成全真模拟卷二', '比较两份卷子的得分项和耗时', '重新默写漏掉的关键语句'],
   },
   {
     day: 19, phase: 'sprint', phaseLabel: '考前冲刺', chapterIds: ['ch01', 'ch02', 'ch03', 'ch04', 'ch05', 'ch06', 'ch07', 'ch08', 'ch09', 'ch10', 'ch11', 'ch12'],
-    title: '错题清零', focus: '按错题优先级二刷，复答后用采分点确认掌握。', estimatedMinutes: 90,
-    tasks: ['先重做两套模拟卷中失分最多的题', '按错题本优先级完成剩余错题和待二刷题', '为每道仍未掌握的题写一句需要修正的判断'],
+    mockPaperId: 'mock-3', title: '闭卷限时模拟三', focus: '按 120 分钟完成四部分，复答三套卷中失分最多的题。', estimatedMinutes: 145,
+    tasks: ['完成全真模拟卷三', '复盘工程质量检查和信号配时', '按错题优先级重答，确认容易遗漏的采分点'],
   },
   {
     day: 20, phase: 'sprint', phaseLabel: '考前冲刺', chapterIds: ['ch01', 'ch02', 'ch03', 'ch04', 'ch05', 'ch06', 'ch07', 'ch08', 'ch09', 'ch10', 'ch11', 'ch12'],

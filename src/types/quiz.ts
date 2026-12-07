@@ -1,10 +1,14 @@
 import type { ChapterId } from './course';
 
-export type QuestionSourceTag = 'ppt-original' | 'exam-variant';
+export type QuestionSourceTag = 'ppt-original' | 'exam-variant' | 'homework' | 'past-exam';
 
 export type QuestionMasteryStatus = 'unseen' | 'mastered' | 'mistake' | 'review';
 
 export type QuestionType = 'choice' | 'coding';
+
+export type CodingCategory = 'programming' | 'read-output' | 'design' | 'comprehensive';
+
+export type CodingAnswerMode = 'code' | 'pseudocode-guided' | 'output-trace';
 
 export interface ChoiceQuestion {
   id: string;
@@ -41,6 +45,11 @@ export interface CodingQuestion {
   explanation: string;
   rubric: RubricPoint[];
   pitfalls: string[];
+  codingCategory?: CodingCategory;
+  relatedChapters?: ChapterId[];
+  thinkingSteps?: string[];
+  answerMode?: CodingAnswerMode;
+  guiLayout?: string;
   sourceTag: QuestionSourceTag;
   pptRef?: string;
   stars: 1 | 2 | 3 | 4 | 5;
@@ -57,11 +66,17 @@ export interface MockExamPaper {
   choicePointsEach: number;
   choiceIds: string[];
   codingIds: string[];
+  sections?: {
+    programmingIds: string[];
+    designIds: string[];
+    comprehensiveIds: string[];
+  };
 }
 
 export interface QuestionFilter {
   chapterId?: ChapterId | 'all';
   type?: QuestionType | 'all';
+  codingCategory?: CodingCategory | 'all';
   sourceTag?: QuestionSourceTag | 'all';
   status?: QuestionMasteryStatus | 'all';
   minStars?: 1 | 2 | 3 | 4 | 5;

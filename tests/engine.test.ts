@@ -145,6 +145,12 @@ describe('全局搜索与题库校验', () => {
     expect(searchAllContent('指针 地址', [chapter], [], [{
       id: 'pointer-memory', title: '指针实验室', guideLine: '查看地址', chapterId: 'ch01',
     }])).toContainEqual(expect.objectContaining({ kind: 'lab', path: '/labs?lab=pointer-memory' }));
+    expect(searchAllContent('全真模拟卷一', [], [], [], MOCK_PAPERS)).toContainEqual(
+      expect.objectContaining({ kind: 'mock', id: 'mock-1', path: '/mock?paper=mock-1' })
+    );
+    expect(searchAllContent('智慧农业', [], [], [], MOCK_PAPERS)).toContainEqual(
+      expect.objectContaining({ kind: 'mock', id: 'mock-1', path: '/mock?paper=mock-1' })
+    );
     expect(searchAllContent('  ', [chapter], [first])).toEqual([]);
   });
 

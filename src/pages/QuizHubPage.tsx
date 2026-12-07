@@ -6,10 +6,12 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, BookOpen, Filter, RotateCcw } from 'lucide-react';
 import { ChoiceQuestionCard, CodingQuestionCard } from '../components/quiz';
 import { CHAPTER_CATALOG, getChapterCatalogEntry } from '../data/chapterCatalog';
+import { HOMEWORK_QUESTION_COUNT, PAST_EXAM_QUESTION_COUNT } from '../data/questionCatalog';
 import { filterQuestions, getMistakeBookStatus } from '../engine';
 import { useStudyStore } from '../store';
 import type {
   ChapterId,
+  CodingCategory,
   QuestionFilter,
   QuestionMasteryStatus,
   QuestionSourceTag,
@@ -17,6 +19,16 @@ import type {
 } from '../types';
 
 const PAGE_SIZE = 10;
+
+const QUIZ_TOP_TABS = [
+  { key: 'all', label: '全部' },
+  { key: 'choice', label: '选择题' },
+  { key: 'coding', label: '大题实战' },
+  { key: 'homework', label: '平时作业' },
+  { key: 'past-exam', label: '历年真题' },
+] as const;
+
+type QuizTopTab = (typeof QUIZ_TOP_TABS)[number]['key'];
 
 const QUIZ_TITLE_SEGMENTS: TitleSegment[] = [
   { text: '闭卷题库与' },
@@ -43,6 +55,7 @@ export function QuizHubPage({ bank }: { bank: typeof import('../data/questions')
 
   const chapterParam = (searchParams.get('chapter') ?? 'all') as ChapterId | 'all';
   const typeParam = (searchParams.get('type') ?? 'all') as QuestionType | 'all';
+  const categoryParam = (searchParams.get('category') ?? 'all') as CodingCategory | 'all';
   const sourceParam = (searchParams.get('source') ?? 'all') as QuestionSourceTag | 'all';
   const statusParam = (searchParams.get('status') ?? 'all') as QuestionMasteryStatus | 'all';
   const minStarsParam = Number(searchParams.get('stars') ?? 1) as 1 | 2 | 3 | 4 | 5;
@@ -54,12 +67,13 @@ export function QuizHubPage({ bank }: { bank: typeof import('../data/questions')
     () => ({
       chapterId: chapterParam,
       type: typeParam,
+      codingCategory: categoryParam,
       sourceTag: sourceParam,
       status: statusParam,
       minStars: [1, 2, 3, 4, 5].includes(minStarsParam) ? minStarsParam : 1,
       search: searchQueryParam,
     }),
-    [chapterParam, typeParam, sourceParam, statusParam, minStarsParam, searchQueryParam]
+    [chapterParam, typeParam, categoryParam, sourceParam, statusParam, minStarsParam, searchQueryParam]
   );
 
   const filteredQuestions = useMemo(
@@ -69,7 +83,7 @@ export function QuizHubPage({ bank }: { bank: typeof import('../data/questions')
 
   useEffect(() => {
     setPage(1);
-  }, [chapterParam, typeParam, sourceParam, statusParam, minStarsParam, searchQueryParam]);
+  }, [chapterParam, typeParam, categoryParam, sourceParam, statusParam, minStarsParam, searchQueryParam]);
 
   const totalPages = Math.max(1, Math.ceil(filteredQuestions.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
@@ -91,9 +105,43 @@ export function QuizHubPage({ bank }: { bank: typeof import('../data/questions')
     return { mastered, mistake, review };
   }, [ALL_QUESTIONS, state.questionRecords]);
 
+  const activeTab: QuizTopTab =
+    typeParam === 'choice'
+      ? 'choice'
+      : sourceParam === 'homework'
+        ? 'homework'
+        : sourceParam === 'past-exam'
+          ? 'past-exam'
+          : typeParam === 'coding'
+            ? 'coding'
+            : 'all';
+
+  const selectTopTab = (tab: QuizTopTab) => {
+    const next = new URLSearchParams(searchParams);
+    next.delete('question');
+    next.delete('type');
+    next.delete('source');
+    if (tab === 'choice') {
+      next.set('type', 'choice');
+      next.delete('category');
+    } else if (tab === 'coding') {
+      next.set('type', 'coding');
+    } else if (tab === 'homework') {
+      next.set('source', 'homework');
+    } else if (tab === 'past-exam') {
+      next.set('source', 'past-exam');
+    } else {
+      next.delete('category');
+    }
+    setSearchParams(next);
+  };
+
   const updateParam = (key: string, value: string) => {
     const next = new URLSearchParams(searchParams);
     next.delete('question');
+    if (key === 'category' && value !== 'all' && typeParam === 'choice') {
+      next.set('type', 'coding');
+    }
     if (!value || value === 'all' || (key === 'stars' && value === '1')) {
       next.delete(key);
     } else {
@@ -185,9 +233,9 @@ export function QuizHubPage({ bank }: { bank: typeof import('../data/questions')
             style={{ fontSize: 34, lineHeight: 1.25 }}
             segments={QUIZ_TITLE_SEGMENTS}
           />
-          <p style={{ margin: '8px 0 0', color: 'var(--muted)', maxWidth: '66ch' }}>
+          <p style={{ margin: '8px 0 0', color: 'var(--muted)', maxWidth: '68ch' }}>
             共收录 {ALL_QUESTIONS.length} 题（{CHOICE_QUESTIONS.length} 道选择 +{' '}
-            {CODING_QUESTIONS.length} 道手写编程大题），所有课件原题均标明出处页码。配合顶栏「闭卷模式」先手写再拆盲盒。
+            {CODING_QUESTIONS.length} 道大题，含 {HOMEWORK_QUESTION_COUNT} 道平时作业与 {PAST_EXAM_QUESTION_COUNT} 道历年真题），所有课件、作业与真题均标明出处。配合顶栏「闭卷模式」先梳理思维流程，再手写与拆盲盒。
           </p>
         </div>
 
@@ -198,10 +246,20 @@ export function QuizHubPage({ bank }: { bank: typeof import('../data/questions')
         </div>
       </div>
 
-      <SegmentedTabs role="group" aria-label="按题型筛选">
-        {(['all', 'choice', 'coding'] as const).map((type) => (
-          <button type="button" key={type} className={`lab-tab-btn ${typeParam === type ? 'is-active' : ''}`} aria-pressed={typeParam === type} onClick={() => updateParam('type', type)}>
-            {{ all: '全部题型', choice: '选择题', coding: '编程大题' }[type]}
+      <SegmentedTabs
+        className="lab-tabs quiz-top-tabs"
+        role="group"
+        aria-label="按题型与题库分类筛选"
+      >
+        {QUIZ_TOP_TABS.map((tab) => (
+          <button
+            type="button"
+            key={tab.key}
+            className={`lab-tab-btn ${activeTab === tab.key ? 'is-active' : ''}`}
+            aria-pressed={activeTab === tab.key}
+            onClick={() => selectTopTab(tab.key)}
+          >
+            {tab.label}
           </button>
         ))}
       </SegmentedTabs>
@@ -234,6 +292,21 @@ export function QuizHubPage({ bank }: { bank: typeof import('../data/questions')
           <option value="all">全部来源</option>
           <option value="ppt-original">仅 PPT 课件原题</option>
           <option value="exam-variant">仅期末高频变式</option>
+          <option value="homework">仅平时作业</option>
+          <option value="past-exam">仅历年真题</option>
+        </select>
+
+        <select
+          className="filter-select"
+          value={categoryParam}
+          aria-label="按大题题型细分筛选"
+          onChange={(e) => updateParam('category', e.target.value)}
+        >
+          <option value="all">全部大题细分</option>
+          <option value="programming">基础编程题</option>
+          <option value="read-output">读程序写输出</option>
+          <option value="design">工程设计题（20 分）</option>
+          <option value="comprehensive">工程综合题（30 分）</option>
         </select>
 
         <select

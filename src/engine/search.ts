@@ -1,5 +1,5 @@
 import { formatSectionHeading } from './format';
-import type { Chapter, ContentBlock, LabId, QuizQuestion, SearchHit } from '../types';
+import type { Chapter, ContentBlock, LabId, MockExamPaper, QuizQuestion, SearchHit } from '../types';
 import { getNormalizedQuestionFields, normalizeSearchText, searchTerms } from './quiz';
 
 export interface SearchableLab {
@@ -23,10 +23,14 @@ interface IndexedSearchDoc {
 }
 
 const EMPTY_LABS: readonly SearchableLab[] = [];
+const EMPTY_MOCK_PAPERS: readonly MockExamPaper[] = [];
 
 const searchIndexCache = new WeakMap<
   readonly Chapter[],
-  WeakMap<readonly QuizQuestion[], WeakMap<readonly SearchableLab[], readonly IndexedSearchDoc[]>>
+  WeakMap<
+    readonly QuizQuestion[],
+    WeakMap<readonly SearchableLab[], WeakMap<readonly MockExamPaper[], readonly IndexedSearchDoc[]>>
+  >
 >();
 
 function blockFields(block: ContentBlock): string[] {
@@ -44,6 +48,7 @@ function buildSearchIndex(
   chapters: readonly Chapter[],
   questions: readonly QuizQuestion[],
   labs: readonly SearchableLab[],
+  mockPapers: readonly MockExamPaper[],
 ): readonly IndexedSearchDoc[] {
   const docs: IndexedSearchDoc[] = [];
 
@@ -121,6 +126,25 @@ function buildSearchIndex(
     );
   }
 
+  for (const paper of mockPapers) {
+    const breakdown = paper.sections
+      ? `${paper.choiceIds.length} 选择 + ${paper.sections.programmingIds.length} 编程 + ${paper.sections.designIds.length} 设计 + ${paper.sections.comprehensiveIds.length} 综合`
+      : `${paper.choiceIds.length} 选择 + ${paper.codingIds.length} 大题`;
+    register(
+      {
+        kind: 'mock',
+        id: paper.id,
+        title: paper.title,
+        subtitle: `模拟卷 · ${paper.durationMinutes} 分钟 · 满分 ${paper.totalPoints} 分`,
+        snippet: paper.subtitle,
+        path: '/mock?paper=' + encodeURIComponent(paper.id),
+        pptRef: breakdown,
+      },
+      [],
+      ['模拟卷', '模考', '全真模拟卷', ...paper.choiceIds, ...paper.codingIds],
+    );
+  }
+
   return docs;
 }
 
@@ -128,6 +152,7 @@ function getSearchIndex(
   chapters: readonly Chapter[],
   questions: readonly QuizQuestion[],
   labs: readonly SearchableLab[],
+  mockPapers: readonly MockExamPaper[],
 ): readonly IndexedSearchDoc[] {
   let byQuestions = searchIndexCache.get(chapters);
   if (!byQuestions) {
@@ -139,10 +164,15 @@ function getSearchIndex(
     byLabs = new WeakMap();
     byQuestions.set(questions, byLabs);
   }
-  let docs = byLabs.get(labs);
+  let byMocks = byLabs.get(labs);
+  if (!byMocks) {
+    byMocks = new WeakMap();
+    byLabs.set(labs, byMocks);
+  }
+  let docs = byMocks.get(mockPapers);
   if (!docs) {
-    docs = buildSearchIndex(chapters, questions, labs);
-    byLabs.set(labs, docs);
+    docs = buildSearchIndex(chapters, questions, labs, mockPapers);
+    byMocks.set(mockPapers, docs);
   }
   return docs;
 }
@@ -152,11 +182,12 @@ export function searchAllContent(
   chapters: readonly Chapter[],
   questions: readonly QuizQuestion[],
   labs: readonly SearchableLab[] = EMPTY_LABS,
+  mockPapers: readonly MockExamPaper[] = EMPTY_MOCK_PAPERS,
 ): SearchHit[] {
   const terms = searchTerms(query);
   if (terms.length === 0) return [];
   const normalizedQuery = terms.join(' ');
-  const docs = getSearchIndex(chapters, questions, labs);
+  const docs = getSearchIndex(chapters, questions, labs, mockPapers);
   const matches: { hit: SearchHit; rank: number }[] = [];
 
   for (let d = 0; d < docs.length; d++) {

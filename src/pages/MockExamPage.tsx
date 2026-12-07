@@ -102,6 +102,65 @@ export function MockExamPage({ bank }: { bank: typeof import('../data/questions'
       .filter((q): q is CodingQuestion => q?.type === 'coding');
   }, [activePaper, getQuestionById]);
 
+  const codingSectionGroups = useMemo(() => {
+    if (!activePaper) return [];
+    const resolveList = (ids: string[]) =>
+      ids
+        .map((id) => getQuestionById(id))
+        .filter((q): q is CodingQuestion => q?.type === 'coding');
+    const sumPoints = (questions: readonly CodingQuestion[]) =>
+      questions.reduce(
+        (sum, q) => sum + q.rubric.reduce((s, r) => s + r.points, 0),
+        0
+      );
+
+    if (!activePaper.sections) {
+      return activeCodings.length > 0
+        ? [
+            {
+              key: 'coding',
+              takingHeading: '第二部分：手写编程实现大题',
+              gradingHeading: '二、编程大题逐条采分自评',
+              subtitle: '覆盖 C++ 核心语法、OOP 设计与工程综合。',
+              totalPoints: sumPoints(activeCodings),
+              questions: activeCodings,
+            },
+          ]
+        : [];
+    }
+
+    const specs = [
+      {
+        key: 'programming',
+        takingHeading: '第二部分：编程题',
+        gradingHeading: '二、编程题逐条采分自评',
+        subtitle: '简单背景下的基础程序设计（基础算法、读程序写输出、基础 OOP）',
+        questions: resolveList(activePaper.sections.programmingIds),
+      },
+      {
+        key: 'design',
+        takingHeading: '第三部分：设计题',
+        gradingHeading: '三、设计题逐条采分自评',
+        subtitle: '完整工程背景下的面向对象程序设计（封装、继承、多态）',
+        questions: resolveList(activePaper.sections.designIds),
+      },
+      {
+        key: 'comprehensive',
+        takingHeading: '第四部分：综合题',
+        gradingHeading: '四、综合题逐条采分自评',
+        subtitle: '多章节融合工程应用（Windows 界面 + 类 + 通信 + 存储 + 伪代码/注释思路）',
+        questions: resolveList(activePaper.sections.comprehensiveIds),
+      },
+    ];
+
+    return specs
+      .filter((group) => group.questions.length > 0)
+      .map((group) => ({
+        ...group,
+        totalPoints: sumPoints(group.questions),
+      }));
+  }, [activePaper, activeCodings, getQuestionById]);
+
   useEffect(() => {
     if (phase !== 'taking' || paused) return;
     const timer = window.setInterval(() => {
@@ -142,7 +201,7 @@ export function MockExamPage({ bank }: { bank: typeof import('../data/questions'
   }, [phase, remainingSeconds, activePaper, submitToGrading]);
 
   const choiceSummary = useMemo(() => {
-    if (!activePaper) return { earned: 0, total: 30, correctCount: 0, wrongIds: [] as string[] };
+    if (!activePaper) return { earned: 0, total: 20, correctCount: 0, wrongIds: [] as string[] };
     let correctCount = 0;
     const wrongIds: string[] = [];
     for (const q of activeChoices) {
@@ -284,8 +343,8 @@ export function MockExamPage({ bank }: { bank: typeof import('../data/questions'
               style={{ fontSize: 34, lineHeight: 1.25 }}
               segments={MOCK_TITLE_SEGMENTS}
             />
-            <p style={{ margin: '8px 0 0', color: 'var(--muted)', maxWidth: '64ch' }}>
-              严格按期末题型结构组卷：15 道闭卷概念/读程序选择（30 分）+ 6 道手写 C++/SQL 大题（70 分），120 分钟计时。每场开考独立隔离草稿，交卷归档后将失分与未答题目同步写入错题本。
+            <p style={{ margin: '8px 0 0', color: 'var(--muted)', maxWidth: '66ch' }}>
+              严格对齐最新期末四题型组卷：选择题 10 题（20 分）+ 编程题 3 题（30 分）+ 设计题 1 题（20 分）+ 综合题 1 题（30 分），120 分钟计时。每场开考独立隔离草稿，交卷归档后将失分与未答题目同步写入错题本。
             </p>
           </div>
         </div>
@@ -315,7 +374,9 @@ export function MockExamPage({ bank }: { bank: typeof import('../data/questions'
                     {paper.durationMinutes} 分钟 · 满分 {paper.totalPoints} 分
                   </span>
                   <span className="tag-pill mono-num">
-                    {paper.choiceIds.length} 选择 + {paper.codingIds.length} 大题
+                    {paper.choiceIds.length} 选择 + {paper.sections
+                      ? `${paper.sections.programmingIds.length} 编程 + ${paper.sections.designIds.length} 设计 + ${paper.sections.comprehensiveIds.length} 综合`
+                      : `${paper.codingIds.length} 大题`}
                   </span>
                 </div>
 
@@ -404,7 +465,7 @@ export function MockExamPage({ bank }: { bank: typeof import('../data/questions'
             </strong>
             <div style={{ fontSize: 13, color: 'var(--muted)' }}>
               选择题已选 <span className="mono-num">{answeredChoicesCount}/{activeChoices.length}</span> ·
-              编程已写草稿 <span className="mono-num">{draftedCodingsCount}/{activeCodings.length}</span>
+              大题已写草稿 <span className="mono-num">{draftedCodingsCount}/{activeCodings.length}</span>
             </div>
           </div>
 
@@ -464,22 +525,27 @@ export function MockExamPage({ bank }: { bank: typeof import('../data/questions'
           ))}
         </section>
 
-        <section aria-label="第二部分：手写编程实现大题" style={{ marginTop: 32 }}>
-          <h2 style={{ fontSize: 23, marginBottom: 14 }}>
-            第二部分：闭卷手写程序实现（共 {activeCodings.length} 题，共 70 分）
-          </h2>
-          {activeCodings.map((q) => (
-            <CodingQuestionCard
-              key={`${examNonce}-${q.id}`}
-              question={q}
-              record={buildSessionCodingRecord(q)}
-              closedBookMode={true}
-              mockMode={true}
-              onSaveDraft={(draft) => saveSessionDraft(q.id, draft)}
-              onEvaluate={(checkedIds) => scoreCodingRubric(q, checkedIds)}
-            />
-          ))}
-        </section>
+        {codingSectionGroups.map((group) => (
+          <section key={group.key} aria-label={group.takingHeading} style={{ marginTop: 32 }}>
+            <h2 style={{ fontSize: 23, marginBottom: 6 }}>
+              {group.takingHeading}（共 {group.questions.length} 题，共 {group.totalPoints} 分）
+            </h2>
+            <p style={{ color: 'var(--muted)', fontSize: 14, marginBottom: 14 }}>
+              {group.subtitle}
+            </p>
+            {group.questions.map((q) => (
+              <CodingQuestionCard
+                key={`${examNonce}-${q.id}`}
+                question={q}
+                record={buildSessionCodingRecord(q)}
+                closedBookMode={true}
+                mockMode={true}
+                onSaveDraft={(draft) => saveSessionDraft(q.id, draft)}
+                onEvaluate={(checkedIds) => scoreCodingRubric(q, checkedIds)}
+              />
+            ))}
+          </section>
+        ))}
       </main>
     );
   }
@@ -530,7 +596,7 @@ export function MockExamPage({ bank }: { bank: typeof import('../data/questions'
               onClick={() => setChoiceOnlyWrong((v) => !v)}
             >
               {choiceOnlyWrong
-                ? '显示全部 15 道选择题'
+                ? `显示全部 ${activeChoices.length} 道选择题`
                 : `仅看错题与未答 (${choiceSummary.wrongIds.length})`}
             </button>
           </div>
@@ -552,40 +618,54 @@ export function MockExamPage({ bank }: { bank: typeof import('../data/questions'
           ))}
         </section>
 
-        <section aria-label="编程大题采分自评" style={{ marginTop: 32 }}>
-          <h2 style={{ fontSize: 22, marginBottom: 8 }}>
-            二、编程大题逐条采分点自评（当前 {codingSummary.earned} /{' '}
-            {codingSummary.total} 分）
-          </h2>
-          <p style={{ color: 'var(--muted)', fontSize: 14, marginBottom: 16 }}>
-            展开每道大题的「对照答案与逐条采分自评」，勾选写对的步骤后点击“保存自评得分并自动归类”，最后点「归档本次模考成绩」一键入本。
-          </p>
+        <section aria-label="大题采分自评" style={{ marginTop: 32 }}>
+          <div style={{ marginBottom: 16 }}>
+            <h2 style={{ fontSize: 22, marginBottom: 6 }}>
+              主观大题逐条采分自评（合计 {codingSummary.earned} / {codingSummary.total} 分）
+            </h2>
+            <p style={{ color: 'var(--muted)', fontSize: 14, margin: 0 }}>
+              展开每道大题的「对照答案与逐条采分自评」，先核对考场思维流程与核心要点，勾选写对的步骤后点“保存自评得分并自动归类”，最后点击「归档本次模考成绩」。
+            </p>
+          </div>
 
-          {activeCodings.map((q) => (
-            <CodingQuestionCard
-              key={`${examNonce}-grade-${q.id}`}
-              question={q}
-              record={buildSessionCodingRecord(q)}
-              closedBookMode={state.closedBookMode}
-              mockMode={false}
-              onSaveDraft={(draft) => saveSessionDraft(q.id, draft)}
-              onEvaluate={(checkedIds, override) => {
-                const res = scoreCodingRubric(q, checkedIds);
-                setSessionRubrics((prev) => ({ ...prev, [q.id]: checkedIds }));
-                setGradedCodingIds((prev) => new Set(prev).add(q.id));
-                if (override) {
-                  setSessionCodingOverrides((prev) => ({ ...prev, [q.id]: override }));
-                }
-                return res;
-              }}
-              onSetStatus={(st) => {
-                if (st !== 'unseen') {
-                  setSessionCodingOverrides((prev) => ({ ...prev, [q.id]: st }));
-                  setGradedCodingIds((prev) => new Set(prev).add(q.id));
-                }
-              }}
-            />
-          ))}
+          {codingSectionGroups.map((group) => {
+            const groupEarned = group.questions.reduce(
+              (sum, q) => sum + scoreCodingRubric(q, sessionRubrics[q.id] ?? []).earnedPoints,
+              0
+            );
+            return (
+              <div key={group.key} style={{ marginTop: 22 }}>
+                <h3 style={{ fontSize: 19, marginBottom: 12 }}>
+                  {group.gradingHeading}（当前 {groupEarned} / {group.totalPoints} 分）
+                </h3>
+                {group.questions.map((q) => (
+                  <CodingQuestionCard
+                    key={`${examNonce}-grade-${q.id}`}
+                    question={q}
+                    record={buildSessionCodingRecord(q)}
+                    closedBookMode={state.closedBookMode}
+                    mockMode={false}
+                    onSaveDraft={(draft) => saveSessionDraft(q.id, draft)}
+                    onEvaluate={(checkedIds, override) => {
+                      const res = scoreCodingRubric(q, checkedIds);
+                      setSessionRubrics((prev) => ({ ...prev, [q.id]: checkedIds }));
+                      setGradedCodingIds((prev) => new Set(prev).add(q.id));
+                      if (override) {
+                        setSessionCodingOverrides((prev) => ({ ...prev, [q.id]: override }));
+                      }
+                      return res;
+                    }}
+                    onSetStatus={(st) => {
+                      if (st !== 'unseen') {
+                        setSessionCodingOverrides((prev) => ({ ...prev, [q.id]: st }));
+                        setGradedCodingIds((prev) => new Set(prev).add(q.id));
+                      }
+                    }}
+                  />
+                ))}
+              </div>
+            );
+          })}
 
           <div style={{ textAlign: 'center', marginTop: 24 }}>
             <button type="button" className="btn-primary" onClick={handleArchiveAttempt}>

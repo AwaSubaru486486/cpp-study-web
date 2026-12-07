@@ -67,7 +67,7 @@
    - **选择题**：选项可在提交前更改或撤销，提交后自动判分、展示逐项解析，支持单题重做，标注 PPT 原题出处或变式题标签；
    - **程序实现类大题（仿闭卷手写 + 采分点自评）**：等宽缩进默写区 + 分级思路提示 + 展开标准答案 + **逐条采分点勾选清单**（如“判空边界”“释放旧堆内存”“基类虚析构”），按采分点自动算分；单题重做清空当前草稿和自评；
    - **多维筛选与独立错题本**：按章节、题型（选择 / 编程大题）、来源（课件原题 / 高频变式）、考情星级、掌握状态实时筛选，提供纯净无答案自测视图。日常刷题由用户决定是否入本，单题移出不清除答题记录；
-   - **考前全真模拟卷（2 套）**：按真实考卷结构（选择题 + 6~8 道大题）组卷，支持计时、交卷采分汇总与错题一键入本。
+   - **考前全真模拟卷（2 套，已由第 12 节升级为 3 套四题型模拟卷）**：按真实考卷结构（选择题 + 6~8 道大题）组卷，支持计时、交卷采分汇总与错题一键入本。
 5. **20 天复习打卡路线图 + Local-First & Supabase 自动云同步**：
    - 完整 20 天冲刺排期（Day 1–12 吃透 C++ 核心与实验室，Day 13–16 攻克文件/并发/Socket/SQL 与速记模块，Day 17–20 模拟卷 + 错题清零），支持自定义考试日期；
    - 本地 `localStorage` 实时零延迟保存（离线或未配置云端时 100% 正常可用）；
@@ -129,7 +129,7 @@
 3. **后台工程与终审 Codex（GPT）负责目录（通过 Orca 编排在隔离环境派发）**：
    - `src/engine/`（题库检索与多维筛选、选择题判题、大题采分点计分、错题本优先级/二刷调度、20 天学习路线引擎、JSON 备份导入导出校验）
    - `src/store/`（`localStorage` 持久化状态层、React Store Hook `useStudyStore`、Supabase 个人口令 SHA-256 派生与双向合并云同步模块 `supabaseSync.ts`）
-   - `src/data/questions/`（基于 19 份 PPT 挖掘的结构化全量题库：选择原题/变式题 + 编程实现大题含采分点 + 2 套全真模拟卷，以及数据完整性校验脚本）
+   - `src/data/questions/`（基于 19 份 PPT 挖掘的结构化全量题库：选择原题/变式题 + 编程实现大题含采分点 + 2 套全真模拟卷（已由第 12 节升级为 3 套四题型模拟卷），以及数据完整性校验脚本）
    - `src/data/roadmap.ts`（20 天复习计划数据）
    - `supabase/schema.sql`（Supabase 云同步建表与权限 SQL）与 `.env.example`
    - `tests/`（Vitest 自动化单元测试套件：涵盖所有引擎逻辑、持久化与云同步合并/降级、全量题库与章节数据完整性校验）
@@ -164,7 +164,7 @@
 - [ ] **内容完整且零乱码**：覆盖 19 份 PPT 核心与速记考点（12 章统一“章 → 节”展开结构），无乱码、无 C++ `< > &` 符号丢失，无防御性空洞套话，每章配人话类比导读、高频陷阱与 1 分钟自检清单。
 - [ ] **渐进代码补全**：每章正文内嵌代码补全小练习，支持即时判定与「一键填充答案」，不阻断学习流程。
 - [ ] **动态可视化实验室**：7 大核心机制 SVG/Canvas 交互实验室 + 可播放/暂停/单步前进回退的代码执行追踪器全部可流畅交互，且同时支持章节内嵌与实验室总览页访问。
-- [ ] **闭卷刷题、采分点自评与模拟卷**：选择题自动判分、程序实现大题支持闭卷默写/分级提示/标答与逐条采分点勾选自评；支持全局「闭卷模式」、多维筛选、独立错题本与 2 套全真模拟卷，PPT 课件原题清晰标注来源页码。
+- [ ] **闭卷刷题、采分点自评与模拟卷**：选择题自动判分、程序实现大题支持闭卷默写/分级提示/标答与逐条采分点勾选自评；支持全局「闭卷模式」、多维筛选、独立错题本与 2 套全真模拟卷（已由第 12 节升级为 3 套四题型模拟卷），PPT 课件原题清晰标注来源页码。
 - [ ] **20 天路线图与双模持久化**：支持自定义考试日期与 20 天打卡进度展示；本地 `localStorage` 零延迟持久化 + JSON 导入导出备份 + Supabase 个人同步口令云同步（含 `supabase/schema.sql` 与 `.env.example`，无硬编码密钥，未配置时零报错降级）。
 - [ ] **Claude 书卷美学与多端适配**：严格还原奶油暖纸底/浅暖沙卡片/深褐灰字/克制陶土橙色板与日夜平滑切换、中英分轨字体（中文无机械斜体）、`999px` 胶囊按钮，桌面/iPad/手机均无横向溢出与排版错乱，所有交互满足可访问性与减少动态偏好。
 - [ ] **工程质量与终审通过**：`npm run build` 零错误、`npm test`（Vitest 全量测试与数据校验）全部通过、静态托管路由配置（Vercel / Cloudflare Pages）就绪，通过 Codex 终审（≤ 2 轮）。
@@ -311,3 +311,50 @@
 ### 3. 多轮独立严格审查标准（最多 3 轮）
 - **独立双工位**：Refactor Engineer（修改与自测）与 Independent Reviewer（只读审查 + Headless Chrome 实测）分离派发。
 - **全页面 Chrome 核查（重中之重：手机端）**：在手机 `320×568`、`390×844`、`430×932` 与桌面 `1024×768`、`1280×800`、`1440×900`（浅/深色）逐一核查 `#/`、`#/study/ch01/ch01-1`、`#/labs`（7 个实验台 + 追踪器）、`#/quiz`、`#/mistakes`、`#/mock`、`#/roadmap` 及搜索/云同步/Tweaks 弹窗，确认无遮挡、无元素缺失、无空白或丢失页、无横向溢出、无控制台报错、离线视口 `HeroParticleCanvas` 暂停 `rAF` 且静态页空闲 `0 rAF`。
+
+---
+
+## 12. 题库大幅扩充、考场四题型模拟卷升级与大题思维流程体系
+
+> 已获用户回复「确认开工」授权：整合 `F:\c++学习\期末历年真题` 与 `F:\c++学习\小雅作业`（16 文件含 14 张内嵌图片）扩充高质量题库，升级大题考场思维骨架与伪代码+注释标答，并将刷题中心与模拟卷全面对齐教师最新四题型结构。
+
+### 1. 收录范围与处理原则
+- **历年真题（`sourceTag: 'past-exam'`）**：`F:\c++学习\期末历年真题\C++期末复习与题型示例.md` 全部 19 道示例全收录（11 道编程/读程序写输出 + 5 道 20 分工程设计题 + 3 道 30 分工程综合题）。
+- **平时作业（`sourceTag: 'homework'`）**：`F:\c++学习\小雅作业` 去重精品收录：
+  - 剔除完全重复的 `作业_测练-串口通信.md`、剔除 `导论作业.md` 第 1/3 题（装 IDE/配 AI 插件截图非笔试考点）、合并重复的区间素数题（与真题 8 去重）；
+  - 解包并多模态看图还原 5 份 `.docx` 中的全部 14 张内嵌题目图，覆盖所有编程、读程序写输出、链表、类、继承、多态与运算符重载题目；
+  - 将 `课堂练习3-综合客观题`（10 题，原多选第 4/8 题改写为严谨单选并保留全考点）与 Windows/网络 9 道简答转化为精炼 4 选 1 选择题（每题补全 4 项 `optionExplanations`）。
+- **零盲信原答案**：原文件自带答案仅作考点范围参考，所有题目的答案、输出推演与标答代码均须由 Codex 独立求解并复核。
+- **考场实战标答风格**：不堆砌晦涩炫技语法，优先采用考场易回忆、好搭骨架的标准 C++ /「伪代码 + 行内 `//` 思路注释」，并明确标注考场 `thinkingSteps`（3–5 步固定拆题套路）与跨章 `relatedChapters`；30 分综合题附带 Windows 界面 ASCII 草图与控件交互映射（`guiLayout`）。
+
+### 2. 数据契约与类型定义（`src/types/quiz.ts`、`src/engine/quiz.ts`、`src/data/questionCatalog.ts`）
+- **来源与大题细分类型**：
+  - `QuestionSourceTag = 'ppt-original' | 'exam-variant' | 'homework' | 'past-exam'`
+  - `CodingCategory = 'programming' | 'read-output' | 'design' | 'comprehensive'`
+  - `CodingAnswerMode = 'code' | 'pseudocode-guided' | 'output-trace'`
+  - `CodingQuestion` 向后兼容新增可选字段：`codingCategory?`、`relatedChapters?`、`thinkingSteps?`、`answerMode?`、`guiLayout?`。
+  - `QuestionFilter` 新增可选 `codingCategory?: CodingCategory | 'all'`。
+- **四题型模拟卷契约（总分 100 分，120 分钟）**：
+  - `MockExamPaper` 新增可选 `sections?: { programmingIds: string[]; designIds: string[]; comprehensiveIds: string[]; }`：
+    - 一、选择题：`choiceIds.length === 10`，`choicePointsEach === 2`（共 **20 分**）；
+    - 二、编程题：`sections.programmingIds.length === 3`（每题 10 分，共 **30 分**，覆盖基础算法 / 读程序写输出 / 基础 OOP）；
+    - 三、设计题：`sections.designIds.length === 1`（**20 分**，完整工程背景 OOP 封装/继承/多态）；
+    - 四、综合题：`sections.comprehensiveIds.length === 1`（**30 分**，Windows 界面 + 功能 + 类 + 通信 + 存储 + 分析 + `main`）；
+    - `codingIds` 保持为 `[...programmingIds, ...designIds, ...comprehensiveIds]`（共 5 题 **80 分**，总分 **100 分**）。
+  - 组 **3 套互不重复的真题级模拟卷**（`mock-1` 智慧农业 WSN、`mock-2` 智慧病房监控、`mock-3` 智能交通信号灯），共使用 30 题选择 + 9 题编程 + 3 题设计 + 3 题综合（45 题互异）。
+- **题号与统计导出（`src/data/questionCatalog.ts`）**：
+  - 保留原有全部题目 ID 不变；新增题号采用 `hw-chXX-qNN` / `hw-chXX-cNN` / `exam-chXX-cNN` 规范并登记到 `QUESTION_IDS_BY_CHAPTER`；
+  - 导出动态统计常量：`PPT_ORIGINAL_QUESTION_COUNT`、`HOMEWORK_QUESTION_COUNT`、`PAST_EXAM_QUESTION_COUNT`、`EXAM_VARIANT_QUESTION_COUNT`、`MOCK_PAPER_COUNT`、`TOTAL_QUESTION_COUNT`、`VALID_QUESTION_ID_SET`。
+
+### 3. 目录分工与验收门禁
+- **Codex 后台与题库工程师（`qbank-expand` 独立 Worktree）**：
+  - 允许修改/新增：`src/types/quiz.ts`、`src/data/questions/homework.ts`、`src/data/questions/pastExam.ts`、`src/data/questions/index.ts`、`src/data/questionCatalog.ts`、`src/data/roadmap.ts`、`src/engine/quiz.ts`、`tests/questionBank.test.ts`、`tests/catalogConsistency.test.ts`、`tests/engine.test.ts`。
+  - 禁止修改：`GEMINI.md`、`AGENTS.md`、`src/styles/*`、`src/pages/*`、`src/components/*`、`src/data/chapters/*`。
+- **Gemini 总指挥（前端 UI 与图解联调）**：
+  - 负责：`src/pages/HomePage.tsx`（实时总数与来源构成同步）、`src/pages/QuizHubPage.tsx`（5 项顶部分段标签 `全部 | 选择题 | 大题实战 | 平时作业 | 历年真题` + 4 来源 & 大题细分筛选）、`src/pages/MockExamPage.tsx`（四部分分节模考与 3 套试卷展示，向后兼容旧成绩）、`src/pages/MistakeBookPage.tsx`、`src/components/quiz/ChoiceQuestionCard.tsx`（4 来源标签）、`src/components/quiz/CodingQuestionCard.tsx`（考场思维流程卡片、跨章串珠、Windows 界面草图与伪代码+注释提示）、`src/components/layout/SearchModal.tsx`、`src/styles/app.css`。
+- **独立 Codex 只读终审（最多 2 轮）**：
+  - 核查所有新增/修改题目答案与推演正确性；
+  - `npm run typecheck` 与 `npm test` 全部通过（0 跳过）；
+  - 根路径 `/` 与 `/cpp-study-web/` 双路径构建及 `verify-dist` 通过（入口 gzip `<= 65 KB`、0 旧 `.woff`、延迟 `questions` chunk 不被首屏预加载）；
+  - 静态门禁通过（`tokens.css` 外裸 `#hex = 0`、`transition: all = 0`、0 HTML 转义、0 禁用套话、保护文件 0 改动）；
+  - 无头 Chrome 多视口实测（`320 / 360 / 390 / 430 / 768 / 1024 / 1280 / 1440px` × 浅/深色）5 标签刷题中心、四题型模拟卷、大题思维卡、首页与页脚/桌宠均零溢出零遮挡、空闲 `0 rAF`。

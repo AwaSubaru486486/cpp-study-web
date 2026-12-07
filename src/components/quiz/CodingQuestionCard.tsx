@@ -17,6 +17,11 @@ import type {
   RubricScoreResult,
 } from '../../types';
 import { CodeBlock } from '../study';
+import {
+  CODING_CATEGORY_LABEL,
+  isSqlModelAnswer,
+  SOURCE_TAG_META,
+} from './questionMeta';
 import { QuestionStatusActions } from './QuestionStatusActions';
 
 interface CodingQuestionCardProps {
@@ -156,17 +161,28 @@ export const CodingQuestionCard = memo(function CodingQuestionCard({
     onResetAttempt?.();
   };
 
+  const isReadOutput =
+    question.codingCategory === 'read-output' || question.answerMode === 'output-trace';
+  const isGuidedPseudocode = question.answerMode === 'pseudocode-guided';
+
   return (
     <article className="quiz-card">
       <div className="quiz-card-head">
         <div className="quiz-card-tags">
           <span
-            className={`tag-pill ${question.sourceTag === 'ppt-original' ? 'is-accent' : ''}`}
+            className={`tag-pill ${SOURCE_TAG_META[question.sourceTag].badgeClass}`}
           >
-            {question.sourceTag === 'ppt-original' ? 'PPT 原题' : '高频变式'}
+            {SOURCE_TAG_META[question.sourceTag].label}
           </span>
-          <span className="tag-pill">手写大题 · {totalPoints} 分</span>
+          <span className="tag-pill">
+            {CODING_CATEGORY_LABEL[question.codingCategory ?? 'programming']} · {totalPoints} 分
+          </span>
           {question.pptRef && <span className="tag-pill">{question.pptRef}</span>}
+          {question.relatedChapters && question.relatedChapters.length > 0 && (
+            <span className="tag-pill">
+              串联第 {question.relatedChapters.map((c) => Number(c.slice(2))).join('、')} 章
+            </span>
+          )}
           <span
             className="star-row"
             aria-label={`重要度 ${question.stars} 星`}
@@ -196,13 +212,27 @@ export const CodingQuestionCard = memo(function CodingQuestionCard({
       </h3>
       <p className="quiz-stem">{question.stem}</p>
 
+      {question.starterCode && (
+        <CodeBlock
+          code={question.starterCode}
+          language="cpp"
+          title={isReadOutput ? '待追踪代码（逐行写出控制台输出）' : '题干给定框架 / 接口定义'}
+        />
+      )}
+
       <div style={{ marginBottom: 10, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
         <span style={{ fontSize: 13, color: 'var(--muted)', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
           <Code2 size={15} style={{ color: 'var(--accent)' }} />
-          <span>闭卷手写草稿区（支持 Tab 四格缩进，自动保存）</span>
+          <span>
+            {isReadOutput
+              ? '闭卷输出推演草稿区（写出变量变化与最终控制台输出）'
+              : isGuidedPseudocode
+                ? '闭卷思路与“伪代码 + 注释”草稿区（支持 Tab 四格缩进，自动保存）'
+                : '闭卷手写草稿区（支持 Tab 四格缩进，自动保存）'}
+          </span>
         </span>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          {question.starterCode && !closedBookMode && (
+          {question.starterCode && !closedBookMode && !isReadOutput && (
             <button
               type="button"
               className="lab-ctrl-btn"
@@ -229,11 +259,18 @@ export const CodingQuestionCard = memo(function CodingQuestionCard({
 
       <textarea
         className="code-draft-area"
+        style={isReadOutput ? { minHeight: 110 } : undefined}
         value={draft}
         placeholder={
-          closedBookMode
-            ? '闭卷作答区：先完整手写类定义/函数实现与关键边界判断，再展开对照采分点...'
-            : '在这里手写完整 C++ 代码（支持 Tab 缩进）...'
+          isReadOutput
+            ? '写出每一步调用/循环追踪到的结果与最终输出，再展开对照...'
+            : isGuidedPseudocode
+              ? closedBookMode
+                ? '闭卷思路作答：先列界面控件与类职责分工，再写关键接口“伪代码 + 注释”...'
+                : '可先梳理步骤、列出窗口控件与模块分工，再写关键代码与注释（支持 Tab 缩进）...'
+              : closedBookMode
+                ? '闭卷作答区：先完整手写类定义/函数实现与关键边界判断，再展开对照采分点...'
+                : '在这里手写完整 C++ 代码（支持 Tab 缩进）...'
         }
         aria-label={`${question.title} 手写代码草稿`}
         spellCheck={false}
@@ -290,10 +327,41 @@ export const CodingQuestionCard = memo(function CodingQuestionCard({
 
           {showReference && (
             <div style={{ marginTop: 18 }}>
+              {question.thinkingSteps && question.thinkingSteps.length > 0 && (
+                <div className="thinking-steps-box">
+                  <div className="thinking-steps-head">
+                    <strong>考场思维流程（先搭思路框架，再落笔写代码）</strong>
+                  </div>
+                  <ol className="thinking-steps-list">
+                    {question.thinkingSteps.map((step, idx) => (
+                      <li key={idx}>
+                        <span className="thinking-step-num mono-num">{idx + 1}</span>
+                        <span>{step}</span>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              )}
+
+              {question.guiLayout && (
+                <div className="gui-layout-card">
+                  <div className="gui-layout-head">
+                    Windows 图形界面控件布局草图（考场手绘参考）
+                  </div>
+                  <pre className="gui-layout-pre">{question.guiLayout}</pre>
+                </div>
+              )}
+
               <CodeBlock
                 code={question.modelAnswer}
-                language={question.chapterId === 'ch12' ? 'sql' : 'cpp'}
-                title="参考答案代码"
+                language={isSqlModelAnswer(question) ? 'sql' : 'cpp'}
+                title={
+                  isGuidedPseudocode
+                    ? '考场得分参考（伪代码 + 关键注释 + 核心结构）'
+                    : isReadOutput
+                      ? '标准输出结果与推导'
+                      : '参考答案代码'
+                }
                 pptRef={question.pptRef}
               />
 

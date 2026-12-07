@@ -437,7 +437,7 @@ export function createPetStage(
       else if (kind === 'cat' && host && now - restStart < LOAF_DELAY) timer = win.setTimeout(tick, restStart + LOAF_DELAY - now);
       return;
     }
-    if (flight || (!drag && (joyActive(now) || actionActive(now) || shakeActive(now) || stretchActive(now) || dashActive(now) || now < patrolUntil))) {
+    if (flight || (!drag && (joyActive(now) || actionActive(now) || shakeActive(now) || dashActive(now)))) {
       frame = win.requestAnimationFrame(update);
     } else {
       lastFrame = 0;
@@ -466,7 +466,7 @@ export function createPetStage(
         nextStretchAt = now + STRETCH_INTERVAL + 5000;
       }
       if (canPatrol(host) && now < patrolUntil) {
-        const step = stepPatrol(point.x, bearing, 0.44 * dt, host);
+        const step = stepPatrol(point.x, bearing, 0.44 * (POSE_MS / FRAME_MS), host);
         point.x = step.x;
         bearing = step.dir;
       }

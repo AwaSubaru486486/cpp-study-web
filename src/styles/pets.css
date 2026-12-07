@@ -116,3 +116,9 @@
 :root[data-motion="reduced"] .pet-bubble {
   transition: none;
 }
+
+@media (max-width: 640px) {
+  .pet-stage-overlay {
+    display: none;
+  }
+}

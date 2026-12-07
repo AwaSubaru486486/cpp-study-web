@@ -23,7 +23,7 @@ import { ChapterAccordionCard } from '../components/study';
 import { CHAPTER_CATALOG } from '../data/chapterCatalog';
 import { LABS_META } from '../data/labsMeta';
 import {
-  countCurrentMistakes, PPT_ORIGINAL_QUESTION_COUNT, TOTAL_QUESTION_COUNT, VALID_QUESTION_ID_SET,
+  countCurrentMistakes, EXAM_VARIANT_QUESTION_COUNT, HOMEWORK_QUESTION_COUNT, MOCK_PAPER_COUNT, PAST_EXAM_QUESTION_COUNT, PPT_ORIGINAL_QUESTION_COUNT, TOTAL_QUESTION_COUNT, VALID_QUESTION_ID_SET,
 } from '../data/questionCatalog';
 import { ROADMAP_DAYS } from '../data/roadmap';
 import { useStudyStore } from '../store';
@@ -263,7 +263,7 @@ export function HomePage() {
             <span className="editorial-dot" aria-hidden="true" />
             <span>《测控软件设计基础（C++）》备考</span>
           </span>
-          <span className="editorial-masthead-mid">12 章精读 · 7 实验台 · {TOTAL_QUESTION_COUNT} 道题（{PPT_ORIGINAL_QUESTION_COUNT} 课件原题）</span>
+          <span className="editorial-masthead-mid">12 章精读 · 7 实验台 · {TOTAL_QUESTION_COUNT} 题 · {MOCK_PAPER_COUNT} 套四题型模考</span>
         </div>
 
         <HeroParticleCanvas />
@@ -283,7 +283,7 @@ export function HomePage() {
             />
 
             <p className="hero-desc editorial-hero-desc">
-              按闭卷权重重组 12 章讲义，把微填空、7 个动态工程实验与 {TOTAL_QUESTION_COUNT} 道题（含 {PPT_ORIGINAL_QUESTION_COUNT} 道课件原题）拉到台前练习。
+              按闭卷权重重组 12 章讲义，汇总 {TOTAL_QUESTION_COUNT} 道题（{PPT_ORIGINAL_QUESTION_COUNT} 课件原题 + {EXAM_VARIANT_QUESTION_COUNT} 高频变式 + {HOMEWORK_QUESTION_COUNT} 平时作业 + {PAST_EXAM_QUESTION_COUNT} 历年真题）与 {MOCK_PAPER_COUNT} 套最新四题型模拟卷，配合 7 个动态工程实验台联动练透。
             </p>
 
             <div className="hero-actions">
@@ -307,7 +307,7 @@ export function HomePage() {
             <ExamCountdown compact />
             {([
               ['小节精读完成', completedSectionCount, '/ ' + SECTION_IDS.length],
-              [`题库掌握·${PPT_ORIGINAL_QUESTION_COUNT}原题`, masteredCount, '/ ' + TOTAL_QUESTION_COUNT],
+              [`全题库掌握·${PAST_EXAM_QUESTION_COUNT}真题`, masteredCount, '/ ' + TOTAL_QUESTION_COUNT],
               ['错题与待复习', mistakeCount, '题'],
             ] as const).map(([label, count, unit]) => (
               <Metric key={label} label={label} value={count} unit={unit} />
@@ -433,7 +433,7 @@ export function HomePage() {
           </div>
           <div className="editorial-sprint-cta">
             <p className="editorial-lede" style={{ marginBottom: 10 }}>
-              前 12 天逐章过关，第 13–16 天死磕编程大题，第 17–20 天闭卷模考清零（已完成 {state.completedDays.length}/20 天）。
+              前 12 天逐章过关，第 13–16 天死磕编程大题，第 17–19 天完成 {MOCK_PAPER_COUNT} 套全真四题型模考，第 20 天 1 分钟总盘点（已完成 {state.completedDays.length}/20 天）。
             </p>
             <Link to="/roadmap" className="btn-secondary" style={{ minHeight: 36, padding: '7px 14px', fontSize: 13.5 }}>
               查看 20 天冲刺详情 <ArrowRight size={14} />

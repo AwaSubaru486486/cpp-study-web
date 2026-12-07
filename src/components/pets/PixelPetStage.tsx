@@ -55,6 +55,14 @@ function LivePet({
   );
 }
 
+function getCompactViewportMatches(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(max-width: 640px)').matches
+  );
+}
+
 export function PixelPetStage({
   routeKey,
   suspended = false,
@@ -65,6 +73,8 @@ export function PixelPetStage({
   completedSectionIds?: readonly string[];
 }) {
   const [tweaks, setTweaks] = useState(() => loadTweaks());
+  const [isCompactViewport, setIsCompactViewport] = useState(getCompactViewportMatches);
+
   useLayoutEffect(() => {
     const onTweaksChange = (event: Event) => {
       setTweaks(parseTweaks((event as CustomEvent<TweaksState>).detail));
@@ -73,13 +83,26 @@ export function PixelPetStage({
     return () => window.removeEventListener(TWEAKS_EVENT, onTweaksChange);
   }, []);
 
+  useLayoutEffect(() => {
+    if (typeof window.matchMedia !== 'function') return;
+    const mql = window.matchMedia('(max-width: 640px)');
+    const sync = () => setIsCompactViewport(mql.matches);
+    sync();
+    if (typeof mql.addEventListener === 'function') {
+      mql.addEventListener('change', sync);
+      return () => mql.removeEventListener('change', sync);
+    }
+    mql.addListener?.(sync);
+    return () => mql.removeListener?.(sync);
+  }, []);
+
   const unlockedBadges = useMemo(
     () => getUnlockedPetBadges(completedSectionIds),
     [completedSectionIds],
   );
   const effectiveBadge = resolveEffectivePetBadge(tweaks.petBadge, unlockedBadges);
 
-  return suspended || tweaks.pet === 'off' ? null : (
+  return suspended || isCompactViewport || tweaks.pet === 'off' ? null : (
     <LivePet kind={tweaks.pet} badge={effectiveBadge} routeKey={routeKey} />
   );
 }

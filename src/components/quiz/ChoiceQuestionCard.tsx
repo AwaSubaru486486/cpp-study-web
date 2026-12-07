@@ -13,6 +13,7 @@ import type {
   QuestionProgressRecord,
 } from '../../types';
 import { CodeBlock } from '../study';
+import { SOURCE_TAG_META } from './questionMeta';
 import { QuestionStatusActions } from './QuestionStatusActions';
 
 interface ChoiceQuestionCardProps {
@@ -123,9 +124,9 @@ export const ChoiceQuestionCard = memo(function ChoiceQuestionCard({
       <div className="quiz-card-head">
         <div className="quiz-card-tags">
           <span
-            className={`tag-pill ${question.sourceTag === 'ppt-original' ? 'is-accent' : ''}`}
+            className={`tag-pill ${SOURCE_TAG_META[question.sourceTag].badgeClass}`}
           >
-            {question.sourceTag === 'ppt-original' ? 'PPT 原题' : '高频变式'}
+            {SOURCE_TAG_META[question.sourceTag].label}
           </span>
           {question.pptRef && <span className="tag-pill">{question.pptRef}</span>}
           <span

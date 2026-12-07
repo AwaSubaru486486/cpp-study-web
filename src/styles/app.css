@@ -1420,52 +1420,6 @@
 }
 
 @media (max-width: 900px) {
-  .topbar {
-    height: auto;
-  }
-
-  .topbar-inner {
-    flex-wrap: wrap;
-    padding: 8px 14px 0;
-    row-gap: 6px;
-    min-height: var(--nav-height);
-  }
-
-  .brand-link {
-    order: 1;
-    font-size: 16px;
-    flex: 1 1 0;
-    min-width: 0;
-  }
-
-  .brand-link > span {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .topbar-actions {
-    order: 2;
-    margin-left: auto;
-    gap: 6px;
-  }
-
-  .nav-links {
-    order: 3;
-    flex: 1 0 100%;
-    width: 100%;
-    border-top: 1px solid var(--line);
-    padding: 6px 0;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-
-  .nav-links::-webkit-scrollbar {
-    display: none;
-  }
-}
-
-@media (max-width: 720px) {
   .topbar-nav-hide-md {
     display: none;
   }
@@ -2881,7 +2835,7 @@
   animation: none;
 }
 
-/* ===== Mobile Navigation Sheet (≤720px) ===== */
+/* ===== Mobile Navigation Sheet (≤900px) ===== */
 .mobile-nav-trigger {
   display: none;
 }
@@ -3045,7 +2999,7 @@
   background-color: var(--card);
 }
 
-@media (max-width: 720px) {
+@media (max-width: 900px) {
   .topbar-inner {
     flex-wrap: nowrap;
     padding: 9px 12px;
@@ -3530,4 +3484,103 @@
 :root[data-motion="reduced"] :is(.chapter-card, .roadmap-tile, .metric-item, .quiz-card)::after {
   opacity: 0;
   transition: none;
+}
+
+/* Thinking workflow & Windows GUI ASCII wireframe blocks for coding/design/comprehensive questions */
+.thinking-steps-box {
+  margin-bottom: 14px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--accent-tint-strong);
+  background-color: var(--accent-tint);
+}
+
+.thinking-steps-head {
+  font-size: 13.5px;
+  color: var(--ink);
+  margin-bottom: 10px;
+}
+
+.thinking-steps-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+.thinking-steps-list > li {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink);
+}
+
+.thinking-step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--accent-tint-strong);
+  background-color: var(--bg);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+  margin-top: 2px;
+}
+
+.gui-layout-card {
+  max-width: 100%;
+  min-width: 0;
+  margin-bottom: 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line);
+  background-color: var(--surface-recessed);
+  overflow: hidden;
+}
+
+.gui-layout-head {
+  padding: 9px 14px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+  background-color: var(--card);
+}
+
+.gui-layout-pre {
+  margin: 0;
+  padding: 12px 14px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--ink);
+  overflow-x: auto;
+  max-width: 100%;
+  white-space: pre;
+}
+
+.quiz-top-tabs {
+  max-width: 100%;
+}
+
+@media (max-width: 640px) {
+  .quiz-top-tabs {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: thin;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .quiz-top-tabs > .lab-tab-btn {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
 }

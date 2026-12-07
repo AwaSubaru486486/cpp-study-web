@@ -113,7 +113,7 @@ export function TopNav({
       }
     };
     const onViewportChange = () => {
-      if (window.innerWidth > 720) setMenuOpen(false);
+      if (window.innerWidth > 900) setMenuOpen(false);
     };
     document.addEventListener('keydown', onKeyDown);
     window.addEventListener('resize', onViewportChange, { passive: true });

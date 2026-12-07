@@ -4,14 +4,15 @@ import {
 } from '../src/data/chapterCatalog';
 import { CHAPTERS, getAdjacentSections } from '../src/data/chapters';
 import {
-  countCurrentMistakes, EXAM_VARIANT_QUESTION_COUNT, HOMEWORK_QUESTION_COUNT, MOCK_PAPER_COUNT,
-  PAST_EXAM_QUESTION_COUNT, PPT_ORIGINAL_QUESTION_COUNT, QUESTION_IDS_BY_CHAPTER,
+  countCurrentMistakes, EXAM_VARIANT_QUESTION_COUNT, getChapterQuestionBreakdown,
+  HOMEWORK_QUESTION_COUNT, MOCK_PAPER_COUNT, PAST_EXAM_QUESTION_COUNT,
+  PPT_ORIGINAL_QUESTION_COUNT, QUESTION_IDS_BY_CHAPTER, RELATED_QUESTION_IDS_BY_CHAPTER,
   TOTAL_QUESTION_COUNT, VALID_QUESTION_ID_SET,
 } from '../src/data/questionCatalog';
 import { ALL_QUESTIONS, getQuestionsByChapter, MOCK_PAPERS } from '../src/data/questions';
 import { TRACER_IDS } from '../src/data/tracerCatalog';
 import { CODE_TRACER_SCENES } from '../src/data/tracers';
-import { getMistakeQueue } from '../src/engine/quiz';
+import { filterQuestions, getMistakeQueue } from '../src/engine/quiz';
 import type { QuestionProgressRecord } from '../src/types';
 
 describe('轻量目录与完整数据', () => {
@@ -63,6 +64,15 @@ describe('轻量目录与完整数据', () => {
       expect(count).toBe(ALL_QUESTIONS.filter((question) => question.sourceTag === source).length);
     }
     expect(MOCK_PAPER_COUNT).toBe(MOCK_PAPERS.length);
+    for (const { id } of CHAPTERS) {
+      const expectedRelated = ALL_QUESTIONS
+        .filter((q) => q.type === 'coding' && q.chapterId !== id && q.relatedChapters?.includes(id))
+        .map((q) => q.id);
+      expect(RELATED_QUESTION_IDS_BY_CHAPTER[id]).toEqual(expectedRelated);
+      const breakdown = getChapterQuestionBreakdown(id);
+      expect(breakdown.primaryCount).toBe(breakdown.courseCount + breakdown.homeworkCount + breakdown.pastExamCount);
+      expect(breakdown.totalReachableCount).toBe(filterQuestions(ALL_QUESTIONS, { chapterId: id }, {}).length);
+    }
   });
 
   it('导航的错题计数保留旧记录、手动成员状态与有效题号校验', () => {

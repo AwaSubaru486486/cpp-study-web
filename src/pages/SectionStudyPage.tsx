@@ -30,7 +30,7 @@ import {
   type ChapterCatalogEntry, type SectionCatalogEntry,
 } from '../data/chapterCatalog';
 import { getLabMetaById } from '../data/labsMeta';
-import { QUESTION_IDS_BY_CHAPTER } from '../data/questionCatalog';
+import { getChapterQuestionBreakdown } from '../data/questionCatalog';
 import { useStudyStore } from '../store';
 import type { Chapter, ChapterId } from '../types';
 
@@ -120,7 +120,12 @@ function SectionStudyContent({ chapter, section }: { chapter: ChapterCatalogEntr
     markSectionComplete(section.id);
     navigate(next ? `/study/${next.chapter.id}/${next.section.id}` : '/mock');
   };
-  const chapterQuestionCount = QUESTION_IDS_BY_CHAPTER[chapter.id].length;
+  const chapterBreakdown = getChapterQuestionBreakdown(chapter.id);
+  const breakdownParts = [
+    chapterBreakdown.courseCount > 0 ? `${chapterBreakdown.courseCount} 道课件/变式` : '',
+    chapterBreakdown.homeworkCount > 0 ? `${chapterBreakdown.homeworkCount} 道平时作业` : '',
+    chapterBreakdown.pastExamCount > 0 ? `${chapterBreakdown.pastExamCount} 道本章真题` : '',
+  ].filter(Boolean);
 
   useEffect(() => {
     if (!chapterContent || import.meta.env.MODE === 'test') return;
@@ -468,10 +473,19 @@ function SectionStudyContent({ chapter, section }: { chapter: ChapterCatalogEntr
             <div>
               <h3 style={{ fontSize: 18, display: 'inline-flex', alignItems: 'center', gap: 8 }}>
                 <ListChecks size={17} style={{ color: 'var(--accent)' }} />
-                <span>配套自测：第 {chapter.order} 章共 {chapterQuestionCount} 道原题与闭卷大题</span>
+                <span>
+                  配套自测：第 {chapter.order} 章共 {chapterBreakdown.primaryCount} 道本章题
+                  {chapterBreakdown.relatedCount > 0
+                    ? ` + ${chapterBreakdown.relatedCount} 道跨章关联真题`
+                    : ''}
+                </span>
               </h3>
               <p style={{ margin: '4px 0 0', fontSize: 13.5, color: 'var(--muted)' }}>
-                读完本章后直接进题库实战，选择题即时判分，编程大题逐条自评；需要复习的题可自行加入错题本。
+                含 {breakdownParts.join('、')}
+                {chapterBreakdown.relatedCount > 0
+                  ? `，并自动关联 ${chapterBreakdown.relatedCount} 道涉及本章的跨章大题`
+                  : ''}
+                。选择题即时判分，大题提供思维流程与逐条采分自评；需要复习的题可自行加入错题本。
               </p>
             </div>
             <Link to={`/quiz?chapter=${chapter.id}`} className="btn-primary">

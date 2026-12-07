@@ -67,6 +67,9 @@ describe('题目与学习进度', () => {
       type: 'coding', codingCategory: 'comprehensive', sourceTag: 'past-exam', search: '设备状态 告警台',
     }, {})).toEqual([comprehensive]);
     expect(searchAllContent('告警台', [], questions)).toContainEqual(expect.objectContaining({ id: comprehensive.id }));
+    const linked: typeof legacy = { ...comprehensive, id: 'linked-ch10', relatedChapters: ['ch10', 'ch11'] };
+    expect(filterQuestions([first, legacy, linked], { chapterId: 'ch10' }, {})).toEqual([linked]);
+    expect(filterQuestions([first, legacy, linked], { chapterId: 'ch09' }, {})).toEqual([]);
   });
 
   it('采分不重复计入勾选，正确处理 85%、50% 和零分边界', () => {

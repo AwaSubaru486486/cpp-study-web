@@ -60,7 +60,11 @@ export function filterQuestions(
   const minStars = filter.minStars && filter.minStars > 1 ? filter.minStars : 0;
 
   return questions.filter((question) => {
-    if (chapterFilter && chapterFilter !== question.chapterId) return false;
+    if (
+      chapterFilter &&
+      chapterFilter !== question.chapterId &&
+      !(question.type === 'coding' && question.relatedChapters?.includes(chapterFilter))
+    ) return false;
     if (typeFilter && typeFilter !== question.type) return false;
     if (categoryFilter && (question.type !== 'coding' ||
         (question.codingCategory ?? 'programming') !== categoryFilter)) return false;

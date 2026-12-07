@@ -69,6 +69,49 @@ export const EXAM_VARIANT_QUESTION_COUNT = TOTAL_QUESTION_COUNT - PPT_ORIGINAL_Q
   HOMEWORK_QUESTION_COUNT - PAST_EXAM_QUESTION_COUNT;
 export const MOCK_PAPER_COUNT = 3;
 
+export const RELATED_QUESTION_IDS_BY_CHAPTER: Record<ChapterId, readonly string[]> = {
+  ch01: [],
+  ch02: [],
+  ch03: [],
+  ch04: ['exam-ch08-c04'],
+  ch05: [
+    'exam-ch08-c01', 'exam-ch08-c02', 'exam-ch08-c03', 'exam-ch08-c04',
+    'exam-ch08-c05', 'exam-ch12-c01', 'exam-ch12-c02', 'exam-ch12-c05',
+  ],
+  ch06: ['exam-ch08-c01', 'exam-ch08-c02', 'exam-ch08-c03', 'exam-ch08-c04', 'exam-ch08-c05'],
+  ch07: ['exam-ch08-c06', 'exam-ch08-c07'],
+  ch08: ['exam-ch12-c01', 'exam-ch12-c02', 'exam-ch12-c05'],
+  ch09: ['exam-ch08-c02', 'exam-ch12-c02'],
+  ch10: ['exam-ch12-c01', 'exam-ch12-c05'],
+  ch11: ['exam-ch12-c01', 'exam-ch12-c02', 'exam-ch12-c05'],
+  ch12: [],
+};
+
+export interface ChapterQuestionBreakdown {
+  primaryCount: number;
+  courseCount: number;
+  homeworkCount: number;
+  pastExamCount: number;
+  relatedCount: number;
+  totalReachableCount: number;
+}
+
+export function getChapterQuestionBreakdown(chapterId: ChapterId): ChapterQuestionBreakdown {
+  const primaryIds = QUESTION_IDS_BY_CHAPTER[chapterId];
+  const homeworkCount = primaryIds.filter((id) => id.startsWith('hw-')).length;
+  const pastExamCount = primaryIds.filter((id) => id.startsWith('exam-')).length;
+  const courseCount = primaryIds.length - homeworkCount - pastExamCount;
+  const relatedCount = RELATED_QUESTION_IDS_BY_CHAPTER[chapterId].length;
+  return {
+    primaryCount: primaryIds.length,
+    courseCount,
+    homeworkCount,
+    pastExamCount,
+    relatedCount,
+    totalReachableCount: primaryIds.length + relatedCount,
+  };
+}
+
 export function countCurrentMistakes(records: Record<string, QuestionProgressRecord>) {
   let count = 0;
   for (const [id, record] of Object.entries(records)) {

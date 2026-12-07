@@ -242,7 +242,10 @@ export const HOMEWORK_CODINGS = ([
   {
     id: 'hw-ch01-c01', chapterId: 'ch01', pptRef: '导论作业 · 第 2 题', stars: 2,
     title: '长方形的周长和面积',
-    stem: '用 cin 读入长方形的两个正边长，用函数或类分别计算周长与面积，在 main 调用并输出。',
+    stem: '编写一个 C++ 程序计算长方形的周长和面积，用运行结果验证 IDE 环境。\n\n' +
+      '1. 用函数或类实现周长和面积计算。\n' +
+      '2. 在 main 中用 cin 输入两个正边长，调用函数或类，再用 cout 输出结果。\n' +
+      '3. 截图展示关键代码和运行结果。',
     thinkingSteps: ['用 double 读两条边长。', '把周长与面积的公式写成两个函数。', '用 3 与 4 验证周长为 14、面积为 12。'],
     modelAnswer: `#include <iostream>
 double perimeter(double a, double b) { return 2*(a+b); }
@@ -260,6 +263,12 @@ int main() {
     id: 'hw-ch01-c02', chapterId: 'ch01', pptRef: '程序基础.docx · 第 1 题', stars: 1,
     title: '输出四行星号金字塔',
     stem: '用 cout 输出四行居中的实心星号金字塔。由上到下星号个数为 1、3、5、7，前导空格个数为 3、2、1、0。',
+    starterCode: `/*
+   *
+  ***
+ *****
+*******
+*/`,
     thinkingSteps: ['把行号记作 1 到 4。', '第 i 行先输出 4-i 个空格，再输出 2i-1 个星号。', '每行完成后换行。'],
     modelAnswer: String.raw`#include <iostream>
 int main() {
@@ -354,7 +363,7 @@ int main() {
   {
     id: 'hw-ch01-c04', chapterId: 'ch01', pptRef: '程序结构 · 第 1 题', stars: 2,
     title: '枚举至少一个白球的抓球方案',
-    stem: '从 5 个白球、3 个红球、6 个黑球中共取 8 个，至少取一个白球。同色球视为相同。列出所有不同的颜色数量组合，并统计方案数。',
+    stem: '假设你是一名游戏软件开发人员，需要编写程序模拟抓球游戏。从 5 个白球、3 个红球和 6 个黑球中任意取出 8 个球，其中至少有一个白球。同色球视为相同。请列出所有不同的颜色数量组合，并统计方案数。',
     thinkingSteps: ['白球个数枚举 1 至 5，红球个数枚举 0 至 3。', '由总数 8 计算黑球个数。', '黑球数量在 0 至 6 才输出并计数。'],
     modelAnswer: `#include <iostream>
 int main() {
@@ -376,7 +385,9 @@ int main() {
   {
     id: 'hw-ch01-c05', chapterId: 'ch01', pptRef: '程序结构 · 第 2 题', stars: 2,
     title: '用四位二进制输出电压读数',
-    stem: '输入 0 至 15 的整数电压读数，按四位二进制输出，保留前导零。5 输出 0101，15 输出 1111，超出范围要提示。',
+    stem: '假设你是一名电子工程师，需要设计一个数字信号处理系统，将输入的电压信号转换为四位二进制数。请编程读入 0 至 15 的整数电压读数，输出四位二进制数，保留前导零。读数超出范围时给出提示。\n\n' +
+      '输入 5 V，输出 0101。\n' +
+      '输入 15 V，输出 1111。',
     thinkingSteps: ['先检查输入是否落在闭区间 [0,15]。', '从权重 8 对应的最高位开始。', '右移后取最低位，连续输出四次。'],
     modelAnswer: `#include <iostream>
 int main() {
@@ -395,7 +406,7 @@ int main() {
   {
     id: 'hw-ch01-c06', chapterId: 'ch01', pptRef: '程序结构 · 第 3 题', stars: 2,
     title: '循环判断奇偶，输入 q 退出',
-    stem: '循环读取用户输入。合法整数输出“偶数”或“奇数”，输入 q 退出，其余无效输入提示后继续。',
+    stem: '为教育软件开发一个小程序，帮助小朋友判断输入的整数是偶数还是奇数。程序应检查每次输入。读到合法整数时打印“偶数”或“奇数”，读到无效输入时给出提示并继续读取，直到收到约定的退出指令 q。',
     thinkingSteps: ['先读入字符串，检测约定的退出指令。', '尝试解析完整的整数 token，排除带数字前缀的垃圾输入。', '对有效整数计算除以 2 的余数。'],
     modelAnswer: `#include <iostream>
 #include <sstream>
@@ -415,7 +426,7 @@ int main() {
   {
     id: 'hw-ch01-c07', chapterId: 'ch01', pptRef: '程序结构 · 第 4 题', stars: 2,
     title: '购物订单金额与首日九折',
-    stem: '模拟按商品选择下单。输入日期中的日、已选商品数及各商品的单价与数量，计算总价；每月第一天对订单打九折。',
+    stem: '假设你要设计一个在线购物网站，用户可以浏览和购买商品，网站可以处理账户信息和订单。请编写程序模拟已选商品的订单计价。输入购物日期是当月第几天、选中的商品种类数，以及每种商品的单价和购买数量，计算并输出订单总价。每月第一天购物享受九折优惠。',
     thinkingSteps: ['把单个商品的小计写成单价乘数量。', '累加所有已选商品的小计。', '日为 1 时把订单总额乘 0.9，按两位小数输出。'],
     modelAnswer: `#include <iomanip>
 #include <iostream>
@@ -438,7 +449,7 @@ int main() {
   {
     id: 'hw-ch01-c08', chapterId: 'ch01', pptRef: '程序结构 · 第 5 题', stars: 2,
     title: '按温度和光照控制智能家居设备',
-    stem: '模拟从传感器或输入设备读取光照、温度等数值，根据自定规则控制家庭设备。给出规则及可测试的 C++ 示例。',
+    stem: '假设你是一名嵌入式系统工程师，需要设计一个智能家居系统，用来控制灯光、暖气、电视等家庭设备。请编写程序，模拟从传感器和输入设备读取温度、光照等信息，并根据这些信息控制设备。规则可以自行设定，例如给定一个光照阈值，使灯在光照不足时自动点亮。请在 main 中测试。',
     thinkingSteps: ['把传感器量和手动指令列为输入。', '给灯光与暖气各定一个开启阈值，给电视一个手动开关。', '验证阈值两侧及将设备关闭的输入。'],
     modelAnswer: `#include <iostream>
 struct State { bool lamp, heater, tv; };
@@ -520,7 +531,9 @@ int main() {
   {
     id: 'hw-ch02-c06', chapterId: 'ch02', pptRef: '函数 · 函数指针声明', stars: 3,
     title: '返回指针的函数与函数指针变量',
-    stem: '测试 int* f(int*, int*) 和 int (*fp)(int*, int*) 两个声明。用注释说明区别，并分别演示调用。',
+    stem: '编写程序，测试下面两个声明，并用代码注释说明它们的区别。\n\n' +
+      'int *f(int *i, int *j);\n' +
+      'int (*fp)(int *i, int *j);',
     thinkingSteps: ['从标识符出发读声明，留意 fp 左右的括号。', '给 f 定义一个返回 int* 的动作。', '给 fp 绑定一个返回 int 的同签名函数并调用。'],
     modelAnswer: `#include <iostream>
 int* f(int* i, int* j) { return *i >= *j ? i : j; }  // f 是函数，返回 int*
@@ -557,7 +570,8 @@ int main() { std::cout << loopPower(3,4) << ' ' << recursivePower(3,4); }`,
   {
     id: 'hw-ch02-c08', chapterId: 'ch02', pptRef: '函数 · 递归统计目录大小', stars: 3, answerMode: 'pseudocode-guided',
     title: '递归求目录树的文件大小总和',
-    stem: '用伪代码统计目录及其子目录中的全部文件大小。例如 A 含 1.txt 和 B，B 含 2.txt 和 C，C 含 3.txt、4.txt，结果应是四个文件大小之和。',
+    stem: '编写程序计算一个文件夹内所有文件的大小之和，包括各级子文件夹中的文件。可以用伪代码表达算法。\n\n' +
+      '例如，文件夹 A 包含 1.txt 和文件夹 B，B 包含 2.txt 和文件夹 C，C 包含 3.txt 和 4.txt。A 的文件总大小是这四个文件大小之和。',
     thinkingSteps: ['定义 size(path) 表示该节点覆盖的文件字节总和。', '文件直接返回大小，目录累加各直接子项的递归值。', '空目录返回 0，并说明不跟随符号链接。'],
     modelAnswer: `size(path):
     if isLink(path): return 0  // 不跨链接，确保在有限目录树内递归
@@ -616,7 +630,10 @@ int main() {
   {
     id: 'hw-ch03-c03', chapterId: 'ch03', pptRef: '数组 · 第 3 题', stars: 3,
     title: '在 pos 处插入数组元素',
-    stem: '已有 n 个元素且容量至少 n+1，在位置 pos（0≤pos≤n）插入 x。用数组 1 5 9 8 6 3 7 5 22 33、pos=3、x=888 输出测试。',
+    stem: '一维整型数组已有 n 个元素，容量至少为 n+1。在位置 pos（0 <= pos <= n）插入元素 x，输出插入后的数组。\n\n' +
+      '示例数组：1 5 9 8 6 3 7 5 22 33\n' +
+      '插入位置和值：pos = 3，x = 888\n' +
+      '输出：1 5 9 888 8 6 3 7 5 22 33',
     thinkingSteps: ['先检查 pos 和数组剩余容量。', '从原末尾向前把 [pos,n) 逐个右移。', '写入 a[pos]，然后增长逻辑长度。'],
     modelAnswer: `#include <iostream>
 bool insert(int a[], int capacity, int& n, int pos, int x) {
@@ -638,7 +655,8 @@ int main() {
   {
     id: 'hw-ch03-c04', chapterId: 'ch03', pptRef: '数组 · 第 4 题', stars: 4,
     title: '动态分配传感器环形历史缓存',
-    stem: '环境监测设备在运行时配置最大缓存条数，保存最近的温度、湿度、二氧化碳记录。用动态数组模拟写满后覆盖最旧记录、按时间顺序回放，使用完毕后释放。',
+    stem: '环境监测设备的传感器持续采集温度、湿度、二氧化碳等数据。设备需要临时保存一段时间内的采样记录，供后续分析、异常判断和回放使用。\n\n' +
+      '用户可在运行时设定历史缓存的最大条数。固定数组过小会存不下数据，预留过多空间又会浪费嵌入式设备的内存。请按用户配置的容量动态申请数组，模拟写满后覆盖最旧记录、按时间顺序回放，并在使用结束后释放内存。在 main 中进行测试。',
     thinkingSteps: ['准备记录结构和运行时可配置容量。', '用 next 表示下一写入位置，count 表示已存记录数。', '游标取模回绕，从最旧位置遍历 count 条并 delete[]。'],
     modelAnswer: `#include <iostream>
 struct Reading { double temp, humidity, co2; };
@@ -825,7 +843,20 @@ int main() {
   {
     id: 'hw-ch08-c01', chapterId: 'ch08', pptRef: '复习基础练习1 · 第 5 题', stars: 3,
     title: '用 Geometry 多态计算总体积',
-    stem: '基类 Geometry 提供纯虚函数 double volume()，total(Geometry* g[],int n) 遍历求总体积。实现派生 Ball 和 Cuboid，用半径 1 的球及长宽高都为 1 的长方体验证。',
+    stem: 'Geometry 是表示几何体的抽象类，volume() 求单个几何体的体积，total() 求不同几何体的体积之和。类和函数的定义见题干框架。\n\n' +
+      '1. 从 Geometry 派生球类 Ball 和长方体类 Cuboid，分别重写 volume()。\n' +
+      '2. 在 main 中创建半径为 1 的球和长、宽、高均为 1 的长方体，调用 total() 求总体积。',
+    starterCode: `class Geometry {
+public:
+    virtual double volume() = 0;
+};
+
+double total(Geometry* g[], int n) {
+    double sum = 0.0;
+    for (int i = 0; i < n; ++i)
+        sum += g[i]->volume();
+    return sum;
+}`,
     thinkingSteps: ['分别写球体积 4πr³/3 和长方体积 lwh。', '两个派生函数都使用和基类相同的签名。', '将两个局部对象地址装入 Geometry* 数组，用 total 验证。'],
     modelAnswer: `#include <iostream>
 class Geometry {
@@ -863,7 +894,9 @@ int main() {
   {
     id: 'hw-ch03-c07', chapterId: 'ch03', pptRef: '复习基础练习2 · 第 1 题', stars: 2,
     title: '交换两个等长数组',
-    stem: '编写函数交换两个等长 int 数组的元素。在 main 用 [1,2,3] 和 [4,5,6] 调用，输出交换后的两个数组。',
+    stem: '有两个元素个数相同的整型数组，请编写函数交换两个数组中的数据，并输出交换后的数组。\n\n' +
+      '示例输入：a = [1,2,3]，b = [4,5,6]。\n' +
+      '示例输出：a = [4,5,6]，b = [1,2,3]。',
     thinkingSteps: ['把两个数组及长度传给函数。', '逐个交换同下标的两个元素。', '在 main 输出原来的两个数组，检查结果是否互换。'],
     modelAnswer: `#include <iostream>
 #include <utility>
@@ -906,7 +939,7 @@ int main() {
   {
     id: 'hw-ch03-c09', chapterId: 'ch03', pptRef: '复习基础练习2 · 第 4 题', stars: 3,
     title: '动态存储学生成绩并输出低于平均分的项',
-    stem: '从键盘输入参加考试的人数及每人分数，动态分配数组，计算平均分并输出严格低于平均分的成绩。',
+    stem: '手工统计学生成绩费时且容易出错。请编写程序，从键盘输入参加考试的学生总人数和每名学生的分数，使用动态分配的数组保存成绩。计算并输出平均分，再输出所有严格低于平均分的成绩。',
     thinkingSteps: ['检查人数大于 0 并分配对应数组。', '读成绩时累计总和，再用浮点求平均分。', '遍历比较每项与平均值，最后释放动态数组。'],
     modelAnswer: `#include <iostream>
 int main() {
@@ -931,7 +964,11 @@ int main() {
   {
     id: 'hw-ch03-c10', chapterId: 'ch03', pptRef: '复习基础练习2 · 第 5 题', stars: 3,
     title: '提取传感器曲线的波峰与采样序号',
-    stem: 'A[1000] 装有相邻值不相等的采样点，B[1000] 保存各点的采样序号。从同时高于左右邻居的内部点提取波峰，输出 (峰值,序号)。示例 A={1,2,10,2,1,5,6,9,7,6}，B={1,2,3,4,5,6,7,8,9,10}，输出 (10,3)(9,8)。',
+    stem: '数组 A 中存有 1000 个整数采样值，相邻两个值均不相等。数组 B 存有这 1000 个采样值对应的采样序号。以 B 中的采样序号为横坐标、A 中的采样值为纵坐标，将各点连成一条曲线。请编程找出曲线的波峰，即同时高于左、右相邻点的内部采样点，并以 (峰值,序号) 的格式输出。\n\n' +
+      '以前 10 个采样点为例：\n' +
+      'A[10] = {1,2,10,2,1,5,6,9,7,6}\n' +
+      'B[10] = {1,2,3,4,5,6,7,8,9,10}\n' +
+      '输出：(10,3)(9,8)',
     thinkingSteps: ['从第二项遍历到倒数第二项。', '每一点分别和左、右邻居比较。', '命中时以 A[i] 为峰值、B[i] 为采样序号输出。'],
     modelAnswer: `#include <iostream>
 void printPeaks(const int a[], const int b[], int n) {
@@ -950,7 +987,15 @@ int main() {
   {
     id: 'hw-ch04-c01', chapterId: 'ch04', pptRef: '链表.docx · 第 1 题', stars: 4,
     title: '学生单链表的七种操作',
-    stem: '定义学生节点。实现按输入 N 创建链表并返回表头、计数、遍历输出、头插、在第 n 个位置插入、删尾、删除第 i 个位置。位置从 0 起算；输入位置超出有效范围时保持原链表。',
+    stem: '定义学生信息结构体，并完成以下单链表操作。\n\n' +
+      '1. 输入学生人数 N，创建含 N 个学生节点的链表，返回头节点指针。\n' +
+      '2. 输出链表的节点数。\n' +
+      '3. 遍历并输出每个学生节点的内容。\n' +
+      '4. 有新生转入，在表头增加一个节点。\n' +
+      '5. 输入位置 n，在第 n 个位置插入一个节点。\n' +
+      '6. 删除链表的最后一个节点。\n' +
+      '7. 输入位置 i，删除第 i 个节点。\n\n' +
+      '位置从 0 起算，n 和 i 均须小于操作时的节点数。超出有效范围时保持原链表。',
     thinkingSteps: ['写 Node 字段和初始 next，创建时保持输入顺序。', '把指向当前节点的链接（头指针或前驱的 next）作为修改目标。', '插入先保留旧链接，删除先重连再释放。', '依次测试七种操作，并清空剩余节点。'],
     modelAnswer: `#include <iostream>
 #include <string>
@@ -1004,7 +1049,7 @@ int main() {
     print(head);
     insert(head,0,9001,"转入");
     int pos;
-    if (std::cin >> pos) insert(head,pos,9002,"插入");
+    if (std::cin >> pos && pos < count(head)) insert(head,pos,9002,"插入");
     eraseTail(head);
     if (std::cin >> pos) erase(head,pos);
     print(head);
@@ -1152,7 +1197,13 @@ int main() {
   {
     id: 'hw-ch05-c07', chapterId: 'ch05', pptRef: '类.docx · 第 7 题', stars: 3,
     title: 'Point 默认、带参构造与析构消息',
-    stem: '定义二维 Point，默认坐标 (0,0)，也可由参数指定。析构时输出 Point object is being destroyed.。给出同时显示两个点 [1,2]，[3,4] 并产生两条析构消息的 main。',
+    stem: '设计一个 C++ 类 Point，表示二维平面上的点。\n\n' +
+      '1. 定义默认构造函数，将坐标初始化为 (0,0)。\n' +
+      '2. 定义带参数的构造函数，由参数指定初始坐标。\n' +
+      '3. 定义析构函数，每销毁一个点就在控制台打印一条消息。\n' +
+      '4. 在 main 中创建两个 Point 对象，按 [1,2]，[3,4] 的格式输出坐标，并在对象销毁时依次输出以下两条消息。\n' +
+      'Point object is being destroyed.\n' +
+      'Point object is being destroyed.',
     thinkingSteps: ['为坐标写无参和带参两种构造。', '给出坐标显示接口，让 main 拼接两个点。', '两对象离开同一作用域时按相反构造顺序析构。'],
     modelAnswer: `#include <iostream>
 class Point {
@@ -1212,7 +1263,11 @@ int main() {
   {
     id: 'hw-ch06-c02', chapterId: 'ch06', pptRef: '运算符重载 · 第 2 题', stars: 4,
     title: 'Vector 逐项加减、点积与赋值',
-    stem: '定义可取固定维数的 Vector，重载 +、-、*、=。加减逐分量，乘法为点积 Σxi·yi，赋值复制向量各分量。',
+    stem: '设向量 X = (x1, x2, …, xn)，Y = (y1, y2, …, yn)，加、减、乘定义如下。\n\n' +
+      'X + Y = (x1 + y1, x2 + y2, …, xn + yn)\n' +
+      'X - Y = (x1 - y1, x2 - y2, …, xn - yn)\n' +
+      'X * Y = x1 * y1 + x2 * y2 + … + xn * yn\n\n' +
+      '编程定义向量类 Vector，重载 +、-、* 和 =，实现向量的加、减、点积和赋值。可以采用固定维数，也可以进一步实现动态维数。',
     thinkingSteps: ['选固定三维，使用数组保存分量。', '加减按值返回新向量，乘法返回累加后的标量。', '赋值修改左值并返回 *this 的引用。'],
     modelAnswer: `#include <iostream>
 class Vector {
@@ -1369,7 +1424,7 @@ int main() {
   {
     id: 'hw-ch08-c02', chapterId: 'ch08', pptRef: '多态.docx · 第 1 题 / 继承.docx · 第 5 题', stars: 4, codingCategory: 'read-output',
     title: '对象切片、引用、限定调用与指针',
-    stem: '写出四行结果。比较 Bclass 对象、Bclass 引用、显式 Bclass::fun 与 Bclass 指针的调用方式。',
+    stem: '阅读程序，写出四行输出，并在编译器中验证。比较通过 Bclass 对象、引用和指针调用 fun() 与显式调用 Bclass::fun() 的区别。',
     starterCode: `#include <iostream>
 using namespace std;
 class Bclass {
@@ -1408,7 +1463,7 @@ int main() {
   {
     id: 'hw-ch08-c03', chapterId: 'ch08', pptRef: '多态.docx · 第 2 题', stars: 4, codingCategory: 'read-output',
     title: '纯虚函数派发、默认参数与整数除法',
-    stem: '写出 Base 指针依次绑定 A 与 B 时的输出，说明 getxy 的实参与 fun 的实际执行版本。',
+    stem: '写出 Base 指针依次指向 A 和 B 对象时的程序输出，并在编译器中验证。说明每次传给 getxy() 的实参，以及调用 fun() 时执行的是哪个版本。',
     starterCode: `#include <iostream>
 using namespace std;
 class Base {
@@ -1453,7 +1508,7 @@ y = x / y = 3  // 40/12 是整数除法`,
   {
     id: 'hw-ch08-c04', chapterId: 'ch08', pptRef: '多态.docx · 第 3 题', stars: 4,
     title: 'Circle 派生 Sphere 与 Column',
-    stem: '用 Circle 保存 radius 并声明虚函数 area、volume。派生 Sphere、Column，覆盖计算球体和圆柱的表面积、体积。用基类指针或引用验证虚调用。',
+    stem: '使用虚函数编写程序，求球体和圆柱体的表面积与体积。球体和圆柱体的计算都用到半径，因此可将圆类 Circle 作为基类，定义数据成员 radius 和虚函数 area()、volume()。从 Circle 派生 Sphere 和 Column，分别重写这两个虚函数。用基类指针或引用调用它们，并在编译器中测试输出。',
     thinkingSteps: ['把半径放在基类并建立 area、volume 接口。', '派生类各自覆盖公式，圆柱另存高度。', '通过 Circle 指针逐个调用，检查半径 1 的结果。'],
     modelAnswer: `#include <iostream>
 constexpr double pi=3.141592653589793;

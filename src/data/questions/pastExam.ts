@@ -19,7 +19,9 @@ export const PAST_EXAM_CODINGS = ([
   {
     id: 'exam-ch03-c01', chapterId: 'ch03', pptRef: '真题示例 · 编程题 1',
     title: '传感器数据的截尾均值', stars: 3, codingCategory: 'programming', answerMode: 'code',
-    stem: '数组 a 中有 N 个传感器测量值，N 为 4 的正整数倍。排序后取中间一半求浮点均值，在 main 中输出。',
+    stem: '传感器测量过程中容易受到各种干扰，需要对数据进行滤波处理。假设已经采集了 N 个数据存储在数组 a 中，要求首先对数组进行排序，抽取中间 1/2 个数据计算均值，并在 main 函数中输出显示。\n\n' +
+      '设 N 为 4 的正整数倍。排序后跳过前 N/4 项，取接下来的 N/2 项，以浮点数计算均值。\n' +
+      '（原课件标 12 分，本卷按新题型配 10 分）',
     thinkingSteps: ['先升序排序，让两端的极端值移到边缘。', '把区间写成 [N/4, 3N/4)，长度为 N/2。', '用浮点累加并除以实际取样数。'],
     modelAnswer: `#include <algorithm>
 #include <iostream>
@@ -40,7 +42,9 @@ int main() {
   {
     id: 'exam-ch03-c02', chapterId: 'ch03', pptRef: '真题示例 · 编程题 2',
     title: '两数之和的全部索引对', stars: 3, codingCategory: 'programming', answerMode: 'code',
-    stem: '写函数接受整数数组及目标值，返回所有和为目标值的索引对。索引从 0 开始，每对较小下标在前。在 main 中用 [2,7,11,15]、目标 9 验证输出 [0,1]。',
+    stem: '编写一个 C++ 函数，该函数接受一个整数数组和一个目标值，返回数组中所有两两相加等于目标值的元素对的索引。注意，索引从 0 开始，且每对索引中的较小值应该在前。如果有多对元素满足条件，则返回所有满足条件的索引对。函数应在主函数中进行测试。\n\n' +
+      '- 输入：数组 2 7 11 15，目标值 9。\n' +
+      '- 输出：[0,1]。',
     thinkingSteps: ['把结果定义为一组下标对。', '外层固定 i，内层只检查 i 后面的 j。', '每次命中都追加到结果，主函数遍历输出。'],
     modelAnswer: `#include <iostream>
 #include <utility>
@@ -65,9 +69,18 @@ int main() {
   {
     id: 'exam-ch03-c03', chapterId: 'ch03', pptRef: '真题示例 · 编程题 3',
     title: '连续滑动窗口最大值', stars: 3, codingCategory: 'programming', answerMode: 'code',
-    stem: '写函数求整数数组所有长度为 k 的连续子数组的最大值。k≤0 或数组长度小于 k 时返回空结果。在 main 中用 [1,3,2,4,5]、k=3 验证 [3,4,5]。',
+    stem: '采用 C++ 实现一个函数，该函数接受一个整数数组和一个整数 k，返回数组中所有长度为 k 的子数组所含有元素的最大值。如果数组长度小于 k，则返回空数组。函数应在主函数中进行测试。\n\n' +
+      '输入：数组 [1, 3, 2, 4, 5]，k = 3。\n' +
+      '输出：[3, 4, 5]。\n' +
+      '解释：\n' +
+      '• 子数组 [1, 3, 2] 的最大值是 3。\n' +
+      '• 子数组 [3, 2, 4] 的最大值是 4。\n' +
+      '• 子数组 [2, 4, 5] 的最大值是 5。\n\n' +
+      '输出的各项分别是长度为 3 的连续子数组的最大值。子集可以包含数组中的非连续元素，子数组中的元素必须连续。\n\n' +
+      '若 k <= 0，返回空数组。',
     thinkingSteps: ['先排除无法构成窗口的 k。', '枚举从 0 到 n-k 的窗口左端点。', '在每个窗口内独立找最大值，按窗口顺序返回。'],
     modelAnswer: `#include <algorithm>
+#include <cstddef>
 #include <iostream>
 #include <vector>
 std::vector<int> windowMax(const int a[], int n, int k) {
@@ -79,7 +92,13 @@ std::vector<int> windowMax(const int a[], int n, int k) {
 }
 int main() {
     int a[] = {1, 3, 2, 4, 5};
-    for (int x : windowMax(a, 5, 3)) std::cout << x << ' ';
+    auto maxima = windowMax(a, 5, 3);
+    std::cout << '[';
+    for (std::size_t i = 0; i < maxima.size(); ++i) {
+        if (i > 0) std::cout << ", ";  // 只在两项之间输出分隔符
+        std::cout << maxima[i];
+    }
+    std::cout << ']';
 }`,
     explanation: '题意要求连续窗口。逐窗扫描时间为 O((n-k+1)k)，k=n 时恰有一项结果。',
     rubric: [[2, '非法窗口返回空结果'], [5, '枚举完整窗口并正确求各窗口最大值'], [3, 'main 测试并按顺序输出']],
@@ -88,15 +107,30 @@ int main() {
   {
     id: 'exam-ch05-c04', chapterId: 'ch05', pptRef: '真题示例 · 编程题 4',
     title: '按 Material 的密度排序', stars: 3, codingCategory: 'programming', answerMode: 'code',
-    stem: '制造系统的 Material 含私有成员 name、density、strength、plasticity。给出初始化及读取密度的接口，编写材料密度升序排序函数，并在 main 中构造实例进行测试。',
+    stem: '在一个复杂的生产制造系统中，需要对各种原材料进行高效、准确地处理。这些原材料包括金属、塑料、木材等，每种材料都有不同的属性，如密度、强度、可塑性等。为了更好地管理和使用这些原材料，请设计函数，该函数能够根据材料的密度属性进行排序。\n\n' +
+      '请编写相关函数，自定义材料实例，并在 main 中测试。\n\n' +
+      '按密度升序排序。为 Material 提供初始化和读取密度的公有接口。',
+    starterCode: `#include <string>
+
+class Material {
+private:
+    std::string name;
+    float density;
+    float strength;
+    float plasticity;
+};`,
     thinkingSteps: ['用构造函数一次初始化四个属性。', '通过 const 公有成员获取排序键。', '排序比较器只在左侧密度更小时返回 true。'],
     modelAnswer: `#include <algorithm>
 #include <iostream>
 #include <string>
 class Material {
+private:
     std::string name;
-    float density, strength, plasticity;
+    float density;
+    float strength;
+    float plasticity;
 public:
+    // 保留题给的四个私有成员，补充初始化和只读密度接口。
     Material(const std::string& n, float d, float s, float p)
         : name(n), density(d), strength(s), plasticity(p) {}
     float getDensity() const { return density; }
@@ -111,24 +145,27 @@ int main() {
     sortByDensity(a, 2);
     for (const auto& m : a) std::cout << m.getDensity() << ' ';
 }`,
-    explanation: '比较器返回严格小于。交换的是完整材料对象，属性仍与各自名称对应。',
+    explanation: '保留题给 Material 的 name、density、strength 和 plasticity 四个私有成员。通过构造函数初始化，通过 getDensity() 读取密度。排序交换完整的材料对象，其他属性仍与各自材料对应。',
     rubric: [[4, '保留四个私有属性并实现初始化和密度访问'], [4, '实现按密度升序排序'], [2, '构造实例并输出测试结果']],
     pitfalls: ['比较器不能用 <=。', '不要只交换密度字段。'],
   },
   {
     id: 'exam-ch05-c05', chapterId: 'ch05', pptRef: '真题示例 · 编程题 5',
     title: 'CSet 整数集合成员函数', stars: 4, codingCategory: 'programming', answerMode: 'code',
-    stem: '整数集合容量为 MAXLENGTH=100，私有 int data[MAXLENGTH] 按升序保存元素，unsigned count 初值 0。实现 Empty() 清空、Isin(int) 查询、Print() 输出、Remove(int) 删除并返回是否成功。',
+    stem: '一个整数的集合类定义如下，请写出所有成员函数实现的代码。\n\n' +
+      '新建集合为空，有效元素的下标范围为 [0, count)。删除成功返回 true，元素不存在时返回 false。',
     starterCode: `#define MAXLENGTH 100
+
 class CSet {
 public:
-    void Empty();
-    bool Isin(int elem);
-    void Print();
-    bool Remove(int elem);
+    void Empty();           // 清空该整数集合
+    bool Isin(int elem);    // 判断元素 elem 是否在集合中
+    void Print();           // 输出集合的全部元素
+    bool Remove(int elem);  // 删除集合中元素 elem
+
 private:
-    int data[MAXLENGTH];
-    unsigned count = 0;
+    int data[MAXLENGTH];    // 从小到大顺序保存整数集合元素
+    unsigned count = 0;     // 保存整数集合元素的个数，初始为空
 };`,
     thinkingSteps: ['明确有效数据只在 [0,count)。', '清空只改逻辑长度，查找和打印只访问有效段。', '删除时先定位，再左移后继并减计数。'],
     modelAnswer: `#include <iostream>
@@ -160,10 +197,12 @@ bool CSet::Remove(int elem) {
     id: 'exam-ch08-c06', chapterId: 'ch08', pptRef: '真题示例 · 编程题 6',
     title: 'Counter、A 与 B 的调用时序', stars: 4, codingCategory: 'read-output', answerMode: 'output-trace',
     relatedChapters: ['ch07', 'ch08'],
-    stem: '写出完整输出，说明构造和析构顺序，以及 fun() 与 proce() 各自如何绑定。',
+    stem: '阅读下列程序，按顺序写出完整输出，并说明构造函数、析构函数以及 fun()、proce() 的调用规则。',
     starterCode: `#include <iostream>
+
 using std::cout;
 using std::endl;
+
 class Counter {
 public:
     Counter() { cout << "CounterCon " << endl; }
@@ -171,6 +210,7 @@ public:
     void fun() { cout << "Counter" << endl; }
     virtual void proce() { cout << "ProceCounter" << endl; }
 };
+
 class A : public Counter {
 public:
     A() { cout << "A::Ctor" << endl; }
@@ -178,11 +218,13 @@ public:
     void fun() { cout << "AAA" << endl; }
     void proce() { cout << "ProceA" << endl; }
 };
+
 class B : public A {
 public:
     B() { cout << "B::Ctor" << endl; }
     ~B() { cout << "B::Dtor" << endl; }
 };
+
 int main() {
     B b1;
     Counter* c = new A();
@@ -212,12 +254,14 @@ Counter-destroyed`,
     id: 'exam-ch08-c07', chapterId: 'ch08', pptRef: '真题示例 · 编程题 7',
     title: 'Animal 指针与引用的虚调用', stars: 4, codingCategory: 'read-output', answerMode: 'output-trace',
     relatedChapters: ['ch07', 'ch08'],
-    stem: '写出完整输出。解释经基类指针、引用调用 speak() 的绑定，以及通过基类指针释放 Dog 时的析构顺序。',
+    stem: '阅读下列程序，按顺序写出完整输出，并说明通过基类指针和引用调用 speak() 时执行哪个版本，以及通过基类指针释放对象时的析构顺序。',
     starterCode: `#include <iostream>
 #include <string>
+
 using std::cout;
 using std::endl;
 using std::string;
+
 class Animal {
 public:
     Animal(const string& name) : name_(name) {
@@ -227,6 +271,7 @@ public:
     virtual ~Animal() { cout << name_ << " destructor" << endl; }
     string name_;
 };
+
 class Dog : public Animal {
 public:
     Dog(const string& name) : Animal(name) {
@@ -235,12 +280,14 @@ public:
     void speak() const override { cout << name_ << " says woof" << endl; }
     ~Dog() { cout << name_ << " (Dog) destructor" << endl; }
 };
+
 int main() {
     Animal* pet = new Dog("Buddy");
     pet->speak();
     Animal& ref = *pet;
     ref.speak();
     delete pet;
+
     Animal* petArray[] = {new Dog("Rex"), new Dog("Max")};
     for (int i = 0; i < 2; ++i) {
         petArray[i]->speak();
@@ -272,7 +319,9 @@ Max destructor`,
   {
     id: 'exam-ch02-c08', chapterId: 'ch02', pptRef: '真题示例 · 编程题 8',
     title: '输出闭区间内的素数', stars: 3, codingCategory: 'programming', answerMode: 'code',
-    stem: '编写函数输出整数闭区间 [n1,n2] 内的所有素数，已知 n1≤n2。用行内注释说明判断依据，在 main 中测试。',
+    stem: '素数是大于 1 且只有 1 和它本身两个正约数的整数。如 2、3、5、7、11 等都是素数，而 4、6、9 等都不是素数。写函数，输出 [n1,n2] 之间的素数，并注释说明算法思路。\n\n' +
+      'n1 和 n2 为整数，且 n1 <= n2。区间包含两个端点。\n' +
+      '（原课件标 12 分，本卷按新题型配 10 分）',
     thinkingSteps: ['将单个数是否为质数拆成独立判断函数。', '先排除小于 2 的数，再检验到平方根。', '两端都要检查，用较宽的循环变量遍历 int 区间。'],
     modelAnswer: `#include <iostream>
 bool isPrime(int n) {
@@ -293,7 +342,10 @@ int main() { printPrimes(1, 11); }  // 2 3 5 7 11`,
   {
     id: 'exam-ch03-c15', chapterId: 'ch03', pptRef: '真题示例 · 编程题 15',
     title: '反转数组并统计奇偶', stars: 2, codingCategory: 'programming', answerMode: 'code',
-    stem: '写函数反转整型数组并统计奇数、偶数的个数。用 {1,2,3,4,5,6,7} 在 main 中测试，输出 7 6 5 4 3 2 1，以及奇数 4 个、偶数 3 个。',
+    stem: '采用 C++ 语言编写程序，对一个整型数组中的元素进行反转，并在函数中统计数组中的奇数和偶数个数，在 main 中进行输出测试。\n\n' +
+      '示例数组：int arr[] = {1,2,3,4,5,6,7};\n' +
+      '反转后的数组输出：7 6 5 4 3 2 1\n' +
+      '输出个数统计：奇数个数为 4，偶数个数为 3。',
     thinkingSteps: ['用左右下标交换对应元素。', '遍历全部元素，以余数是否为 0 区分奇偶。', '用引用返回计数，在 main 输出结果。'],
     modelAnswer: `#include <iostream>
 #include <utility>
@@ -307,7 +359,7 @@ int main() {
     int a[] = {1,2,3,4,5,6,7}, odd, even;
     reverseAndCount(a, 7, odd, even);
     for (int x : a) std::cout << x << ' ';
-    std::cout << std::endl << odd << ' ' << even;
+    std::cout << std::endl << "奇数个数为 " << odd << "，偶数个数为 " << even;
 }`,
     explanation: '反转只改变位置。计数可放在反转前或后，负奇数的余数也非 0。',
     rubric: [[4, '原地反转且边界正确'], [4, '遍历全部元素并将奇偶计数传回'], [2, 'main 输出数组和两个计数']],
@@ -316,7 +368,14 @@ int main() {
   {
     id: 'exam-ch03-c16', chapterId: 'ch03', pptRef: '真题示例 · 编程题 16',
     title: 'getline 字符分类与大小写互换', stars: 3, codingCategory: 'programming', answerMode: 'code',
-    stem: '用 cin.getline 读取长度不超过 100 的一行 ASCII 字符。统计大写、小写、数字和其他字符个数，交换大小写后输出统计与转换结果。',
+    stem: '已知 getline() 函数属于 iostream 库，是标准输入流对象 cin 的成员函数，用于从标准输入读取一行文本，直到遇到换行符（\\n）结束。换行符本身不会存入字符串。\n\n' +
+      '双参数成员函数的声明如下。\n\n' +
+      'std::istream& getline(char* s, std::streamsize n);\n\n' +
+      '• s 指向字符数组，用于存储输入的字符串。\n' +
+      '• n 指定数组 s 的最大长度。当读取的字符数达到 n-1 时，getline() 将停止读取，留一个位置给字符串结尾符。\n\n' +
+      '利用 getline 函数，从键盘输入一个长度不超过 100 的字符串，统计其中的大写字母、小写字母、数字和其他字符的个数。将小写字母转换为大写字母，大写字母转换为小写字母，输出统计结果和转换后的字符串。\n' +
+      '提示：\'a\' 的 ASCII 为 97，\'A\' 的 ASCII 为 65。\n\n' +
+      '按 ASCII 字符处理。字符数组至少有 101 个元素，其中一个位置用于结尾空字符。',
     thinkingSteps: ['准备 101 个 char，给 NUL 留位置。', '按转换前的字符归类，字母才做大小写映射。', '遇到 NUL 停止，输出四类计数和原地修改后的字符串。'],
     modelAnswer: String.raw`#include <iostream>
 int main() {
@@ -339,7 +398,11 @@ int main() {
   {
     id: 'exam-ch05-c17', chapterId: 'ch05', pptRef: '真题示例 · 编程题 17',
     title: 'PrimeChecker 与 PrimeCounter', stars: 3, codingCategory: 'programming', answerMode: 'code',
-    stem: '设计 PrimeChecker 的 bool isPrime(int n) 判断质数，再用 PrimeCounter 持有的 PrimeChecker 对象统计 [a,b] 的质数个数。在 main 中读入端点，如 10 和 30，输出结果。',
+    stem: '编写一个 C++ 程序，设计质数区间统计器，能够输出统计区间内质数的总个数。\n\n' +
+      '1. 设计一个 PrimeChecker 类，提供成员函数 bool isPrime(int n) 判断 n 是否为质数。\n' +
+      '2. 设计一个 PrimeCounter 类，利用 PrimeChecker 对象统计区间 [a, b] 内的质数个数。\n' +
+      '3. 在 main 函数中输入一个区间范围，如 10–30，利用所设计的类进行测试输出。\n' +
+      '（原课件标 15 分，本卷按新题型配 10 分）',
     thinkingSteps: ['让 PrimeChecker 只回答一个整数是否为质数。', '让 PrimeCounter 组合一个检查器，闭区间计数。', '用 main 读入两个端点，拿 10 到 30 核对。'],
     modelAnswer: `#include <iostream>
 class PrimeChecker {
@@ -373,7 +436,14 @@ int main() {
     id: 'exam-ch08-c01', chapterId: 'ch08', pptRef: '真题示例 · 设计题 1',
     title: '高校图书馆文献资源管理', stars: 4, codingCategory: 'design', answerMode: 'code',
     relatedChapters: ['ch05', 'ch06', 'ch08'],
-    stem: '用 LibraryItem、Book、EBook 统一编目并查询借阅信息。画继承图，说明设计依据。抽象基类含 itemId、title、creator、构造函数、基本信息接口及 showDetails() 纯虚函数。Book 增加 ISBN、页数，EBook 增加大小、格式。在 main 中存储资源，并按 ID 查询后多态显示详情（含状态、次数）。',
+    stem: '在高校图书馆管理系统中，需要对不同类型的文献资源进行统一编目和借阅管理。采用面向对象的设计思想，设计一个程序，实现图书和电子资源的多种信息查阅功能。\n\n' +
+      '1. 画出类继承关系图并简要说明设计依据。（3 分）\n' +
+      '2. 创建抽象基类 LibraryItem，包含资源 ID（itemId）、标题（title）、作者／出版社（creator）、构造函数、获取资源基本信息的函数，并包含显示资源详情的纯虚函数 showDetails()，用于显示借阅状态、次数等。（4 分）\n' +
+      '3. 派生两个具体资源类。（4 分）\n' +
+      '• Book（图书）：增加 ISBN 和页数属性等。\n' +
+      '• EBook（电子图书）：增加文件大小和格式属性等。\n' +
+      '4. 在主函数中能够对图书资源进行存储。（4 分）\n' +
+      '5. 在主函数中通过多态进行图书资源的获取和信息展示。（5 分）',
     thinkingSteps: ['画 LibraryItem 向下分到 Book 与 EBook 的继承图。', '提取 ID、标题、作者或出版社和借阅状态，详情留给虚接口。', '在派生构造函数中先初始化基类，再初始化各自特有字段。', '用基类指针容器保存对象，找到 ID 后统一调用 showDetails。'],
     modelAnswer: `#include <iostream>
 #include <memory>
@@ -420,7 +490,10 @@ int main() {
     items.push_back(make_unique<Book>("B1", "C++", "Li", "978-1", 240));
     items.push_back(make_unique<EBook>("E1", "Sensors", "Wang", 12, "PDF"));
     items.front()->borrow();
-    for (const auto& item : items) if (item->id() == "B1") item->showDetails();
+    for (const char* id : {"B1", "E1"}) {
+        for (const auto& item : items)
+            if (item->id() == id) item->showDetails();  // 同一接口展示两种资源
+    }
 }`,
     explanation: '基类封装共享字段和借还规则。目录只依赖 LibraryItem 接口，资源类型自己决定详情格式。',
     rubric: [[3, '继承图和共享、分化的设计依据'], [4, '抽象基类及基本信息和借阅接口'], [4, '两种资源属性和详情覆盖'], [4, '在 main 中保存异质资源'], [5, '通过 ID 查找并多态展示']],
@@ -430,7 +503,10 @@ int main() {
     id: 'exam-ch08-c02', chapterId: 'ch08', pptRef: '真题示例 · 设计题 2',
     title: '校内人员健康监控', stars: 4, codingCategory: 'design', answerMode: 'code',
     relatedChapters: ['ch05', 'ch06', 'ch08', 'ch09'],
-    stem: '定义含存储、输出两个纯虚函数的抽象基类 CWhuter。公开派生 CTeacher、CStudent、CEmployee，补充健康监控共性与各角色特有字段，编写各角色的存储及输出实现。在 main 通过基类指针模拟多角色存储和输出。',
+    stem: '新冠疫情防控要求对校内所有人员进行健康监控。假设校内人员类型分为教师、学生、员工三类。\n\n' +
+      '1. 定义抽象基类 CWhuter，包括存储、输出两个纯虚函数。定义公有派生类 CTeacher、CStudent、CEmployee，根据疫情防控要求以及所学知识，完成并丰富各类数据成员定义。（10 分）\n' +
+      '2. 完成各个派生类的存储函数、输出函数代码编写。（5 分）\n' +
+      '3. 在 main 函数中进行仿真，生成多个不同的人员对象，通过基类指针进行存储及输出测试。（5 分）',
     thinkingSteps: ['共用编号、姓名、体温、是否有症状，各角色保留自己的归属字段。', '为存储和输出分别定义面向流的虚接口。', '将三类人员绑定到基类指针数组并测试文件流和控制台。'],
     modelAnswer: `#include <fstream>
 #include <iostream>
@@ -489,7 +565,13 @@ int main() {
     id: 'exam-ch08-c03', chapterId: 'ch08', pptRef: '真题示例 · 设计题 3',
     title: '工程建设项目质量控制', stars: 4, codingCategory: 'design', answerMode: 'code',
     relatedChapters: ['ch05', 'ch06', 'ch08'],
-    stem: 'BaseProject 保存 name、type、qualityLevel 并声明 checkQuality()。派生 BuildingProject 与 BridgeProject，分别定义达标规则。在 main 保存异质工程列表，通过基类接口检查并输出每项是否达标。质量等级阈值可自定。',
+    stem: '在一个大型工程建设项目中，需要对质量进行严格控制，以确保工程达到预期的标准和要求。为了实现这一目标，需要在项目中引入面向对象设计，并使用基类和派生类来实现质量控制功能。需要定义一个基类来表示一个工程，并使用派生类来定义不同类型的工程对象，同时还需要函数支持实现多态性。\n\n' +
+      '1. 定义一个基类 BaseProject，表示工程的基类。该类应至少包含以下成员变量：\n' +
+      '• name：工程名称。\n' +
+      '• type：工程类型。\n' +
+      '• qualityLevel：质量等级。\n' +
+      '2. 在 BaseProject 类中定义函数 checkQuality()，用于检查工程对象的质量是否达到预期标准。定义两个派生类 BuildingProject 和 BridgeProject，分别表示建筑工程和桥梁工程对象。这两个派生类应该继承自 BaseProject 类。\n' +
+      '3. 在主函数中创建一个包含多种工程对象的列表，并对每个工程对象调用 checkQuality() 函数，以检查其质量是否达标。具体实现需要使用多态性，通过动态绑定调用相应对象的 checkQuality() 函数。',
     thinkingSteps: ['在基类封装名称、类型、质量等级。', '各子类只覆盖自己的达标判定。', '用同一个基类指针循环调用并输出项目结果。'],
     modelAnswer: `#include <iostream>
 #include <string>
@@ -531,8 +613,20 @@ int main() {
     id: 'exam-ch08-c04', chapterId: 'ch08', pptRef: '真题示例 · 设计题 4',
     title: '智能家居传感器节点管理', stars: 5, codingCategory: 'design', answerMode: 'code',
     relatedChapters: ['ch04', 'ch05', 'ch06', 'ch08'],
-    stem: '设计 SensorNode，含唯一 id、type、getDataType() 和 updateData(const std::string&)。派生温湿度、门窗、运动三类节点，各有构造、析构和对应数据字段。以同一数据结构动态增删、更新并多态输出 id、type 和数据，在 main 测试。',
-    thinkingSteps: ['用 SensorNode 定义标识、数据类型和更新、展示接口。', '每种节点分别解析输入并保存自己的字段。', '用 id 作容器键，通过基类指针进行查找、更新和输出。', '测试重复 ID、更新已有节点及删除时的资源处理。'],
+    stem: '在现代智能家居系统中，各种传感器节点（如温湿度传感器、门窗传感器、运动传感器等）扮演着重要角色。为了构建一个灵活的传感器网络管理系统，需要设计一个基于 C++ 的面向对象的结构，以支持不同类型的传感器节点，并能够动态地添加、删除和更新这些节点。\n\n' +
+      '1. 定义基类 SensorNode，表示通用传感器节点。该类至少包含以下成员：\n' +
+      '• id：传感器节点的唯一标识符。\n' +
+      '• type：传感器节点的类型（例如 Temperature、Humidity）。\n' +
+      '• 成员函数 getDataType()：返回传感器节点的数据类型，即 type 的值。\n' +
+      '• 成员函数 updateData(const std::string& newData)：用于更新传感器节点的数据。\n' +
+      '2. 定义三个派生类：\n' +
+      '• TemperatureHumiditySensor：表示温湿度传感器节点，包含当前温度和湿度的数据。\n' +
+      '• DoorWindowSensor：表示门窗传感器节点，包含门窗状态（开／关）的数据。\n' +
+      '• MotionSensor：表示运动传感器节点，包含是否检测到运动的数据。\n\n' +
+      '类中需要包含构造函数和析构函数。构造函数应初始化所有必要的成员变量，析构函数可以打印一条消息表示传感器节点被销毁。\n' +
+      '3. 创建一个包含多种传感器节点对象的数据结构，并提供功能来动态地添加、删除和更新传感器节点，打印出每个节点的 id、type 和当前数据。使用多态性来操作不同类型的传感器节点和获取传感数据。\n' +
+      '4. 在主函数中进行测试。',
+    thinkingSteps: ['在 SensorNode 中保存节点编号和类型，定义虚函数及虚析构函数。', '分别初始化三种节点的数据字段，并按各自的格式更新数据。', '用 id 作容器键，通过基类指针更新和输出节点。', '测试添加、更新和删除，核对删除时打印的节点销毁信息。'],
     modelAnswer: `#include <iostream>
 #include <map>
 #include <memory>
@@ -544,7 +638,9 @@ class SensorNode {
     string id, type;
 public:
     SensorNode(string i, string t) : id(i), type(t) {}
-    virtual ~SensorNode() = default;
+    virtual ~SensorNode() {
+        cout << id << " (" << type << ") destroyed" << endl;  // 三种节点共用销毁提示
+    }
     const string& getId() const { return id; }
     const string& getDataType() const { return type; }
     virtual void updateData(const string& data) = 0;
@@ -605,15 +701,20 @@ int main() {
     }
     nodes.erase("D1");  // 删除键时唯一持有者释放派生对象
 }`,
-    explanation: '容器只按 ID 寻址，更新及输出由每种节点的虚函数完成。示例先展示三类数据，再删除门窗节点。',
-    rubric: [[5, '基类字段、数据接口与虚析构'], [6, '三类节点分别初始化、更新和输出状态'], [5, '用异质容器完成增删与按 ID 更新'], [4, 'main 演示操作并多态展示']],
+    explanation: '容器按 ID 寻址，三种节点各自实现更新与输出。示例先展示三条更新后的数据，删除 D1 时立即打印 D1 (门窗) destroyed。main 结束时，容器释放其余节点并打印各自的销毁提示。',
+    rubric: [[5, '基类初始化 ID 和类型，提供数据接口和打印销毁提示的虚析构函数'], [6, '三类节点分别初始化、更新和输出状态'], [5, '用异质容器完成增删与按 ID 更新'], [4, 'main 演示增删、更新和多态展示']],
     pitfalls: ['先查找有效 ID 再调用更新。', '存放对象的容器须避免切片。'],
   },
   {
     id: 'exam-ch08-c05', chapterId: 'ch08', pptRef: '真题示例 · 设计题 5',
     title: '统一管理圆形与矩形', stars: 4, codingCategory: 'design', answerMode: 'code',
     relatedChapters: ['ch05', 'ch06', 'ch08'],
-    stem: '画出 Shape、Circle、Rectangle 的关系。Shape 提供图形类型、面积、周长接口及虚析构函数，由两类派生图形覆盖。在 main 创建异质图形容器，通过多态输出每个对象的类型、面积、周长。',
+    stem: '在计算机图形学应用中，需要对不同几何形状进行面积和周长计算。采用面向对象思想，设计一个程序，实现对多种基本图形的统一管理和计算。\n\n' +
+      '1. 画出类之间的继承关系。\n' +
+      '2. 创建抽象基类 Shape，包含获取图形类型的纯虚函数、虚析构函数，以及计算图形面积、周长的相关函数等。\n' +
+      '3. 派生两个具体图形类 Circle（圆形）、Rectangle（矩形），实现面积和周长计算。\n' +
+      '4. 在主函数中创建数据结构，存储不同图形对象。\n' +
+      '5. 在 main 函数中，使用多态方式遍历，输出每个图形的类型、面积和周长。',
     thinkingSteps: ['画出抽象 Shape 及两个公有派生类。', '将类型名称、面积与周长作为统一虚接口。', '分别代入圆和矩形公式，以基类指针遍历验证。'],
     modelAnswer: `#include <iostream>
 #include <vector>
@@ -657,7 +758,11 @@ int main() {
     id: 'exam-ch12-c01', chapterId: 'ch12', pptRef: '真题示例 · 综合题 1',
     title: '智慧农业 WSN 后台管理系统', stars: 5, codingCategory: 'comprehensive', answerMode: 'pseudocode-guided',
     relatedChapters: ['ch05', 'ch08', 'ch10', 'ch11', 'ch12'],
-    stem: '基于 Windows 设计智慧农业后台，接入 WSN 监测土壤水分、温度、光照、养分，并支持图像/视频、云平台上传与分析预警。画界面并说明控件及前后台交互，用 C++ 骨架设计多种节点类，写出从采集、传输到服务器存储的过程与核心伪代码。',
+    stem: '无线传感器网络（Wireless Sensor Networks，WSN）是一种分布式传感网络，由大量静止或移动的传感器以自组织和多跳的方式构成无线网络，通过协作感知、采集处理和网络传输获取地理区域内被感知对象信息，并最终把这些信息发送给网络所有者。无线传感器网络具有多类型传感器，可探测电磁、温度、湿度、噪声、光强、压力、土壤成分、物体大小、移动速度和方向等周边环境多种现象。\n\n' +
+      '“民以食为天；农业稳，天下稳；农民安，天下安”。农业乃国之根本，智慧农业是农业的未来发展方向，是实现乡村振兴的关键。智慧农业是物联网技术在现代农业领域的应用，主要包括环境监测功能，通过 WSN 获取植物生长环境信息，如土壤水分、温度、光照强度、植物养分等参量。同时具有实时图像与视频监控功能、智慧云平台数据传输与分析预警等功能。\n\n' +
+      '1. 根据“智慧农业”的背景需求，基于 Windows 程序设计方法，设计后台管理系统的工作界面，解释界面各控件的主要功能及前后台的工作交互流程。（10 分）\n' +
+      '2. 用面向对象的思想，设计多类型监测节点类，并用代码进行描述。（10 分）\n' +
+      '3. 传感信息需要进行网络传输和服务器端存储。简述传感监测节点到后台系统的网络通信过程以及数据存储方法，用代码进行描述和注释说明。（10 分）',
     guiLayout: `+------------------------------------------------+
 | 地块 [选择] [开始/停止] [查询历史] [上传云端]  |
 | 实时列表：节点 | 土壤水分 | 温度 | 光照 | 养分 |
@@ -716,7 +821,19 @@ main():
     id: 'exam-ch12-c02', chapterId: 'ch12', pptRef: '真题示例 · 综合题 2',
     title: '智慧病房实时监控系统', stars: 5, codingCategory: 'comprehensive', answerMode: 'pseudocode-guided',
     relatedChapters: ['ch05', 'ch08', 'ch09', 'ch11', 'ch12'],
-    stem: '设计智慧病房系统。Windows 界面显示病房温湿度及体温、心率、血氧，提供患者历史、趋势、报警、护理效率与康复进展统计。用 C++ 骨架描述病房与传感器、告警及趋势分析，写出 TCP 接收、清洗、格式化及持久化过程，在 main 联调。',
+    stem: '随着物联网（IoT）和智能技术的发展，现代智慧医院引入了智慧病房系统，通过网络传感器、数据分析和实时监控来提升病房管理效率，确保患者安全。智慧病房系统可以实时监控病房环境（如温度、湿度）、病人状态（如体温、心率、血氧），并将数据传输到医疗管理中心，便于及时干预和优化护理服务。\n\n' +
+      '请设计一个智慧病房监控系统，要求能够实时监控病房环境和患者生命体征，将数据传输至控制中心并进行存储与分析，以便及时发现异常和优化护理。\n\n' +
+      '1. 系统界面设计。画界面示意图并解释功能。（5 分）\n' +
+      '• 用户界面应至少包含病房的实时监控画面，显示每个病房的环境数据和患者生命体征。\n' +
+      '• 用户界面应显示病房与患者的详细数据，如历史记录、趋势分析。\n' +
+      '• 数据统计界面应包含异常报警、护理效率和患者康复进展的统计分析。\n' +
+      '2. 类的设计与程序架构设计。用 C++ 面向对象进行程序描述。（8 分）\n' +
+      '至少包含以下功能：病房的基础信息、监控的传感器信息等，采集病房环境和患者生命体征数据，根据监测数据判断是否触发报警，对数据进行分析，识别数据趋势并提供护理优化建议。\n' +
+      '3. TCP/IP 通信。用 C++ 进行程序描述。（6 分）\n' +
+      '• 服务器系统使用 TCP 协议与病房内的传感器和医疗设备建立连接，描述关键通信过程。\n' +
+      '• 系统应能够实时接收来自传感器的环境和生命体征数据，描述数据处理过程（包括数据清洗与格式化）。\n' +
+      '4. 数据持久化与分析。用 C++ 进行程序描述。（6 分）系统应将接收的数据存储在数据库或文件中，并支持数据检索和分析功能。描述数据从内存到持久化存储的过程，以及至少一种数据分析方法，满足以上功能之一，比如趋势分析、病情预警等。\n' +
+      '5. 在 main 函数中进行测试分析与必要的说明。（5 分）',
     guiLayout: `+---------------------------------------------+
 | 病房 [选择] 患者 [选择] 时间范围 [查询历史] |
 | 实时：温湿度 / 体温 / 心率 / 血氧           |
@@ -766,7 +883,14 @@ main():
     id: 'exam-ch12-c05', chapterId: 'ch12', pptRef: '真题示例 · 综合题 5',
     title: '车联网智能交通信号控制', stars: 5, codingCategory: 'comprehensive', answerMode: 'pseudocode-guided',
     relatedChapters: ['ch05', 'ch08', 'ch10', 'ch11', 'ch12'],
-    stem: '车联网路口上报实时车流，控制中心据此动态调整配时并向信号灯发出指令。画 Windows 界面并解释控件，定义信号灯类，举例说明应用层报文与解析，描述 TCP 或 UDP 双向传输、实时存储、调整模型和 main 测试。',
+    stem: '在智慧城市建设中，传统固定配时的交通信号灯已无法满足动态交通流需求。设计一个基于车联网数据的智能信号控制系统，实现根据实时车流量动态调整信号灯配时，优化路口通行效率。位于城市中心城区的信号灯能够实时采集车流量信息，通过网络协议把流量信息传输到交通控制中心。控制中心自动处理信息后，把调控结果发送给信号灯，进行信号的变化，从而调控车流量。\n\n' +
+      '1. 设计控制中心软件处理系统的图形界面，并解释界面控件所对应的功能。（5 分）\n' +
+      '2. 根据以上工程需求，设计信号灯类，并用代码进行表示。（4 分）\n' +
+      '3. 设计应用层协议，给出信息传输的格式示例和解析方法，以便控制中心能够分析来自多个信号灯的交通信息。（4 分）\n' +
+      '4. 用代码及流程描述信号灯信息与控制中心双向数据传输的 TCP 或 UDP 通信过程。（5 分）\n' +
+      '5. 控制中心能够把信号灯信息实时存储，用代码描述信息存储方法。（5 分）\n' +
+      '6. 设计控制中心根据车流量数据进行信号灯变化调控的模型，用代码描述逻辑关系。（4 分）\n' +
+      '7. 在 main 函数中进行关键功能的测试分析与必要的说明。（3 分）',
     guiLayout: `+----------------------------------------------+
 | 路口 [选择] 时间 [范围] [查历史] [自动配时]  |
 | 东西车流 / 南北车流 | 周期 / 相位 / 在线状态 |

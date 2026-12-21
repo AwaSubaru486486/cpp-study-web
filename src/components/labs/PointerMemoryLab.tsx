@@ -1,5 +1,17 @@
 import { LabArrowMarker, LabFlight, LabMorphLink, useLabMotion } from './LabMotion';
 import { SegmentedTabs } from '../common/SegmentedTabs';
+import { ThemeSelect } from '../common/ThemeSelect';
+
+const CONST_KIND_OPTIONS = [
+  { value: 'ptr-to-const', label: 'const int* p = &c; (值只读)' },
+  { value: 'const-ptr', label: 'int* const p = &c; (指向只读)' },
+  { value: 'const-ptr-to-const', label: 'const int* const p = &c; (双锁)' },
+] as const;
+
+const HEAP_VARIANT_OPTIONS = [
+  { value: 'safe', label: '安全写法：用游标 t 遍历，delete[] 原 p' },
+  { value: 'leak', label: '危险陷阱：直接 p++ 遍历后 delete[] p' },
+] as const;
 import { useState } from 'react';
 import { RotateCcw, ArrowRight, ShieldAlert, CheckCircle2, Trash2 } from 'lucide-react';
 
@@ -280,19 +292,19 @@ export function PointerMemoryLab() {
           <div className="lab-controls">
             <div className="lab-param-group">
               <span>声明形式：</span>
-              <select
+              <ThemeSelect
+                size="compact"
+                mono
                 value={constKind}
-                onChange={(e) => {
-                  const nextKind = e.target.value as ConstKind;
-                  setConstKind(nextKind);
+                options={CONST_KIND_OPTIONS}
+                ariaLabel="选择 const 指针声明形式"
+                menuMinWidth={260}
+                onChange={(nextKind) => {
+                  setConstKind(nextKind as ConstKind);
                   setConstTarget('c');
                   setConstMsg({ text: `已切换指针声明，请点击右侧按钮测试读写与改指权限。`, tone: 'neutral' });
                 }}
-              >
-                <option value="ptr-to-const">const int* p = &amp;c; (值只读)</option>
-                <option value="const-ptr">int* const p = &amp;c; (指向只读)</option>
-                <option value="const-ptr-to-const">const int* const p = &amp;c; (双锁)</option>
-              </select>
+              />
             </div>
             <button type="button" className="lab-ctrl-btn is-accent" onClick={() => handleConstTest('write-deref')}>
               测试 *p = 99
@@ -386,16 +398,17 @@ export function PointerMemoryLab() {
           <div className="lab-controls">
             <div className="lab-param-group">
               <span>演练分支：</span>
-              <select
+              <ThemeSelect
+                size="compact"
                 value={heapVariant}
-                onChange={(e) => {
-                  setHeapVariant(e.target.value as 'safe' | 'leak');
+                options={HEAP_VARIANT_OPTIONS}
+                ariaLabel="选择堆内存演练分支"
+                menuMinWidth={260}
+                onChange={(next) => {
+                  setHeapVariant(next as 'safe' | 'leak');
                   setHeapStep(0);
                 }}
-              >
-                <option value="safe">安全写法：用游标 t 遍历，delete[] 原 p</option>
-                <option value="leak">危险陷阱：直接 p++ 遍历后 delete[] p</option>
-              </select>
+              />
             </div>
             <button type="button" className="lab-ctrl-btn" disabled={heapStep === 0} onClick={() => setHeapStep((s) => Math.max(0, s - 1))}>
               上一步

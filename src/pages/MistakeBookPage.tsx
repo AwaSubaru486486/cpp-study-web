@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowRight, BookOpen, CheckCircle2 } from 'lucide-react';
 import { ModuleTitle, type TitleSegment } from '../components/common/ModuleTitle';
+import { ThemeSelect, type ThemeSelectOption } from '../components/common/ThemeSelect';
 import { ChoiceQuestionCard, CodingQuestionCard } from '../components/quiz';
 import { CHAPTER_CATALOG, getChapterCatalogEntry } from '../data/chapterCatalog';
 import { getMistakeBookStatus, getMistakeQueue } from '../engine';
@@ -72,6 +73,26 @@ export function MistakeBookPage({ bank }: { bank: typeof import('../data/questio
   const scopedPaper = scopedAttempt
     ? getMockPaperById(scopedAttempt.paperId)
     : undefined;
+
+  const chapterOptions = useMemo<ThemeSelectOption<ChapterId | 'all'>[]>(() => {
+    const scopedQueue = baseQueue.filter((q) => {
+      const st = getMistakeBookStatus(state.questionRecords[q.id]);
+      return scope === 'all' || st === scope;
+    });
+    const counts = new Map<ChapterId, number>();
+    for (const q of scopedQueue) {
+      counts.set(q.chapterId, (counts.get(q.chapterId) ?? 0) + 1);
+    }
+    return [
+      { value: 'all', label: '全部章节', dotColor: 'var(--accent)', count: scopedQueue.length },
+      ...CHAPTER_CATALOG.map((ch) => ({
+        value: ch.id,
+        label: `第 ${String(ch.order).padStart(2, '0')} 章 · ${ch.title}`,
+        dotColor: 'var(--muted)',
+        count: counts.get(ch.id) ?? 0,
+      })),
+    ];
+  }, [baseQueue, scope, state.questionRecords]);
 
   return (
     <main className="page-wide">
@@ -168,19 +189,13 @@ export function MistakeBookPage({ bank }: { bank: typeof import('../data/questio
               仅看待二刷 ({reviewCount})
             </button>
 
-            <select
-              className="filter-select"
+            <ThemeSelect
               value={chapterFilter}
-              aria-label="按章节筛选错题"
-              onChange={(e) => setChapterFilter(e.target.value as ChapterId | 'all')}
-            >
-              <option value="all">全部章节</option>
-              {CHAPTER_CATALOG.map((ch) => (
-                <option key={ch.id} value={ch.id}>
-                  第 {String(ch.order).padStart(2, '0')} 章 · {ch.title}
-                </option>
-              ))}
-            </select>
+              options={chapterOptions}
+              ariaLabel="按章节筛选错题"
+              menuMinWidth={260}
+              onChange={setChapterFilter}
+            />
           </div>
 
           {visibleQueue.length === 0 ? (

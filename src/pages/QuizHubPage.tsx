@@ -1,5 +1,6 @@
 import { ModuleTitle, type TitleSegment } from '../components/common/ModuleTitle';
 import { SegmentedTabs } from '../components/common/SegmentedTabs';
+import { ThemeSelect, type ThemeSelectOption } from '../components/common/ThemeSelect';
 import { useRevealBatch } from '../utils/motion';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -80,6 +81,83 @@ export function QuizHubPage({ bank }: { bank: typeof import('../data/questions')
     () => filterQuestions(ALL_QUESTIONS, filter, state.questionRecords),
     [ALL_QUESTIONS, filter, state.questionRecords]
   );
+
+  const chapterOptions = useMemo<ThemeSelectOption<ChapterId | 'all'>[]>(() => {
+    const base = filterQuestions(ALL_QUESTIONS, { ...filter, chapterId: 'all' }, state.questionRecords);
+    const counts = new Map<ChapterId, number>();
+    for (const q of base) {
+      counts.set(q.chapterId, (counts.get(q.chapterId) ?? 0) + 1);
+      if (q.type === 'coding') {
+        for (const rel of q.relatedChapters ?? []) {
+          if (rel !== q.chapterId) counts.set(rel, (counts.get(rel) ?? 0) + 1);
+        }
+      }
+    }
+    return [
+      { value: 'all', label: '全部 12 章', dotColor: 'var(--accent)', count: base.length },
+      ...CHAPTER_CATALOG.map((ch) => ({
+        value: ch.id,
+        label: `第 ${String(ch.order).padStart(2, '0')} 章 · ${ch.title}`,
+        dotColor: 'var(--muted)',
+        count: counts.get(ch.id) ?? 0,
+      })),
+    ];
+  }, [ALL_QUESTIONS, filter, state.questionRecords]);
+
+  const sourceOptions = useMemo<ThemeSelectOption<QuestionSourceTag | 'all'>[]>(() => {
+    const base = filterQuestions(ALL_QUESTIONS, { ...filter, sourceTag: 'all' }, state.questionRecords);
+    const countOf = (tag: QuestionSourceTag) => base.filter((q) => q.sourceTag === tag).length;
+    return [
+      { value: 'all', label: '全部来源', dotColor: 'var(--accent)', count: base.length },
+      { value: 'ppt-original', label: '仅 PPT 课件原题', dotColor: 'var(--swatch-indigo)', count: countOf('ppt-original') },
+      { value: 'exam-variant', label: '仅期末高频变式', dotColor: 'var(--swatch-amber)', count: countOf('exam-variant') },
+      { value: 'homework', label: '仅平时作业', dotColor: 'var(--swatch-pine)', count: countOf('homework') },
+      { value: 'past-exam', label: '仅历年真题', dotColor: 'var(--swatch-vermilion)', count: countOf('past-exam') },
+    ];
+  }, [ALL_QUESTIONS, filter, state.questionRecords]);
+
+  const categoryOptions = useMemo<ThemeSelectOption<CodingCategory | 'all'>[]>(() => {
+    const base = filterQuestions(ALL_QUESTIONS, { ...filter, codingCategory: 'all' }, state.questionRecords);
+    const countOf = (cat: CodingCategory) =>
+      base.filter((q) => q.type === 'coding' && q.codingCategory === cat).length;
+    return [
+      { value: 'all', label: '全部大题细分', dotColor: 'var(--accent)', count: base.length },
+      { value: 'programming', label: '基础编程题', dotColor: 'var(--swatch-indigo)', count: countOf('programming') },
+      { value: 'read-output', label: '读程序写输出', dotColor: 'var(--swatch-pine)', count: countOf('read-output') },
+      { value: 'design', label: '工程设计题（20 分）', dotColor: 'var(--swatch-amber)', count: countOf('design') },
+      { value: 'comprehensive', label: '工程综合题（30 分）', dotColor: 'var(--swatch-vermilion)', count: countOf('comprehensive') },
+    ];
+  }, [ALL_QUESTIONS, filter, state.questionRecords]);
+
+  const statusOptions = useMemo<ThemeSelectOption<QuestionMasteryStatus | 'all'>[]>(() => {
+    const base = filterQuestions(ALL_QUESTIONS, { ...filter, status: 'all' }, state.questionRecords);
+    const countOf = (st: QuestionMasteryStatus) =>
+      base.filter((q) => {
+        const recStatus = state.questionRecords[q.id]?.status;
+        if (st === 'unseen') return !recStatus || recStatus === 'unseen';
+        if (st === 'mistake') return getMistakeBookStatus(state.questionRecords[q.id]) === 'mistake';
+        if (st === 'review') return getMistakeBookStatus(state.questionRecords[q.id]) === 'review';
+        return recStatus === st;
+      }).length;
+    return [
+      { value: 'all', label: '全部掌握状态', dotColor: 'var(--accent)', count: base.length },
+      { value: 'unseen', label: '仅未作答', dotColor: 'var(--muted)', count: countOf('unseen') },
+      { value: 'mistake', label: '错题本', dotColor: 'var(--danger)', count: countOf('mistake') },
+      { value: 'review', label: '待复习', dotColor: 'var(--warn)', count: countOf('review') },
+      { value: 'mastered', label: '已掌握', dotColor: 'var(--success)', count: countOf('mastered') },
+    ];
+  }, [ALL_QUESTIONS, filter, state.questionRecords]);
+
+  const starOptions = useMemo<ThemeSelectOption<'1' | '3' | '4' | '5'>[]>(() => {
+    const base = filterQuestions(ALL_QUESTIONS, { ...filter, minStars: 1 }, state.questionRecords);
+    const countAtLeast = (min: number) => base.filter((q) => q.stars >= min).length;
+    return [
+      { value: '1', label: '全部星级 (≥1★)', dotColor: 'var(--accent)', count: countAtLeast(1) },
+      { value: '3', label: '重点题目 (≥3★)', dotColor: 'var(--swatch-pine)', count: countAtLeast(3) },
+      { value: '4', label: '核心必背 (≥4★)', dotColor: 'var(--swatch-amber)', count: countAtLeast(4) },
+      { value: '5', label: '压轴必考 (5★)', dotColor: 'var(--swatch-vermilion)', count: countAtLeast(5) },
+    ];
+  }, [ALL_QUESTIONS, filter, state.questionRecords]);
 
   useEffect(() => {
     setPage(1);
@@ -269,70 +347,45 @@ export function QuizHubPage({ bank }: { bank: typeof import('../data/questions')
           <span>筛选：</span>
         </div>
 
-        <select
-          className="filter-select"
+        <ThemeSelect
           value={chapterParam}
-          aria-label="按章节筛选"
-          onChange={(e) => updateParam('chapter', e.target.value)}
-        >
-          <option value="all">全部 12 章</option>
-          {CHAPTER_CATALOG.map((ch) => (
-            <option key={ch.id} value={ch.id}>
-              第 {String(ch.order).padStart(2, '0')} 章 · {ch.title}
-            </option>
-          ))}
-        </select>
+          options={chapterOptions}
+          ariaLabel="按章节筛选"
+          menuMinWidth={280}
+          onChange={(next) => updateParam('chapter', next)}
+        />
 
-        <select
-          className="filter-select"
+        <ThemeSelect
           value={sourceParam}
-          aria-label="按题目来源筛选"
-          onChange={(e) => updateParam('source', e.target.value)}
-        >
-          <option value="all">全部来源</option>
-          <option value="ppt-original">仅 PPT 课件原题</option>
-          <option value="exam-variant">仅期末高频变式</option>
-          <option value="homework">仅平时作业</option>
-          <option value="past-exam">仅历年真题</option>
-        </select>
+          options={sourceOptions}
+          ariaLabel="按题目来源筛选"
+          menuMinWidth={200}
+          onChange={(next) => updateParam('source', next)}
+        />
 
-        <select
-          className="filter-select"
+        <ThemeSelect
           value={categoryParam}
-          aria-label="按大题题型细分筛选"
-          onChange={(e) => updateParam('category', e.target.value)}
-        >
-          <option value="all">全部大题细分</option>
-          <option value="programming">基础编程题</option>
-          <option value="read-output">读程序写输出</option>
-          <option value="design">工程设计题（20 分）</option>
-          <option value="comprehensive">工程综合题（30 分）</option>
-        </select>
+          options={categoryOptions}
+          ariaLabel="按大题题型细分筛选"
+          menuMinWidth={210}
+          onChange={(next) => updateParam('category', next)}
+        />
 
-        <select
-          className="filter-select"
+        <ThemeSelect
           value={statusParam}
-          aria-label="按掌握状态筛选"
-          onChange={(e) => updateParam('status', e.target.value)}
-        >
-          <option value="all">全部掌握状态</option>
-          <option value="unseen">仅未作答</option>
-          <option value="mistake">错题本</option>
-          <option value="review">待复习</option>
-          <option value="mastered">已掌握</option>
-        </select>
+          options={statusOptions}
+          ariaLabel="按掌握状态筛选"
+          menuMinWidth={190}
+          onChange={(next) => updateParam('status', next)}
+        />
 
-        <select
-          className="filter-select"
-          value={String(filter.minStars ?? 1)}
-          aria-label="按重要度筛选"
-          onChange={(e) => updateParam('stars', e.target.value)}
-        >
-          <option value="1">全部星级 (≥1★)</option>
-          <option value="3">重点题目 (≥3★)</option>
-          <option value="4">核心必背 (≥4★)</option>
-          <option value="5">压轴必考 (5★)</option>
-        </select>
+        <ThemeSelect
+          value={String(filter.minStars ?? 1) as '1' | '3' | '4' | '5'}
+          options={starOptions}
+          ariaLabel="按重要度筛选"
+          menuMinWidth={196}
+          onChange={(next) => updateParam('stars', next)}
+        />
 
         <input
           type="search"

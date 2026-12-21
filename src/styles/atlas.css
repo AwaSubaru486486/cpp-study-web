@@ -494,161 +494,6 @@
   outline-offset: 2px;
 }
 
-/* Custom Theme-Matched Track Dropdown */
-.atlas-select-wrap {
-  position: relative;
-  display: inline-block;
-  min-width: 176px;
-}
-
-.atlas-select-trigger {
-  width: 100%;
-  min-height: 38px;
-  padding: 6px 12px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--line-strong);
-  background-color: var(--surface-elevated);
-  color: var(--ink);
-  font-size: 13.5px;
-  font-weight: 500;
-  display: inline-flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  cursor: pointer;
-  transition: border-color var(--duration-fast) var(--ease-out),
-    background-color var(--duration-fast) var(--ease-out),
-    box-shadow var(--duration-fast) var(--ease-out);
-}
-
-.atlas-select-trigger:hover {
-  border-color: var(--accent);
-  background-color: var(--bg);
-}
-
-.atlas-select-trigger.is-open {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 2px var(--accent-tint);
-}
-
-.atlas-select-trigger:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.atlas-select-value {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  white-space: nowrap;
-}
-
-.atlas-select-chevron {
-  color: var(--muted);
-  flex-shrink: 0;
-  transition: transform 260ms var(--ease-spring);
-}
-
-.atlas-select-trigger.is-open .atlas-select-chevron {
-  transform: rotate(180deg);
-}
-
-@keyframes atlasDropdownIn {
-  from {
-    opacity: 0;
-    transform: translateY(-4px) scale(0.96);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-.atlas-select-menu {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-  min-width: max(100%, 220px);
-  padding: 5px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--line-strong);
-  background-color: var(--surface-elevated);
-  box-shadow: var(--shadow-popover);
-  display: grid;
-  gap: 2px;
-  z-index: 30;
-  transform-origin: top left;
-  animation: atlasDropdownIn 200ms var(--ease-out) both;
-}
-
-.atlas-select-option {
-  width: 100%;
-  min-height: 36px;
-  padding: 6px 10px;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--ink);
-  font-size: 13.5px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  text-align: left;
-  cursor: pointer;
-  transition: background-color 180ms var(--ease-smooth),
-    color 180ms var(--ease-smooth),
-    transform 200ms var(--ease-smooth);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .atlas-select-option:hover {
-    background-color: var(--card);
-    transform: translateX(2px);
-  }
-}
-
-.atlas-select-option.is-selected {
-  background-color: var(--accent-tint);
-  color: var(--accent);
-  font-weight: 500;
-}
-
-.atlas-select-option:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
-}
-
-.atlas-select-option-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  white-space: nowrap;
-}
-
-.atlas-select-option-meta {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-}
-
-.atlas-select-count {
-  font-size: 12px;
-  color: var(--muted);
-}
-
-.atlas-select-option.is-selected .atlas-select-count {
-  color: var(--accent);
-}
-
-.atlas-select-check {
-  color: var(--accent);
-  flex-shrink: 0;
-}
-
 .atlas-filter-subrow {
   display: flex;
   flex-wrap: wrap;
@@ -970,7 +815,6 @@
   }
 
   .atlas-toc-item,
-  .atlas-select-trigger,
   .atlas-group-btn {
     min-height: 40px;
   }
@@ -988,17 +832,13 @@
   .atlas-toc-drawer,
   .atlas-toc-grid,
   .atlas-toc-item,
-  .atlas-select-trigger,
-  .atlas-select-chevron,
-  .atlas-select-option,
   .atlas-group-btn,
   .atlas-card,
   .atlas-reveal-btn {
     transition: none;
   }
 
-  .atlas-fade-in,
-  .atlas-select-menu {
+  .atlas-fade-in {
     animation-name: atlasFadeOnly;
     animation-duration: 150ms;
     animation-timing-function: ease;
@@ -1011,9 +851,6 @@
   .atlas-toc-drawer,
   .atlas-toc-grid,
   .atlas-toc-item,
-  .atlas-select-trigger,
-  .atlas-select-chevron,
-  .atlas-select-option,
   .atlas-group-btn,
   .atlas-card,
   .atlas-reveal-btn
@@ -1021,6 +858,6 @@
   transition: none;
 }
 
-:root[data-motion="reduced"] :is(.atlas-fade-in, .atlas-select-menu) {
+:root[data-motion="reduced"] .atlas-fade-in {
   animation: none;
 }

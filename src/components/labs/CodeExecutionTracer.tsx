@@ -1,6 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Play, Pause, SkipBack, SkipForward, RotateCcw, Terminal } from 'lucide-react';
 import type { CodeTracerScene } from '../../types';
+import { ThemeSelect } from '../common/ThemeSelect';
+
+const SPEED_OPTIONS = [
+  { value: '1500', label: '0.75x' },
+  { value: '1100', label: '1.0x' },
+  { value: '700', label: '1.5x' },
+] as const;
 
 interface CodeExecutionTracerProps {
   scene: CodeTracerScene;
@@ -91,11 +98,15 @@ export function CodeExecutionTracer({ scene }: CodeExecutionTracerProps) {
         </button>
         <div className="lab-param-group">
           <span>倍速</span>
-          <select value={speedMs} onChange={(e) => setSpeedMs(Number(e.target.value))}>
-            <option value={1500}>0.75x</option>
-            <option value={1100}>1.0x</option>
-            <option value={700}>1.5x</option>
-          </select>
+          <ThemeSelect
+            size="compact"
+            mono
+            value={String(speedMs)}
+            options={SPEED_OPTIONS}
+            ariaLabel="选择执行倍速"
+            menuMinWidth={104}
+            onChange={(next) => setSpeedMs(Number(next))}
+          />
         </div>
       </div>
 

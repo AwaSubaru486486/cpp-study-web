@@ -1,5 +1,12 @@
 import { LabFlight, useLabMotion } from './LabMotion';
 import { SegmentedTabs } from '../common/SegmentedTabs';
+import { ThemeSelect } from '../common/ThemeSelect';
+
+const SENSOR_OPTIONS = [
+  { value: 'TempSensor', label: 'new TempSensor(...)' },
+  { value: 'HumiditySensor', label: 'new HumiditySensor(...)' },
+  { value: 'PM25Sensor', label: 'new PM25Sensor(...)' },
+] as const;
 import { useState } from 'react';
 import { SkipBack, SkipForward, RotateCcw } from 'lucide-react';
 
@@ -72,11 +79,15 @@ export function InheritanceVtableLab() {
           <div className="lab-controls">
             <div className="lab-param-group">
               <span>Sensor* p 实际指向对象：</span>
-              <select value={sensorKind} onChange={(e) => setSensorKind(e.target.value as SensorKind)}>
-                <option value="TempSensor">new TempSensor(...)</option>
-                <option value="HumiditySensor">new HumiditySensor(...)</option>
-                <option value="PM25Sensor">new PM25Sensor(...)</option>
-              </select>
+              <ThemeSelect
+                size="compact"
+                mono
+                value={sensorKind}
+                options={SENSOR_OPTIONS}
+                ariaLabel="选择实际指向的派生传感器对象"
+                menuMinWidth={210}
+                onChange={(next) => setSensorKind(next as SensorKind)}
+              />
             </div>
             <button
               type="button"

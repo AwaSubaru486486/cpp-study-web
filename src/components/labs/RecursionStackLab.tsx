@@ -1,4 +1,5 @@
 import { SegmentedTabs } from '../common/SegmentedTabs';
+import { ThemeSelect } from '../common/ThemeSelect';
 import { LabFlight, useLabMotion } from './LabMotion';
 import { useEffect, useMemo, useState } from 'react';
 import { Play, Pause, SkipBack, SkipForward, RotateCcw } from 'lucide-react';
@@ -214,11 +215,19 @@ export function RecursionStackLab() {
         </div>
         {mode !== 'hanoi' && <div className="lab-param-group">
           <span>输入阶数 n =</span>
-          <select value={n} onChange={(e) => handleNChange(Number(e.target.value) as 3 | 4 | 5)}>
-            <option value={3}>3{mode === 'fib' ? ' (共 3 次调用)' : ''}</option>
-            <option value={4}>4{mode === 'fib' ? ' (共 5 次调用)' : ''}</option>
-            <option value={5}>5{mode === 'fib' ? ' (共 9 次调用)' : ''}</option>
-          </select>
+          <ThemeSelect
+            size="compact"
+            mono
+            value={String(n)}
+            ariaLabel="选择递归输入阶数"
+            menuMinWidth={140}
+            options={[
+              { value: '3', label: `3${mode === 'fib' ? ' (共 3 次调用)' : ''}` },
+              { value: '4', label: `4${mode === 'fib' ? ' (共 5 次调用)' : ''}` },
+              { value: '5', label: `5${mode === 'fib' ? ' (共 9 次调用)' : ''}` },
+            ]}
+            onChange={(next) => handleNChange(Number(next) as 3 | 4 | 5)}
+          />
         </div>}
       </div>
 

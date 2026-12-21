@@ -4,7 +4,6 @@ import {
   AlertTriangle,
   ArrowRight,
   BookOpen,
-  Check,
   CheckCircle2,
   ChevronDown,
   Compass,
@@ -17,6 +16,7 @@ import {
 } from 'lucide-react';
 import { ModuleTitle, type TitleSegment } from '../components/common/ModuleTitle';
 import { SegmentedTabs } from '../components/common/SegmentedTabs';
+import { ThemeSelect, type ThemeSelectOption } from '../components/common/ThemeSelect';
 import {
   CallbackFlowViz,
   ConstFriendLockViz,
@@ -110,7 +110,6 @@ export function AtlasPage() {
     () => (vizParam && ATLAS_VIZ_LIST.some((v) => v.id === vizParam) ? vizParam : 'callback-flow'),
   );
   const [trackFilter, setTrackFilter] = useState<AtlasTrackId | 'all'>('all');
-  const [trackMenuOpen, setTrackMenuOpen] = useState(false);
   const [hideTruth, setHideTruth] = useState(false);
   const [revealedCards, setRevealedCards] = useState<Set<string>>(() => new Set());
   const [focusedCardId, setFocusedCardId] = useState<string | null>(cardParam);
@@ -118,9 +117,6 @@ export function AtlasPage() {
     () => (typeof window !== 'undefined' ? window.innerWidth >= 768 : true),
   );
   const [activeSectionId, setActiveSectionId] = useState<AtlasTocId>('atlas-web');
-
-  const trackSelectRef = useRef<HTMLDivElement>(null);
-  const trackTriggerRef = useRef<HTMLButtonElement>(null);
 
   const scrollBehavior = () => (prefersReducedMotion() ? 'auto' : 'smooth');
 
@@ -174,28 +170,6 @@ export function AtlasPage() {
   }, []);
 
   useEffect(() => {
-    if (!trackMenuOpen) return;
-    const onPointerDown = (event: PointerEvent) => {
-      if (!trackSelectRef.current?.contains(event.target as Node)) {
-        setTrackMenuOpen(false);
-      }
-    };
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        setTrackMenuOpen(false);
-        trackTriggerRef.current?.focus();
-      }
-    };
-    document.addEventListener('pointerdown', onPointerDown);
-    document.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.removeEventListener('pointerdown', onPointerDown);
-      document.removeEventListener('keydown', onKeyDown);
-    };
-  }, [trackMenuOpen]);
-
-  useEffect(() => {
     if (nodeParam && ATLAS_NODES.some((n) => n.id === nodeParam)) {
       setActiveNodeId(nodeParam);
       scrollToEl(webRef.current);
@@ -243,7 +217,7 @@ export function AtlasPage() {
     [groupParam, trackFilter],
   );
 
-  const trackOptions = useMemo(() => {
+  const trackOptions = useMemo<ThemeSelectOption<AtlasTrackId | 'all'>[]>(() => {
     const scoped = ATLAS_CONTRAST_CARDS.filter(
       (card) => groupParam === 'all' || card.errorGroup === groupParam,
     );
@@ -252,31 +226,17 @@ export function AtlasPage() {
       counts.set(card.trackId, (counts.get(card.trackId) ?? 0) + 1);
     }
     return [
-      { id: 'all' as const, label: '全部主脉', accent: null as AtlasAccentToken | null, count: scoped.length },
+      { value: 'all', label: '全部主脉', dotColor: 'var(--accent)', count: scoped.length },
       ...ATLAS_TRACKS.map((track) => ({
-        id: track.id,
+        value: track.id,
         label: track.label,
-        accent: track.accent as AtlasAccentToken | null,
+        dotColor: `var(--swatch-${track.accent})`,
         count: counts.get(track.id) ?? 0,
       })),
     ];
   }, [groupParam]);
 
-  const activeTrackOption = trackOptions.find((opt) => opt.id === trackFilter) ?? trackOptions[0];
   const activeSectionMeta = ATLAS_TOC_ITEMS.find((item) => item.id === activeSectionId) ?? ATLAS_TOC_ITEMS[0];
-
-  const handleTrackTriggerKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
-    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
-    event.preventDefault();
-    if (!trackMenuOpen) {
-      setTrackMenuOpen(true);
-      return;
-    }
-    const idx = trackOptions.findIndex((opt) => opt.id === trackFilter);
-    const delta = event.key === 'ArrowDown' ? 1 : -1;
-    const nextIdx = (idx + delta + trackOptions.length) % trackOptions.length;
-    setTrackFilter(trackOptions[nextIdx].id);
-  };
 
   const handleJumpToViz = (vizId: AtlasVizId) => {
     setActiveVizId(vizId);
@@ -547,61 +507,13 @@ export function AtlasPage() {
 
           <div className="atlas-filter-subrow">
             <div className="atlas-filter-controls">
-              <div className="atlas-select-wrap" ref={trackSelectRef}>
-                <button
-                  ref={trackTriggerRef}
-                  type="button"
-                  className={`atlas-select-trigger ${trackMenuOpen ? 'is-open' : ''}`}
-                  aria-haspopup="listbox"
-                  aria-expanded={trackMenuOpen}
-                  aria-label="按学习主脉筛选"
-                  onClick={() => setTrackMenuOpen((open) => !open)}
-                  onKeyDown={handleTrackTriggerKeyDown}
-                >
-                  <span className="atlas-select-value">
-                    <span
-                      className={`atlas-track-dot ${activeTrackOption.accent ? trackAccentClass(activeTrackOption.accent) : ''}`}
-                      aria-hidden="true"
-                    />
-                    <span>{activeTrackOption.label}</span>
-                  </span>
-                  <ChevronDown size={14} className="atlas-select-chevron" aria-hidden="true" />
-                </button>
-
-                {trackMenuOpen && (
-                  <div className="atlas-select-menu" role="listbox" aria-label="学习主脉选项">
-                    {trackOptions.map((option) => {
-                      const selected = option.id === trackFilter;
-                      return (
-                        <button
-                          key={option.id}
-                          type="button"
-                          role="option"
-                          aria-selected={selected}
-                          className={`atlas-select-option ${selected ? 'is-selected' : ''}`}
-                          onClick={() => {
-                            setTrackFilter(option.id);
-                            setTrackMenuOpen(false);
-                            trackTriggerRef.current?.focus();
-                          }}
-                        >
-                          <span className="atlas-select-option-label">
-                            <span
-                              className={`atlas-track-dot ${option.accent ? trackAccentClass(option.accent) : ''}`}
-                              aria-hidden="true"
-                            />
-                            <span>{option.label}</span>
-                          </span>
-                          <span className="atlas-select-option-meta">
-                            <span className="atlas-select-count mono-num">{option.count}</span>
-                            {selected && <Check size={14} className="atlas-select-check" aria-hidden="true" />}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
+              <ThemeSelect
+                value={trackFilter}
+                options={trackOptions}
+                onChange={setTrackFilter}
+                ariaLabel="按学习主脉筛选"
+                menuMinWidth={220}
+              />
 
               <span style={{ fontSize: 13, color: 'var(--muted)' }}>
                 当前展示 <strong className="mono-num">{filteredCards.length}</strong> 张卡片

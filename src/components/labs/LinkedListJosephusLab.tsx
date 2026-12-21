@@ -1,5 +1,9 @@
 import { LabArrowMarker, LabFlight, LabMorphLink, useLabMotion } from './LabMotion';
 import { SegmentedTabs } from '../common/SegmentedTabs';
+import { ThemeSelect } from '../common/ThemeSelect';
+
+const JOSEPHUS_N_OPTIONS = [5, 6, 7, 8, 9, 10].map((v) => ({ value: String(v), label: String(v) }));
+const JOSEPHUS_D_OPTIONS = [2, 3, 4, 5].map((v) => ({ value: String(v), label: String(v) }));
 import { useEffect, useMemo, useState } from 'react';
 import {
   Play,
@@ -538,42 +542,39 @@ export function LinkedListJosephusLab() {
           <div className="lab-controls">
             <div className="lab-param-group">
               <span>人数 n:</span>
-              <select
-                value={n}
-                onChange={(e) => changeParameter(setN, e.target.value)}
-              >
-                {[5, 6, 7, 8, 9, 10].map((v) => (
-                  <option key={v} value={v}>
-                    {v}
-                  </option>
-                ))}
-              </select>
+              <ThemeSelect
+                size="compact"
+                mono
+                value={String(n)}
+                options={JOSEPHUS_N_OPTIONS}
+                ariaLabel="选择约瑟夫环人数 n"
+                menuMinWidth={96}
+                onChange={(next) => changeParameter(setN, next)}
+              />
             </div>
             <div className="lab-param-group">
               <span>起点 i:</span>
-              <select
-                value={startI}
-                onChange={(e) => changeParameter(setStartI, e.target.value)}
-              >
-                {participantIds.map((v) => (
-                  <option key={v} value={v}>
-                    {v}
-                  </option>
-                ))}
-              </select>
+              <ThemeSelect
+                size="compact"
+                mono
+                value={String(startI)}
+                options={participantIds.map((v) => ({ value: String(v), label: String(v) }))}
+                ariaLabel="选择报数起点 i"
+                menuMinWidth={96}
+                onChange={(next) => changeParameter(setStartI, next)}
+              />
             </div>
             <div className="lab-param-group">
               <span>间隔 d:</span>
-              <select
-                value={d}
-                onChange={(e) => changeParameter(setD, e.target.value)}
-              >
-                {[2, 3, 4, 5].map((v) => (
-                  <option key={v} value={v}>
-                    {v}
-                  </option>
-                ))}
-              </select>
+              <ThemeSelect
+                size="compact"
+                mono
+                value={String(d)}
+                options={JOSEPHUS_D_OPTIONS}
+                ariaLabel="选择报数间隔 d"
+                menuMinWidth={96}
+                onChange={(next) => changeParameter(setD, next)}
+              />
             </div>
             <button
               type="button"

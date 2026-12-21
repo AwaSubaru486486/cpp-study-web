@@ -1,0 +1,118 @@
+import type { ChapterId } from './course';
+
+export type AtlasTrackId = 'memory' | 'object' | 'poly' | 'io-app';
+export type AtlasAccentToken = 'indigo' | 'vermilion' | 'pine' | 'amber';
+export type AtlasVizId =
+  | 'callback-flow'
+  | 'ctor-chain'
+  | 'const-friend'
+  | 'operator-expand'
+  | 'poly-matrix'
+  | 'file-stream';
+export type AtlasErrorGroupId = 'M1' | 'M2' | 'M3' | 'M4' | 'M5' | 'M6' | 'M7' | 'M8' | 'M9';
+export type AtlasPriority = 'P0' | 'P1' | 'P2';
+
+export interface AtlasTrackMeta {
+  id: AtlasTrackId;
+  order: number;
+  label: string;
+  shortLabel: string;
+  accent: AtlasAccentToken;
+  summary: string;
+}
+
+export interface AtlasNode {
+  id: string;
+  label: string;
+  trackId: AtlasTrackId;
+  col: 0 | 1 | 2 | 3;
+  chapterIds: ChapterId[];
+  summary: string;
+  truth: string;
+  examFocus: string;
+  studyPath: string;
+  quizPath: string;
+  vizId?: AtlasVizId;
+  errorGroups: AtlasErrorGroupId[];
+}
+
+export interface AtlasEdge {
+  from: string;
+  to: string;
+  kind: 'prerequisite' | 'cross-chapter';
+  note: string;
+}
+
+export interface AtlasVizMeta {
+  id: AtlasVizId;
+  order: number;
+  title: string;
+  shortTitle: string;
+  trackId: AtlasTrackId;
+  chapterIds: ChapterId[];
+  errorGroups: AtlasErrorGroupId[];
+  goal: string;
+  takeaway: string;
+  relatedStudyPath: string;
+  relatedQuizPath: string;
+}
+
+export interface AtlasErrorGroupMeta {
+  id: AtlasErrorGroupId;
+  label: string;
+  shortLabel: string;
+  coreQuestion: string;
+  trackId: AtlasTrackId;
+}
+
+export interface AtlasContrastCard {
+  id: string;
+  title: string;
+  trackId: AtlasTrackId;
+  errorGroup: AtlasErrorGroupId;
+  priority: AtlasPriority;
+  chapterIds: ChapterId[];
+  misconception: string;
+  truth: string;
+  anchor: string;
+  code: string;
+  codeCaption: string;
+  examAngle: string;
+  studyPath: string;
+  quizPath: string;
+  vizId?: AtlasVizId;
+}
+
+export interface ExamRubricPart {
+  id: string;
+  order: number;
+  label: string;
+  points: number;
+  summary: string;
+  scoringPoints: string[];
+  practicalTip: string;
+  skeletonCode: string;
+}
+
+export interface ExamStrategyCard {
+  id: string;
+  title: string;
+  pointsLabel: string;
+  badge: string;
+  approach: string;
+  keyTakeaways: string[];
+  dontMiss: string;
+}
+
+export interface EngineeringQuickCard {
+  id: string;
+  title: string;
+  chapterId: ChapterId;
+  accent: AtlasAccentToken;
+  tagline: string;
+  flowSteps: string[];
+  keyPoints: string[];
+  examPitfall: string;
+  studyPath: string;
+  quizPath: string;
+}

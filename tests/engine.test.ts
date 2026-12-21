@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ALL_QUESTIONS, CHOICE_QUESTIONS, CODING_QUESTIONS, MOCK_PAPERS } from '../src/data/questions';
+import { searchCourseContent } from '../src/data/searchContent';
 import {
   FIXED_EXAM_DATE, FIXED_EXAM_TARGET_ISO, filterQuestions, getChapterProgress, getDaysUntilExam,
   getExamCountdown, getMistakeQueue, gradeChoiceQuestion,
@@ -155,6 +156,40 @@ describe('全局搜索与题库校验', () => {
       expect.objectContaining({ kind: 'mock', id: 'mock-1', path: '/mock?paper=mock-1' })
     );
     expect(searchAllContent('  ', [chapter], [first])).toEqual([]);
+  });
+
+  it('按图谱关键字检索，缓存区分不同图谱数据且兼容省略图谱的旧调用', () => {
+    const chapters = [chapter];
+    const questions = [first];
+    const labs = [] as const;
+    const atlasItem = {
+      id: 'example-atlas', title: '只读路径', subtitle: '权限检查', snippet: '限制指针间接写入',
+      path: '/atlas?node=example-atlas', chapterId: 'ch01' as const, keywords: ['校验词'],
+    };
+    const legacy = searchAllContent('指针', chapters, questions, labs, MOCK_PAPERS);
+    const atlasItems = [atlasItem];
+    const updatedItems = [{ ...atlasItem, keywords: ['替换词'] }];
+    const indexed = searchAllContent('校验词 间接写入', chapters, questions, labs, MOCK_PAPERS, atlasItems);
+    expect(indexed).toEqual([expect.objectContaining({
+      kind: 'atlas', id: atlasItem.id, chapterId: 'ch01', path: atlasItem.path,
+    })]);
+    expect(searchAllContent('校验词', chapters, questions, labs, MOCK_PAPERS, updatedItems)).toEqual([]);
+    expect(searchAllContent('替换词', chapters, questions, labs, MOCK_PAPERS, updatedItems)).toHaveLength(1);
+    expect(searchAllContent('校验词', chapters, questions, labs, MOCK_PAPERS, atlasItems)).toEqual(indexed);
+    expect(searchAllContent('校验词', chapters, questions, labs, MOCK_PAPERS)).toEqual([]);
+    expect(searchAllContent('指针', chapters, questions, labs, MOCK_PAPERS)).toEqual(legacy);
+  });
+
+  it('课程搜索同时返回图谱节点、误区卡和新入库题目的深链接', () => {
+    expect(searchCourseContent('construction-order')[0]).toMatchObject({
+      kind: 'atlas', path: '/atlas?node=construction-order',
+    });
+    expect(searchCourseContent('前置交出当前对象')[0]).toMatchObject({
+      kind: 'atlas', path: '/atlas?card=increment-forms',
+    });
+    expect(searchCourseContent('hw-ch08-q06')[0]).toMatchObject({
+      kind: 'question', path: '/quiz?question=hw-ch08-q06',
+    });
   });
 
   it('报告重复 ID、坏索引、无效采分和模拟卷悬空引用', () => {

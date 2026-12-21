@@ -4,17 +4,20 @@ import type { ChapterId, QuestionProgressRecord } from '../types';
 // Keep the question bank deferred. Catalog consistency tests check the IDs, order and counts.
 export const QUESTION_IDS_BY_CHAPTER: Record<ChapterId, readonly string[]> = {
   ch01: [
-    'ch01-q01', 'ch01-q02', 'ch01-q03', 'ch01-q04', 'ch01-q05', 'ch01-q06', 'ch01-c01',
+    'ch01-q01', 'ch01-q02', 'ch01-q03', 'ch01-q04', 'ch01-q05', 'ch01-q06',
+    'hw-ch01-q01', 'hw-ch01-q02', 'hw-ch01-q03', 'ch01-c01',
     'hw-ch01-c01', 'hw-ch01-c02', 'hw-ch01-c03', 'hw-ch01-c04', 'hw-ch01-c05', 'hw-ch01-c06', 'hw-ch01-c07',
     'hw-ch01-c08',
   ],
   ch02: [
     'ch02-q01', 'ch02-q02', 'ch02-q03', 'ch02-q04', 'ch02-q05', 'ch02-q06', 'hw-ch02-q01',
+    'hw-ch02-q02', 'hw-ch02-q03', 'hw-ch02-q04', 'hw-ch02-q05',
     'ch02-c01', 'hw-ch02-c01', 'hw-ch02-c02', 'hw-ch02-c03', 'hw-ch02-c04', 'hw-ch02-c05', 'hw-ch02-c06',
     'hw-ch02-c07', 'hw-ch02-c08', 'exam-ch02-c08',
   ],
   ch03: [
     'ch03-q01', 'ch03-q02', 'ch03-q03', 'ch03-q04', 'ch03-q05', 'ch03-q06', 'hw-ch03-q01',
+    'hw-ch03-q02', 'hw-ch03-q03', 'hw-ch03-q04',
     'ch03-c01', 'hw-ch03-c01', 'hw-ch03-c02', 'hw-ch03-c03', 'hw-ch03-c04', 'hw-ch03-c05', 'hw-ch03-c06',
     'hw-ch03-c07', 'hw-ch03-c08', 'hw-ch03-c09', 'hw-ch03-c10', 'exam-ch03-c01', 'exam-ch03-c02', 'exam-ch03-c03',
     'exam-ch03-c15', 'exam-ch03-c16',
@@ -25,7 +28,8 @@ export const QUESTION_IDS_BY_CHAPTER: Record<ChapterId, readonly string[]> = {
   ],
   ch05: [
     'ch05-q01', 'ch05-q02', 'ch05-q03', 'ch05-q04', 'ch05-q05', 'ch05-q06', 'hw-ch05-q01',
-    'hw-ch05-q02', 'hw-ch05-q03', 'hw-ch05-q04', 'hw-ch05-q05', 'hw-ch05-q06', 'ch05-c01', 'ch05-c02',
+    'hw-ch05-q02', 'hw-ch05-q03', 'hw-ch05-q04', 'hw-ch05-q05', 'hw-ch05-q06',
+    'hw-ch05-q07', 'hw-ch05-q08', 'hw-ch05-q09', 'hw-ch05-q10', 'ch05-c01', 'ch05-c02',
     'hw-ch05-c01', 'hw-ch05-c02', 'hw-ch05-c03', 'hw-ch05-c04', 'hw-ch05-c05', 'hw-ch05-c06', 'hw-ch05-c07',
     'exam-ch05-c04', 'exam-ch05-c05', 'exam-ch05-c17',
   ],
@@ -35,11 +39,14 @@ export const QUESTION_IDS_BY_CHAPTER: Record<ChapterId, readonly string[]> = {
   ],
   ch07: [
     'ch07-q01', 'ch07-q02', 'ch07-q03', 'ch07-q04', 'ch07-q05', 'ch07-q06', 'hw-ch07-q01',
+    'hw-ch07-q02',
     'ch07-c01', 'ch07-c02', 'hw-ch07-c01', 'hw-ch07-c02', 'hw-ch07-c03', 'hw-ch07-c04', 'hw-ch07-c05',
   ],
   ch08: [
     'ch08-q01', 'ch08-q02', 'ch08-q03', 'ch08-q04', 'ch08-q05', 'ch08-q06', 'ch08-q07',
-    'hw-ch08-q01', 'hw-ch08-q02', 'hw-ch08-q03', 'hw-ch08-q04', 'ch08-c01', 'ch08-c02', 'hw-ch08-c01',
+    'hw-ch08-q01', 'hw-ch08-q02', 'hw-ch08-q03', 'hw-ch08-q04',
+    'hw-ch08-q05', 'hw-ch08-q06', 'hw-ch08-q07', 'hw-ch08-q08', 'hw-ch08-q09',
+    'ch08-c01', 'ch08-c02', 'hw-ch08-c01',
     'hw-ch08-c02', 'hw-ch08-c03', 'hw-ch08-c04', 'hw-ch08-c05', 'exam-ch08-c06', 'exam-ch08-c07', 'exam-ch08-c01',
     'exam-ch08-c02', 'exam-ch08-c03', 'exam-ch08-c04', 'exam-ch08-c05',
   ],

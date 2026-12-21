@@ -14,6 +14,16 @@ export interface SearchableLab {
   path?: string;
 }
 
+export interface SearchableAtlasItem {
+  id: string;
+  title: string;
+  subtitle: string;
+  snippet: string;
+  path: string;
+  chapterId?: SearchHit['chapterId'];
+  keywords?: readonly string[];
+}
+
 interface IndexedSearchDoc {
   hit: SearchHit;
   idNorm: string;
@@ -24,12 +34,16 @@ interface IndexedSearchDoc {
 
 const EMPTY_LABS: readonly SearchableLab[] = [];
 const EMPTY_MOCK_PAPERS: readonly MockExamPaper[] = [];
+const EMPTY_ATLAS: readonly SearchableAtlasItem[] = [];
 
 const searchIndexCache = new WeakMap<
   readonly Chapter[],
   WeakMap<
     readonly QuizQuestion[],
-    WeakMap<readonly SearchableLab[], WeakMap<readonly MockExamPaper[], readonly IndexedSearchDoc[]>>
+    WeakMap<
+      readonly SearchableLab[],
+      WeakMap<readonly MockExamPaper[], WeakMap<readonly SearchableAtlasItem[], readonly IndexedSearchDoc[]>>
+    >
   >
 >();
 
@@ -49,6 +63,7 @@ function buildSearchIndex(
   questions: readonly QuizQuestion[],
   labs: readonly SearchableLab[],
   mockPapers: readonly MockExamPaper[],
+  atlasItems: readonly SearchableAtlasItem[],
 ): readonly IndexedSearchDoc[] {
   const docs: IndexedSearchDoc[] = [];
 
@@ -145,6 +160,10 @@ function buildSearchIndex(
     );
   }
 
+  for (const { keywords, ...item } of atlasItems) {
+    register({ ...item, kind: 'atlas' }, [], keywords);
+  }
+
   return docs;
 }
 
@@ -153,6 +172,7 @@ function getSearchIndex(
   questions: readonly QuizQuestion[],
   labs: readonly SearchableLab[],
   mockPapers: readonly MockExamPaper[],
+  atlasItems: readonly SearchableAtlasItem[],
 ): readonly IndexedSearchDoc[] {
   let byQuestions = searchIndexCache.get(chapters);
   if (!byQuestions) {
@@ -169,10 +189,15 @@ function getSearchIndex(
     byMocks = new WeakMap();
     byLabs.set(labs, byMocks);
   }
-  let docs = byMocks.get(mockPapers);
+  let byAtlas = byMocks.get(mockPapers);
+  if (!byAtlas) {
+    byAtlas = new WeakMap();
+    byMocks.set(mockPapers, byAtlas);
+  }
+  let docs = byAtlas.get(atlasItems);
   if (!docs) {
-    docs = buildSearchIndex(chapters, questions, labs, mockPapers);
-    byMocks.set(mockPapers, docs);
+    docs = buildSearchIndex(chapters, questions, labs, mockPapers, atlasItems);
+    byAtlas.set(atlasItems, docs);
   }
   return docs;
 }
@@ -183,11 +208,12 @@ export function searchAllContent(
   questions: readonly QuizQuestion[],
   labs: readonly SearchableLab[] = EMPTY_LABS,
   mockPapers: readonly MockExamPaper[] = EMPTY_MOCK_PAPERS,
+  atlasItems: readonly SearchableAtlasItem[] = EMPTY_ATLAS,
 ): SearchHit[] {
   const terms = searchTerms(query);
   if (terms.length === 0) return [];
   const normalizedQuery = terms.join(' ');
-  const docs = getSearchIndex(chapters, questions, labs, mockPapers);
+  const docs = getSearchIndex(chapters, questions, labs, mockPapers, atlasItems);
   const matches: { hit: SearchHit; rank: number }[] = [];
 
   for (let d = 0; d < docs.length; d++) {

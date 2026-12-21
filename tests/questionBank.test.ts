@@ -100,10 +100,10 @@ describe('真实题库与冲刺计划', () => {
     }
   });
 
-  it('收录 22 道作业选择和 48 道大题，合并或跳过指定的重复题', () => {
+  it('收录 42 道作业选择和 48 道大题，合并或跳过指定的重复题', () => {
     const choices = CHOICE_QUESTIONS.filter(({ sourceTag }) => sourceTag === 'homework');
     const coding = CODING_QUESTIONS.filter(({ sourceTag }) => sourceTag === 'homework');
-    expect(choices).toHaveLength(22);
+    expect(choices).toHaveLength(42);
     expect(coding).toHaveLength(48);
     for (const question of [...choices, ...coding]) {
       const letter = question.type === 'choice' ? 'q' : 'c';
@@ -115,6 +115,34 @@ describe('真实题库与冲刺计划', () => {
       .toEqual(['hw-ch02-c03']);
     expect(coding.filter(({ pptRef }) => pptRef?.includes('继承.docx · 第 5 题')).map(({ id }) => id))
       .toEqual(['hw-ch08-c02']);
+  });
+
+  it('两组课堂练习按原题号各收录十题，答案对应订正后的选项', () => {
+    const groups = [
+      {
+        source: '课堂练习2-面向对象客观题',
+        ids: ['hw-ch05-q07', 'hw-ch05-q08', 'hw-ch07-q02', 'hw-ch05-q09', 'hw-ch08-q05',
+          'hw-ch08-q06', 'hw-ch08-q07', 'hw-ch08-q08', 'hw-ch05-q10', 'hw-ch08-q09'],
+        answers: [3, 1, 2, 1, 2, 1, 2, 1, 2, 1],
+      },
+      {
+        source: '课堂练习3-基础部分客观题',
+        ids: ['hw-ch01-q01', 'hw-ch03-q02', 'hw-ch02-q02', 'hw-ch02-q03', 'hw-ch03-q03',
+          'hw-ch01-q02', 'hw-ch02-q04', 'hw-ch03-q04', 'hw-ch02-q05', 'hw-ch01-q03'],
+        answers: [2, 2, 2, 3, 1, 0, 0, 0, 3, 3],
+      },
+    ];
+    for (const { source, ids, answers } of groups) {
+      const questions = CHOICE_QUESTIONS.filter(({ pptRef }) => pptRef?.startsWith(source));
+      expect(questions.map(({ id }) => id)).toEqual(ids);
+      expect(questions.map(({ answerIndex }) => answerIndex)).toEqual(answers);
+      for (const [i, question] of questions.entries()) {
+        expect(question.sourceTag).toBe('homework');
+        expect(question.pptRef).toContain(`· 第 ${i + 1} 题`);
+        expect(question.optionExplanations).toHaveLength(4);
+        expect(JSON.stringify(question)).not.toMatch(/&(?:lt|gt|amp|quot|apos|#\d+|#x[\da-f]+);/i);
+      }
+    }
   });
 
   it('三套 100 分模拟卷的题目互异且严格按 20/30/20/30 分配置', () => {

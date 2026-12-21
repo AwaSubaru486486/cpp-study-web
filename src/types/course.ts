@@ -150,7 +150,7 @@ export interface Chapter {
 }
 
 export interface SearchHit {
-  kind: 'chapter' | 'section' | 'question' | 'lab' | 'mock';
+  kind: 'chapter' | 'section' | 'question' | 'lab' | 'mock' | 'atlas';
   id: string;
   title: string;
   subtitle: string;

@@ -54,12 +54,16 @@ describe('轻量目录与完整数据', () => {
       expect(QUESTION_IDS_BY_CHAPTER[id]).toEqual(getQuestionsByChapter(id).map((question) => question.id));
     }
     expect(TOTAL_QUESTION_COUNT).toBe(ALL_QUESTIONS.length);
+    expect(TOTAL_QUESTION_COUNT).toBe(198);
     const sources = {
       'ppt-original': PPT_ORIGINAL_QUESTION_COUNT,
       'exam-variant': EXAM_VARIANT_QUESTION_COUNT,
       homework: HOMEWORK_QUESTION_COUNT,
       'past-exam': PAST_EXAM_QUESTION_COUNT,
     };
+    expect(sources).toEqual({
+      'ppt-original': 62, 'exam-variant': 27, homework: 90, 'past-exam': 19,
+    });
     for (const [source, count] of Object.entries(sources)) {
       expect(count).toBe(ALL_QUESTIONS.filter((question) => question.sourceTag === source).length);
     }

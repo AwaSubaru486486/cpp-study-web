@@ -236,6 +236,216 @@ X x;`,
     answerIndex: 1, explanation: 'IP 与掩码按位与得到网络地址。查不到更具体的匹配时可经默认路由交给网关。',
     optionExplanations: ['掩码用于划分网络前缀；网关是路由下一跳。', '三者在主机寻址、划分子网和跨网路由中的职责正确。', '掩码不做加密；同一子网常通过链路层直接交付。', 'DNS 用于名称解析，端口由传输层处理。'],
   },
+  {
+    id: 'hw-ch05-q07', chapterId: 'ch05', pptRef: '课堂练习2-面向对象客观题 · 第 1 题', stars: 1,
+    title: '构造函数何时调用',
+    stem: '关于构造函数的描述，正确的是？',
+    options: ['构造函数必须有返回值', '构造函数名必须与类名不同', '一个类只能有一个构造函数', '创建对象时会按初始化方式自动调用相应的构造函数'],
+    answerIndex: 3, explanation: '创建类对象时，编译器按初始化规则选择并调用构造函数。',
+    optionExplanations: ['构造函数不写返回类型，void 也不写。', '构造函数使用所在类的类名。', '类可按不同的参数列表重载构造函数。', '如 Student s; 会调用可用的默认构造函数。'],
+  },
+  {
+    id: 'hw-ch05-q08', chapterId: 'ch05', pptRef: '课堂练习2-面向对象客观题 · 第 2 题', stars: 2,
+    title: '封装与私有数据',
+    stem: '下列 Student 类中，哪项直接限制了类外代码访问姓名数据？',
+    code: `#include <string>
+class Student {
+private:
+    std::string name;
+public:
+    void setName(std::string n) { name = n; }
+    std::string getName() const { return name; }
+};`,
+    options: ['使用 class 关键字', '成员变量 name 声明为 private', '成员函数声明为 public', '包含字符串类型成员'],
+    answerIndex: 1, explanation: '私有数据隐藏内部表示，公有接口集中控制读写，两者共同构成封装。',
+    optionExplanations: ['class 用来定义类，单有这个关键字并不能说明本题成员的显式权限。', 'private 让类外普通代码不能直接访问 name。', '公有函数提供读写入口，直接访问 name 的限制来自 private。', '采用字符串类型不决定访问权限。'],
+  },
+  {
+    id: 'hw-ch07-q02', chapterId: 'ch07', pptRef: '课堂练习2-面向对象客观题 · 第 3 题', stars: 2,
+    title: '继承权限的两个维度',
+    stem: '判断基类成员在派生类中的有效访问权限（含派生类外部的访问）时，需要看什么？',
+    options: ['仅看派生类自身成员的访问修饰符', '只看基类成员的访问修饰符', '同时看基类成员的访问修饰符和继承方式', '只看编译器的默认设定'],
+    answerIndex: 2, explanation: '基类 private 成员始终不能由派生类直接访问；对基类 public 和 protected 成员，还要根据继承方式判断它们在派生类中的有效权限。',
+    optionExplanations: ['派生类自身成员的权限标签不重设继承而来的成员权限。', '例如基类的 public 成员经 protected 继承后，在派生类中是 protected。', '先读基类的访问标签，再按 public、protected 或 private 继承换算。', '省略继承方式时才使用 class 或 struct 的默认方式，仍要结合成员权限。'],
+  },
+  {
+    id: 'hw-ch05-q09', chapterId: 'ch05', pptRef: '课堂练习2-面向对象客观题 · 第 4 题｜PPT 7.类与对象2 S30/S32', stars: 3,
+    title: '析构函数的签名与调用',
+    stem: '以下关于析构函数的描述，错误的是？',
+    options: ['析构函数名是 ~类名', '析构函数可像构造函数一样按参数重载', '作为多态删除接口时，基类析构函数应声明为 virtual', '析构函数无参数和返回类型'],
+    answerIndex: 1, explanation: '析构函数不接收参数，不能按参数重载。自动对象离开作用域、delete 销毁动态对象时会调用析构函数。显式调用 p->~T() 可以结束对象生命周期，但不会释放存储，通常用于手动管理对象生命周期，必须避免同一对象随后被再次析构。',
+    optionExplanations: ['类名之前加一个波浪号，例如 ~Student。', '析构函数没有参数列表差异可供重载。', '普通 delete 通过基类指针删除派生对象时需要虚析构以正确派发。', '析构函数不接收参数，也不写 void 等返回类型。'],
+  },
+  {
+    id: 'hw-ch08-q05', chapterId: 'ch08', pptRef: '课堂练习2-面向对象客观题 · 第 5 题', stars: 1,
+    title: '运行时多态的实现机制',
+    stem: '通过基类引用调用接口时，哪项机制使 C++ 在运行时根据对象实际类型选择派生实现？',
+    options: ['函数重载', '运算符重载', '虚函数（virtual）', '模板（template）'],
+    answerIndex: 2, explanation: '基类虚函数经覆盖后，通过基类引用或指针进行虚调用时，会选择实际对象类型的最终覆盖函数。',
+    optionExplanations: ['重载决议根据调用表达式在编译期完成。', '重载运算符本身只改变某类型的运算符含义，不自动引入虚派发。', 'virtual 使该接口支持按照动态类型分派。', '模板按实例化规则生成相应代码，不负责此处的运行时选择。'],
+  },
+  {
+    id: 'hw-ch08-q06', chapterId: 'ch08', pptRef: '课堂练习2-面向对象客观题 · 第 6 题｜PPT 10虚函数与多态 S44/S46', stars: 2,
+    title: '虚调用输出 Circle',
+    stem: '以下代码输出什么？',
+    code: `#include <iostream>
+class Shape {
+public:
+    virtual void draw() { std::cout << "Shape"; }
+    virtual ~Shape() = default;
+};
+class Circle : public Shape {
+public:
+    void draw() override { std::cout << "Circle"; }
+};
+int main() {
+    Shape* s = new Circle();
+    s->draw();
+    delete s;
+}`,
+    options: ['Shape', 'Circle', '编译错误', '运行时错误'],
+    answerIndex: 1, explanation: 's 指向 Circle，虚调用进入 Circle::draw。Shape 的虚析构让 delete s 合法并完成派生类到基类的析构；去掉虚析构后，此处通过 Shape* 删除 Circle 会触发未定义行为。',
+    optionExplanations: ['基类指针的静态类型并不决定虚函数的最终实现。', '动态类型为 Circle，覆盖函数输出 Circle。', '公有继承允许隐式向上转换，draw 的签名匹配。', '虚析构已补全，此例的 delete 与单对象 new 正确配对。'],
+  },
+  {
+    id: 'hw-ch08-q07', chapterId: 'ch08', pptRef: '课堂练习2-面向对象客观题 · 第 7 题｜PPT 10虚函数与多态 S47/S48', stars: 2,
+    title: '抽象类与纯虚接口',
+    stem: '关于抽象类，下列哪项正确？',
+    options: ['不能用抽象基类的引用绑定具体派生对象', '抽象类只能包含纯虚函数', '抽象类至少有一个最终覆盖仍为纯虚的函数，不能直接实例化；具体派生类必须让继承的纯虚接口得到非纯实现', '抽象类不能拥有构造函数'],
+    answerIndex: 2, explanation: '课件中的 shape 有纯虚接口 draw 和 rotate，也有普通函数 where 和 move。尚未为纯虚接口提供非纯最终覆盖的派生类仍是抽象类，可以继续派生。',
+    optionExplanations: ['抽象类可以作为指针或引用的类型，并指向或引用具体派生对象。', '抽象类可以有数据、普通成员函数和带实现的虚函数。', '抽象性取决于是否还有纯虚最终覆盖，具体类可以继承已实现的覆盖函数。', '派生对象构造时仍需构造抽象基类子对象，因此抽象类可以有构造函数。'],
+  },
+  {
+    id: 'hw-ch08-q08', chapterId: 'ch08', pptRef: '课堂练习2-面向对象客观题 · 第 8 题', stars: 2,
+    title: '通过扩展保留稳定接口',
+    stem: '系统已有稳定的基类接口，并明确允许通过派生类加入新设备。哪种做法最直接违背这条扩展约定？',
+    options: ['新增实现接口的派生类', '每添一种设备就修改稳定基类的实现以加入设备分支', '用模板抽出与类型无关的算法', '把独立功能交给组合进来的部件'],
+    answerIndex: 1, explanation: '开闭原则强调用既有扩展点接入新行为，使稳定代码免于因每次扩展而反复修改。设备类型可各自在派生类中实现。',
+    optionExplanations: ['新设备各自实现约定接口，原基类无需改动。', '把设备特例不断加进基类，扩展会反复影响已有实现。', '在公共算法中使用模板不必修改基类。', '组合适合为设备加入可独立实现的功能。'],
+  },
+  {
+    id: 'hw-ch05-q10', chapterId: 'ch05', pptRef: '课堂练习2-面向对象客观题 · 第 9 题｜PPT 7.类与对象2 S61–S65', stars: 2,
+    title: '静态成员的共享与访问',
+    stem: '结合下列代码，关于静态成员的说法哪项错误？',
+    code: `class Counter {
+public:
+    static int count;
+    Counter() { ++count; }
+};
+int Counter::count = 0;`,
+    options: ['可以通过 Counter c; c.count++; 修改 count', '可以用 Counter::count++; 访问并递增 count', '每个对象独立持有 count 副本', '非静态成员函数可以访问静态成员'],
+    answerIndex: 2, explanation: 'Counter::count 属于类，所有 Counter 对象共享同一份数据。此处的静态数据成员在类外定义并初始化。',
+    optionExplanations: ['count 为公有成员，可通过对象访问，修改仍作用于共享数据。', '公有静态数据成员可用类名和作用域运算符直接访问。', '只有非静态数据成员才在这类对象中分别拥有各自的值。', '非静态成员函数和构造函数都能访问所属类的静态成员。'],
+  },
+  {
+    id: 'hw-ch08-q09', chapterId: 'ch08', pptRef: '课堂练习2-面向对象客观题 · 第 10 题', stars: 2,
+    title: '虚析构与完整析构链',
+    stem: '将基类析构函数声明为 virtual，主要解决什么问题？',
+    options: ['让派生类首次获得定义自己析构函数的权限', '确保通过基类指针删除派生对象时调用完整析构链', '提供避免内存泄漏的唯一方法', '只给抽象基类提供析构功能'],
+    answerIndex: 1, explanation: '通过基类指针执行普通 delete 时，虚析构让销毁从实际派生对象开始，再按顺序销毁成员和基类子对象。',
+    optionExplanations: ['即使基类析构非虚，派生类也可以定义自己的析构函数。', '经虚析构派发到派生类，再完成基类析构。', '能否避免泄漏还取决于资源所有权和释放策略。', '可实例化的多态基类也可以提供虚析构。'],
+  },
+  {
+    id: 'hw-ch01-q01', chapterId: 'ch01', pptRef: '课堂练习3-基础部分客观题 · 第 1 题', stars: 1,
+    title: '指针变量保存什么',
+    stem: '执行 int a = 5; int* p = &a; 后，以下说法哪项正确？',
+    options: ['p 存储 a 的整数值', '*p 表示 a 的地址', 'p 是指向 int 的指针', '&a 和 p 类型不兼容'],
+    answerIndex: 2, explanation: '&a 产生 a 的地址，类型为 int*。p 保存这个地址，解引用 *p 可访问 a。',
+    optionExplanations: ['p 保存地址，整数值 5 保存在 a 中。', '*p 表示所指的对象 a，读取它得到 5。', '声明中的 int* 表达指针所指的类型是 int。', '&a 与 p 的类型都为 int*，可直接进行初始化。'],
+  },
+  {
+    id: 'hw-ch03-q02', chapterId: 'ch03', pptRef: '课堂练习3-基础部分客观题 · 第 2 题', stars: 1,
+    title: '数组列表初始化',
+    stem: '以下四条数组定义分别使用时，哪条不符合标准 C++17？',
+    options: ['int arr[3] = {1, 2};', 'int arr[] = {0};', 'int arr[2] = {1, 2, 3};', 'int arr[3] = {};'],
+    answerIndex: 2, explanation: '固定长度数组的初始化项不能超过元素个数。缺少的 int 元素初始化为 0，省略长度时可根据非空列表推导。',
+    optionExplanations: ['前两个元素取 1 和 2，剩下一个补为 0。', '由列表推导长度为 1，唯一元素为 0。', '数组仅有两个元素，第三个初始化项越出可用数量。', '空列表使三个 int 元素都初始化为 0。'],
+  },
+  {
+    id: 'hw-ch02-q02', chapterId: 'ch02', pptRef: '课堂练习3-基础部分客观题 · 第 3 题', stars: 2,
+    title: '用指针修改单个整型实参',
+    stem: '调用者有 int a = 5;。以下哪种形参与函数体的组合，能用对应的调用把 a 改为 10？',
+    options: ['f(int x) 中写 x = 10;，调用 f(a)', 'f(int* p) 中写 p = nullptr;，调用 f(&a)', 'f(int* p) 中写 *p = 10;，调用 f(&a)', 'f(const int& x) 中写 x = 10;，调用 f(a)'],
+    answerIndex: 2, explanation: '普通值形参是副本，非 const 引用形参 int& 可以用 f(a) 直接修改 a，指针形参可经 *p 修改 a。普通数组名作为实参时通常退化为首元素指针，经该指针可以修改非 const 数组的元素，这里只讨论单个 int 对象。',
+    optionExplanations: ['x 是 a 的独立副本，赋值只影响 x。', 'p 是地址的副本，改它的指向不会更改 a 的值。', '*p 指代调用者的 a，因此赋值结果对调用者可见。', 'const 引用允许读取 a，经 x 赋值会编译失败。'],
+  },
+  {
+    id: 'hw-ch02-q03', chapterId: 'ch02', pptRef: '课堂练习3-基础部分客观题 · 第 4 题', stars: 2,
+    title: '函数指针与调用优先级',
+    stem: '已知 int sum(int);，并假定调用前 func 已指向 sum。下列关于声明、赋值和调用的说法，错误的是？',
+    options: ['int (*func)(int); 声明一个函数指针', '在赋给 func 的表达式里，sum 自动转换为函数地址', '可以通过 func = sum; 赋值', '可以通过 *func(5); 调用并解引用函数指针'],
+    answerIndex: 3, explanation: '函数调用 () 优先于一元 *，*func(5) 会先调用函数，再试图解引用返回的 int。正确写法是 func(5) 或 (*func)(5)。',
+    optionExplanations: ['括号让 func 先与 * 结合，声明指向 int(int) 函数的指针。', '在这个赋值上下文中，函数名可以转换为对应函数指针。', 'sum 的返回类型与参数类型均与指针匹配。', '缺少括号时，一元 * 作用在调用结果 int 上，表达式不合法。'],
+  },
+  {
+    id: 'hw-ch03-q03', chapterId: 'ch03', pptRef: '课堂练习3-基础部分客观题 · 第 5 题', stars: 1,
+    title: '数组首地址与指针偏移',
+    stem: '以下代码输出什么？',
+    code: `#include <iostream>
+int main() {
+    int arr[3] = {1, 2, 3};
+    std::cout << *(arr + 1);
+}`,
+    options: ['1', '2', '3', '0'],
+    answerIndex: 1, explanation: '在 arr + 1 中，arr 转换为首元素指针，加 1 移动一个 int 元素，解引用得到 arr[1]。',
+    optionExplanations: ['如果没有偏移，*arr 才得到第一个值 1。', 'arr + 1 指向下标为 1 的元素，值为 2。', '读取 3 需要偏移两个元素，即 *(arr + 2)。', '数组已显式初始化，第二个元素的值确定为 2。'],
+  },
+  {
+    id: 'hw-ch01-q02', chapterId: 'ch01', pptRef: '课堂练习3-基础部分客观题 · 第 6 题', stars: 1,
+    title: '引用初始化与绑定',
+    stem: '关于局部变量定义中的 int& 引用，正确的是？',
+    options: ['定义时必须初始化', '初始化后可以重新绑定到不同变量', 'int &r = nullptr; 有效', '引用是变量的拷贝'],
+    answerIndex: 0, explanation: '局部引用定义必须绑定到合适的对象。r = b 写入 r 所引用的对象，并不会重新绑定。',
+    optionExplanations: ['例如先定义 int a，再用 int& r = a; 绑定。', '绑定后赋值只改被引用对象，绑定关系保持原样。', 'nullptr 不是可绑定给 int& 的 int 左值。', '引用是同一对象的别名，经引用修改能作用于原对象。'],
+  },
+  {
+    id: 'hw-ch02-q04', chapterId: 'ch02', pptRef: '课堂练习3-基础部分客观题 · 第 7 题', stars: 1,
+    title: '按值传递的输出',
+    stem: '以下代码输出什么？',
+    code: `#include <iostream>
+void change(int x) {
+    x = 10;
+    (void)x; // 标明函数只操作局部副本
+}
+int main() {
+    int a = 5;
+    change(a);
+    std::cout << a;
+}`,
+    options: ['5', '10', '随机数', '编译错误'],
+    answerIndex: 0, explanation: 'change 的参数 x 由 a 按值初始化。赋值只改 x，调用方的 a 保持 5。',
+    optionExplanations: ['a 初始化为 5，change 没有通过引用或指针访问它。', '10 只被赋给了函数内的副本 x。', 'a 已初始化，后续没有不确定的读取。', '值形参声明、赋值以及函数调用都合法。'],
+  },
+  {
+    id: 'hw-ch03-q04', chapterId: 'ch03', pptRef: '课堂练习3-基础部分客观题 · 第 8 题', stars: 2,
+    title: '指针数组与数组指针',
+    stem: '哪条声明定义了一个含有 5 个 int* 元素的数组？',
+    options: ['int *arr[5];', 'int (*arr)[5];', 'int arr*[5];', 'int arr[5]*;'],
+    answerIndex: 0, explanation: '从 arr 开始读，arr[5] 表示五元素数组，元素是 int*。加括号写成 (*arr)[5] 后，arr 是指向含 5 个 int 的数组的指针。',
+    optionExplanations: ['[] 与 arr 先结合，因此 arr 的每个元素是指针。', '括号使 * 与 arr 先结合，arr 自身是指针。', '这里的 * 位置不符合 C++ 声明符语法。', '声明末尾在数组维度后放 * 不是合法写法。'],
+  },
+  {
+    id: 'hw-ch02-q05', chapterId: 'ch02', pptRef: '课堂练习3-基础部分客观题 · 第 9 题', stars: 2,
+    title: '函数指针的两种调用写法',
+    stem: '哪些语句可以放在 main 的注释位置并正确调用 add？① func(2, 3); ② (*func)(2, 3); ③ &func(2, 3);',
+    code: `int add(int a, int b) { return a + b; }
+int main() {
+    int (*func)(int, int) = add;
+    // 在此插入候选调用语句
+    (void)func;
+}`,
+    options: ['只有 ①', '只有 ②', '只有 ③', '① 和 ②'],
+    answerIndex: 3, explanation: '可以直接用函数指针调用，也可以先用括号显式解引用再调用，两者均返回 5。③ 首先调用函数，再尝试对按值返回的 int 取地址，非法。',
+    optionExplanations: ['① 合法，但 ② 也合法。', '② 合法，但 ① 也合法。', '③ 试图对 int 纯右值取地址，无法通过编译。', '① 和 ② 都通过 func 调用 add。'],
+  },
+  {
+    id: 'hw-ch01-q03', chapterId: 'ch01', pptRef: '课堂练习3-基础部分客观题 · 第 10 题｜PPT 2.2 程序设计基础-数据 S35/S39', stars: 2,
+    title: 'const 限制指针还是所指对象',
+    stem: '设 x、y 都是已初始化的普通 int 变量，以下四项独立判断。哪项错误？',
+    options: ['const int a = 5; 定义的 a 不能被修改', 'int* const p = &x; 中的 p 不能改指向', '局部 const int 对象在定义时必须初始化', 'const int* p = &y; 表示 p 不能改指向，但可以通过 *p 修改 y'],
+    answerIndex: 3, explanation: 'const int* 的 const 限制经 p 对目标的写入，p 仍可改指向。int* const 的 const 限制 p 自身。extern const int n; 只声明外部对象，可以不写初始化器，实际定义仍需初始化。',
+    optionExplanations: ['a 本身是 const 对象，直接写入不合法。', 'const 修饰 p 本身，仍允许经 *p 改写普通 int。', 'const int 没有默认构造行为，局部定义需初始化。', '两个权限刚好写反了：p 可以重新赋值，经 *p 的写入会被拒绝。'],
+  },
 ] satisfies HomeworkChoice[]).map(homeworkChoice);
 
 export const HOMEWORK_CODINGS = ([

@@ -132,7 +132,7 @@ SOCKET sock = socket({{blank1}}, {{blank2}}, IPPROTO_TCP);`,
       mode: 'core',
       estimatedMinutes: 22,
       analogy: '服务端开店营业：先买部总机电话（socket）→ 绑定固定店铺电话号码（bind）→ 把总机调成等待来电铃响（listen）→ 每次有客户打进来，专门分出一部内线分机跟这个客户聊（accept 返回的新 sClient），总机继续守着门迎下一个客人。',
-      problemContext: '这是《测控软件设计基础》通信编程大题的标准蓝本：常考“写出 TCP Server 与 Client 建立连接收发数据的步骤流程”或让你把 socket / bind / listen / accept / connect / recv / send 代码关键位置填完整。',
+      problemContext: '这是《测控软件设计基础》通信编程大题的标准蓝本：常考“写出 TCP Server / Client 或 UDP 双端收发数据的步骤流程”，或让你把 socket / bind / listen / accept / connect / recv / send / sendto / recvfrom 关键位置填完整。',
       labId: 'tcp-socket',
       blocks: [
         {
@@ -147,8 +147,8 @@ SOCKET sock = socket({{blank1}}, {{blank2}}, IPPROTO_TCP);`,
         {
           type: 'code',
           language: 'cpp',
-          title: 'Windows Socket (Winsock) TCP 服务器端核心模板（PPT 14 · S57-S59）',
-          pptRef: 'PPT 14 · S57-S59',
+          title: 'Windows Socket (Winsock) TCP 服务器端核心模板（PPT 14 · S57-S58）',
+          pptRef: 'PPT 14 · S57-S58',
           code: `// 1. 创建监听套接字（Windows 需先调用 WSAStartup 初始化 Winsock 库）
 SOCKET slisten = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
 if (slisten == INVALID_SOCKET) return -1;
@@ -176,9 +176,100 @@ if (sClient != INVALID_SOCKET) {
 closesocket(slisten);`
         },
         {
+          type: 'code',
+          language: 'cpp',
+          title: 'Windows Socket (Winsock) TCP 客户端核心模板（PPT 14 · S53, S59）',
+          pptRef: 'PPT 14 · S53, S59',
+          code: `// 1. 创建客户端套接字（Windows 需先调用 WSAStartup 初始化 Winsock 库）
+SOCKET sclient = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
+if (sclient == INVALID_SOCKET) return -1;
+
+// 2. 填写目标服务器 IP 与端口，发起连接（客户端无需 bind / listen / accept）
+sockaddr_in serAddr{};
+serAddr.sin_family = AF_INET;
+serAddr.sin_port = htons(8888);                  // 端口号同样必须转网络字节序
+serAddr.sin_addr.S_un.S_addr = inet_addr("127.0.0.1");
+if (connect(sclient, (sockaddr*)&serAddr, sizeof(serAddr)) == SOCKET_ERROR) {
+    closesocket(sclient);
+    return -1;
+}
+
+// 3. 收发数据（按返回长度补 '\\0'，避免输出缓冲区残留或越界）
+const char* sendData = "TEMP=26.5";
+send(sclient, sendData, (int)strlen(sendData), 0);
+
+char recData[256] = {0};
+int ret = recv(sclient, recData, 255, 0);
+if (ret > 0) recData[ret] = '\\0';
+
+// 4. 关闭客户端套接字（注：课件 S59 末行误印为 slisten，答题务必关闭 sclient）
+closesocket(sclient);`
+        },
+        {
+          type: 'code',
+          language: 'cpp',
+          title: 'Windows Socket (Winsock) UDP 服务器端（接收端）核心模板（PPT 14 · S56）',
+          pptRef: 'PPT 14 · S56',
+          code: `// 1. 创建 UDP 数据报套接字（Windows 需先调用 WSAStartup 初始化 Winsock 库）
+SOCKET serSocket = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
+if (serSocket == INVALID_SOCKET) return -1;
+
+// 2. 绑定本地 IP 与端口（UDP 无连接，无需 listen / accept）
+sockaddr_in serAddr{};
+serAddr.sin_family = AF_INET;
+serAddr.sin_port = htons(8888);
+serAddr.sin_addr.S_un.S_addr = INADDR_ANY;
+if (bind(serSocket, (sockaddr*)&serAddr, sizeof(serAddr)) == SOCKET_ERROR) {
+    closesocket(serSocket);
+    return -1;
+}
+
+// 3. 接收数据报，并用 remoteAddr 记下发送方地址（末参传长度指针 &nAddrLen）
+sockaddr_in remoteAddr{};
+int nAddrLen = sizeof(remoteAddr);
+char recvData[256] = {0};
+int ret = recvfrom(serSocket, recvData, 255, 0, (sockaddr*)&remoteAddr, &nAddrLen);
+if (ret > 0) {
+    recvData[ret] = '\\0';
+    // 可选：按刚记录的 remoteAddr 回复客户端（sendto 末参传长度值 nAddrLen）
+    sendto(serSocket, "ACK", 3, 0, (sockaddr*)&remoteAddr, nAddrLen);
+}
+
+// 4. 关闭套接字
+closesocket(serSocket);`
+        },
+        {
+          type: 'code',
+          language: 'cpp',
+          title: 'Windows Socket (Winsock) UDP 客户端（发送端）核心模板（PPT 14 · S56）',
+          pptRef: 'PPT 14 · S56',
+          code: `// 1. 创建 UDP 数据报套接字（Windows 需先调用 WSAStartup 初始化 Winsock 库）
+SOCKET sclient = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
+if (sclient == INVALID_SOCKET) return -1;
+
+// 2. 填写目标服务器 IP 与端口（UDP 发送端无需 bind / connect）
+sockaddr_in serAddr{};
+serAddr.sin_family = AF_INET;
+serAddr.sin_port = htons(8888);
+serAddr.sin_addr.S_un.S_addr = inet_addr("127.0.0.1");
+int addrLen = sizeof(serAddr);
+
+// 3. 直接向目标地址发报（sendto 末参传长度值 addrLen）
+const char* sendData = "TEMP=26.5";
+sendto(sclient, sendData, (int)strlen(sendData), 0, (sockaddr*)&serAddr, addrLen);
+
+// 可选：若需要接收服务端回执（recvfrom 末参传长度指针 &addrLen）
+char recvData[256] = {0};
+int ret = recvfrom(sclient, recvData, 255, 0, (sockaddr*)&serAddr, &addrLen);
+if (ret > 0) recvData[ret] = '\\0';
+
+// 4. 关闭套接字
+closesocket(sclient);`
+        },
+        {
           type: 'trap',
-          title: 'Socket 大题两大 0 分常犯错',
-          body: '① TCP 服务端拿到 accept() 返回的 sClient 后，写成了 recv(slisten, ...) —— 错！slisten 是只负责前台接待的监听套接字，真正跟客户端传数据的是 accept() 返回的 sClient；② 设置 sin.sin_port = 8888 漏写 htons(8888)，导致 x86 小端主机字节序和网络大端字节序反掉，客户端永远连不上！'
+          title: 'Socket 大题三大 0 分常犯错（含 TCP/UDP 易混点与课件勘误）',
+          body: '① TCP 服务端拿到 accept() 返回的 sClient 后，写成了 recv(slisten, ...) —— 错！slisten 是只负责前台接待的监听套接字，真正跟客户端传数据的是 accept() 返回的 sClient；② 设置 sin.sin_port = 8888 漏写 htons(8888)，导致 x86 小端主机字节序和网络大端字节序反掉，客户端永远连不上；③ UDP 必须用 SOCK_DGRAM + IPPROTO_UDP，全程无 listen / accept，且 sendto 末参传长度值 addrLen、recvfrom 末参传长度指针 &nAddrLen；另外课件原图有两处笔误（S55 流程图误标“流式套接字”、S59 客户端末尾误印 closesocket(slisten)），答题务必写 SOCK_DGRAM 和 closesocket(sclient)。'
         }
       ],
       microExercises: [

@@ -26,6 +26,7 @@ import {
   KnowledgeWebSvg,
   OperatorExpandViz,
   PolyMatrixViz,
+  ReferenceHandbookSection,
 } from '../components/atlas';
 import { CodeBlock } from '../components/study';
 import {
@@ -39,7 +40,13 @@ import {
   EXAM_RUBRIC_PARTS,
   EXAM_STRATEGY_CARDS,
 } from '../data/atlas';
-import type { AtlasAccentToken, AtlasErrorGroupId, AtlasTrackId, AtlasVizId } from '../types';
+import type {
+  AtlasAccentToken,
+  AtlasErrorGroupId,
+  AtlasRefTabId,
+  AtlasTrackId,
+  AtlasVizId,
+} from '../types';
 import { prefersReducedMotion } from '../utils/motion';
 import '../styles/atlas.css';
 
@@ -59,9 +66,21 @@ const ATLAS_TOC_ITEMS = [
   { id: 'atlas-viz', num: '02', title: '六大直觉剧场', sub: '6 个交互机制' },
   { id: 'atlas-wall', num: '03', title: 'M1–M9 红绿对比墙', sub: '27 张对照卡' },
   { id: 'atlas-blueprint', num: '04', title: '期末得分骨架与工程速览', sub: '30 分采分条 · 4 工程' },
+  { id: 'atlas-ref', num: '05', title: '头文件 · 函数 · 工程速查', sub: '头文件 · 函数 · 9 流程' },
 ] as const;
 
 type AtlasTocId = (typeof ATLAS_TOC_ITEMS)[number]['id'];
+
+function isRefTabId(value: string | null): value is AtlasRefTabId {
+  return value === 'headers' || value === 'functions' || value === 'workflows';
+}
+
+function inferRefTab(refParam: string | null, refItemParam: string | null): AtlasRefTabId {
+  if (isRefTabId(refParam)) return refParam;
+  if (refItemParam?.startsWith('fn-')) return 'functions';
+  if (refItemParam?.startsWith('wf-')) return 'workflows';
+  return 'headers';
+}
 
 function trackAccentClass(accent: AtlasAccentToken): string {
   return `atlas-accent-${accent}`;
@@ -92,11 +111,14 @@ export function AtlasPage() {
   const vizRef = useRef<HTMLElement>(null);
   const wallRef = useRef<HTMLElement>(null);
   const blueprintRef = useRef<HTMLElement>(null);
+  const refSectionRef = useRef<HTMLElement>(null);
 
   const nodeParam = searchParams.get('node');
   const vizParam = searchParams.get('viz') as AtlasVizId | null;
   const cardParam = searchParams.get('card');
   const groupParam = (searchParams.get('group') ?? 'all') as AtlasErrorGroupId | 'all';
+  const refParam = searchParams.get('ref');
+  const refItemParam = searchParams.get('refItem');
 
   const trackById = useMemo(
     () => new Map(ATLAS_TRACKS.map((track) => [track.id, track])),
@@ -113,6 +135,10 @@ export function AtlasPage() {
   const [hideTruth, setHideTruth] = useState(false);
   const [revealedCards, setRevealedCards] = useState<Set<string>>(() => new Set());
   const [focusedCardId, setFocusedCardId] = useState<string | null>(cardParam);
+  const [activeRefTab, setActiveRefTab] = useState<AtlasRefTabId>(
+    () => inferRefTab(refParam, refItemParam),
+  );
+  const [focusedRefItemId, setFocusedRefItemId] = useState<string | null>(refItemParam);
   const [tocOpen, setTocOpen] = useState<boolean>(
     () => (typeof window !== 'undefined' ? window.innerWidth >= 768 : true),
   );
@@ -134,6 +160,8 @@ export function AtlasPage() {
         return wallRef.current;
       case 'atlas-blueprint':
         return blueprintRef.current;
+      case 'atlas-ref':
+        return refSectionRef.current;
     }
   };
 
@@ -195,6 +223,23 @@ export function AtlasPage() {
     }, 60);
     return () => window.clearTimeout(timer);
   }, [cardParam]);
+
+  useEffect(() => {
+    if (!refParam && !refItemParam) return;
+    const nextTab = inferRefTab(refParam, refItemParam);
+    setActiveRefTab(nextTab);
+    setFocusedRefItemId(refItemParam);
+    if (!refItemParam) {
+      scrollToEl(refSectionRef.current);
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      const target = document.getElementById(`atlas-ref-item-${refItemParam}`);
+      if (target) target.scrollIntoView({ behavior: scrollBehavior(), block: 'center' });
+      else scrollToEl(refSectionRef.current);
+    }, 60);
+    return () => window.clearTimeout(timer);
+  }, [refParam, refItemParam]);
 
   const activeVizMeta = useMemo(
     () => ATLAS_VIZ_LIST.find((v) => v.id === activeVizId) ?? ATLAS_VIZ_LIST[0],
@@ -285,19 +330,20 @@ export function AtlasPage() {
               segments={ATLAS_TITLE_SEGMENTS}
             />
             <p className="atlas-subtitle">
-              先把 12 章核心机制织成一张可点击的知识网，再用 6 个微交互机关打破反直觉误区，按 M1–M9 跨章归类查漏补缺，最后落回期末四题型与 30 分综合题官方得分骨架。
+              先把 12 章核心机制织成一张可点击的知识网，再用 6 个微交互机关打破反直觉误区，按 M1–M9 跨章归类查漏补缺，结合期末四题型得分骨架，最后对照课件汇总全课程头文件、关键函数与工程流程代码。
             </p>
           </div>
           <div className="atlas-hero-badges">
             <span className="tag-pill is-accent mono-num">{ATLAS_TRACKS.length} 条学习主脉</span>
             <span className="tag-pill mono-num">{ATLAS_VIZ_LIST.length} 个交互剧场</span>
             <span className="tag-pill mono-num">{ATLAS_CONTRAST_CARDS.length} 张红绿对照卡</span>
+            <span className="tag-pill">含课件头文件与流程速查</span>
             <span className="tag-pill is-success">专注理解</span>
           </div>
         </div>
       </header>
 
-      {/* Collapsible Sticky Directory (01–04) */}
+      {/* Collapsible Sticky Directory (01–05) */}
       <nav className={`atlas-toc ${tocOpen ? 'is-open' : ''}`} aria-label="思维图谱本页目录">
         <button
           type="button"
@@ -730,6 +776,33 @@ export function AtlasPage() {
             </article>
           ))}
         </div>
+      </section>
+
+      {/* 05 · PPT Headers, Key Functions & Engineering Workflow Handbook */}
+      <section ref={refSectionRef} id="atlas-ref" className="atlas-section" aria-label="课件头文件、重要函数与工程流程速查">
+        <div className="atlas-sec-head">
+          <div className="editorial-idx" aria-hidden="true">05</div>
+          <div>
+            <p className="editorial-kicker mono-num">REFERENCE · 对照 19 份 PPT 整理 · 考场直接调用</p>
+            <h2 className="atlas-sec-title">头文件 · 重要函数 · 工程流程速查</h2>
+            <p className="atlas-sec-lede">
+              按课程课件出现范围分类整理：区分标准与旧版头文件、标清重要函数参数与返回值陷阱，并给出带中文注释的工程流程代码骨架，同时注明“必写得分点”与“可简略处”。
+            </p>
+          </div>
+        </div>
+
+        <ReferenceHandbookSection
+          activeTab={activeRefTab}
+          onTabChange={(tab) => {
+            setActiveRefTab(tab);
+            setFocusedRefItemId(null);
+            const next = new URLSearchParams(searchParams);
+            next.set('ref', tab);
+            next.delete('refItem');
+            setSearchParams(next, { replace: true });
+          }}
+          focusedItemId={focusedRefItemId}
+        />
       </section>
     </main>
   );

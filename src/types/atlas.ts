@@ -116,3 +116,87 @@ export interface EngineeringQuickCard {
   studyPath: string;
   quizPath: string;
 }
+
+export type AtlasRefTabId = 'headers' | 'functions' | 'workflows';
+export type AtlasExamLevel = 'must' | 'frequent' | 'know';
+export type AtlasHeaderCategoryId =
+  | 'io'
+  | 'string-math'
+  | 'stl-util'
+  | 'concurrency'
+  | 'win-net'
+  | 'database';
+export type AtlasFunctionCategoryId =
+  | 'mem-str'
+  | 'file-io'
+  | 'socket'
+  | 'thread-serial'
+  | 'win-gui'
+  | 'db-sql';
+export type AtlasWorkflowCategoryId =
+  | 'socket'
+  | 'file'
+  | 'thread-serial'
+  | 'gui-db'
+  | 'exam-main';
+
+export interface AtlasRefCategoryMeta<T extends string = string> {
+  id: T;
+  label: string;
+  shortLabel: string;
+  accent: AtlasAccentToken;
+  description: string;
+}
+
+export interface AtlasHeaderItem {
+  id: string;
+  header: string;
+  legacyAlias?: string;
+  category: AtlasHeaderCategoryId;
+  examLevel: AtlasExamLevel;
+  pptRef: string;
+  chapterId: ChapterId;
+  role: string;
+  keyItems: string[];
+  examNote: string;
+  studyPath: string;
+  quizPath: string;
+}
+
+export interface AtlasFunctionItem {
+  id: string;
+  name: string;
+  signature: string;
+  header: string;
+  category: AtlasFunctionCategoryId;
+  examLevel: AtlasExamLevel;
+  pptRef: string;
+  chapterId: ChapterId;
+  summary: string;
+  paramNote: string;
+  returnNote: string;
+  examTip: string;
+  studyPath: string;
+  quizPath: string;
+}
+
+export interface AtlasWorkflowItem {
+  id: string;
+  order: number;
+  title: string;
+  category: AtlasWorkflowCategoryId;
+  examLevel: AtlasExamLevel;
+  pptRef: string;
+  chapterId: ChapterId;
+  accent: AtlasAccentToken;
+  scenario: string;
+  headers: string[];
+  steps: string[];
+  mustWrite: string;
+  canOmit: string;
+  codeTitle: string;
+  language: 'cpp' | 'sql';
+  code: string;
+  studyPath: string;
+  quizPath: string;
+}

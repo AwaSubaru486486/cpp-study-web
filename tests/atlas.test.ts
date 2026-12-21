@@ -5,6 +5,16 @@ import {
 } from '../src/data/atlas';
 import atlasSource from '../src/data/atlas.ts?raw';
 import { getChapterCatalogEntry } from '../src/data/chapterCatalog';
+import {
+  ATLAS_FUNCTION_CATEGORIES,
+  ATLAS_FUNCTIONS,
+  ATLAS_HEADER_CATEGORIES,
+  ATLAS_HEADERS,
+  ATLAS_WORKFLOW_CATEGORIES,
+  ATLAS_WORKFLOWS,
+} from '../src/data/atlasReference';
+import atlasReferenceSource from '../src/data/atlasReference.ts?raw';
+import { searchCourseContent } from '../src/data/searchContent';
 import { QUESTION_IDS_BY_CHAPTER, VALID_QUESTION_ID_SET } from '../src/data/questionCatalog';
 import type { ChapterId } from '../src/types';
 
@@ -101,5 +111,65 @@ describe('思维图谱数据', () => {
     expect(atlasSource).not.toMatch(/(?:19|20)\d{2}[-/.年]|\b(?:0?[1-9]|1[0-2])[-/](?:0?[1-9]|[12]\d|3[01])\b/);
     expect(atlasSource).not.toMatch(/用户|历史原话|私人原话|我不熟|我忘了|聊天记录|ChatGPT|GPT/i);
     expect(atlasSource).not.toMatch(/&(?:lt|gt|amp|quot|apos|#\d+|#x[\da-f]+);/i);
+  });
+});
+
+describe('思维图谱 05 速查板块数据与搜索', () => {
+  it('头文件、重要函数与工程流程分类完整、ID 唯一且路径真实有效', () => {
+    expect(ATLAS_HEADER_CATEGORIES).toHaveLength(6);
+    expect(ATLAS_FUNCTION_CATEGORIES).toHaveLength(6);
+    expect(ATLAS_WORKFLOW_CATEGORIES).toHaveLength(5);
+    expect(ATLAS_HEADERS.length).toBeGreaterThanOrEqual(20);
+    expect(ATLAS_FUNCTIONS.length).toBeGreaterThanOrEqual(28);
+    expect(ATLAS_WORKFLOWS).toHaveLength(9);
+
+    const headerCats = new Set(ATLAS_HEADER_CATEGORIES.map((c) => c.id));
+    const funcCats = new Set(ATLAS_FUNCTION_CATEGORIES.map((c) => c.id));
+    const wfCats = new Set(ATLAS_WORKFLOW_CATEGORIES.map((c) => c.id));
+    const allIds = [...ATLAS_HEADERS, ...ATLAS_FUNCTIONS, ...ATLAS_WORKFLOWS].map((x) => x.id);
+    expect(new Set(allIds).size).toBe(allIds.length);
+
+    for (const item of ATLAS_HEADERS) {
+      expect(item.id.startsWith('hdr-'), item.id).toBe(true);
+      expect(headerCats.has(item.category), item.id).toBe(true);
+      expect(item.keyItems.length, item.id).toBeGreaterThan(0);
+      expectValidPaths(item.studyPath, item.quizPath, [item.chapterId]);
+    }
+    for (const item of ATLAS_FUNCTIONS) {
+      expect(item.id.startsWith('fn-'), item.id).toBe(true);
+      expect(funcCats.has(item.category), item.id).toBe(true);
+      expect(item.signature.trim(), item.id).not.toBe('');
+      expectValidPaths(item.studyPath, item.quizPath, [item.chapterId]);
+    }
+    for (const item of ATLAS_WORKFLOWS) {
+      expect(item.id.startsWith('wf-'), item.id).toBe(true);
+      expect(wfCats.has(item.category), item.id).toBe(true);
+      expect(item.steps.length, item.id).toBeGreaterThanOrEqual(4);
+      expect(item.code.includes('\0'), item.id).toBe(false);
+      expectValidPaths(item.studyPath, item.quizPath, [item.chapterId]);
+    }
+  });
+
+  it('速查源码无个人日期、私人表述、HTML 实体与禁用套话', () => {
+    expect(atlasReferenceSource).not.toMatch(/(?:19|20)\d{2}[-/.年]|\b(?:0?[1-9]|1[0-2])[-/](?:0?[1-9]|[12]\d|3[01])\b/);
+    expect(atlasReferenceSource).not.toMatch(/用户|历史原话|私人原话|我不熟|我忘了|聊天记录|ChatGPT|GPT/i);
+    expect(atlasReferenceSource).not.toMatch(/&(?:lt|gt|amp|quot|apos|#\d+|#x[\da-f]+);/i);
+    expect(atlasReferenceSource).not.toMatch(/值得注意的是|一般来说|通常情况下|某种程度上|从严格意义上讲|并非绝对|视具体情况而定/);
+  });
+
+  it('全局搜索可直达速查板块中的头文件、函数与工程流程', () => {
+    const cases: Array<[string, string]> = [
+      ['<fstream>', '/atlas?ref=headers&refItem=hdr-fstream'],
+      ['recvfrom', '/atlas?ref=functions&refItem=fn-sendto-recvfrom'],
+      ['GetMessage', '/atlas?ref=functions&refItem=fn-win-getmessage'],
+      ['ADODB', '/atlas?ref=workflows&refItem=wf-db-ado-sql'],
+    ];
+    for (const [query, expectedPath] of cases) {
+      const hits = searchCourseContent(query);
+      expect(
+        hits.some((h) => h.path === expectedPath),
+        `query=${query} expected=${expectedPath}`,
+      ).toBe(true);
+    }
   });
 });

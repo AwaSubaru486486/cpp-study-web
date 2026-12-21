@@ -1,5 +1,6 @@
 import { searchAllContent, type SearchableAtlasItem } from '../engine/search';
 import { ATLAS_CONTRAST_CARDS, ATLAS_NODES } from './atlas';
+import { ATLAS_FUNCTIONS, ATLAS_HEADERS, ATLAS_WORKFLOWS } from './atlasReference';
 import { CHAPTERS } from './chapters';
 import { LABS_META } from './labsMeta';
 import { ALL_QUESTIONS, MOCK_PAPERS } from './questions';
@@ -22,6 +23,33 @@ const ATLAS_SEARCH_ITEMS: readonly SearchableAtlasItem[] = [
     path: '/atlas?card=' + card.id,
     chapterId: card.chapterIds[0],
     keywords: [card.misconception, card.anchor, card.examAngle, card.code, card.errorGroup],
+  })),
+  ...ATLAS_HEADERS.map((item) => ({
+    id: item.id,
+    title: item.header,
+    subtitle: '思维图谱 · 头文件速查',
+    snippet: item.role,
+    path: '/atlas?ref=headers&refItem=' + item.id,
+    chapterId: item.chapterId,
+    keywords: [item.legacyAlias ?? '', item.examNote, item.pptRef, ...item.keyItems],
+  })),
+  ...ATLAS_FUNCTIONS.map((item) => ({
+    id: item.id,
+    title: item.name,
+    subtitle: '思维图谱 · 函数速查',
+    snippet: item.summary,
+    path: '/atlas?ref=functions&refItem=' + item.id,
+    chapterId: item.chapterId,
+    keywords: [item.signature, item.header, item.paramNote, item.returnNote, item.examTip, item.pptRef],
+  })),
+  ...ATLAS_WORKFLOWS.map((item) => ({
+    id: item.id,
+    title: item.title,
+    subtitle: '思维图谱 · 工程流程代码',
+    snippet: item.scenario,
+    path: '/atlas?ref=workflows&refItem=' + item.id,
+    chapterId: item.chapterId,
+    keywords: [item.mustWrite, item.canOmit, item.code, item.pptRef, ...item.headers, ...item.steps],
   })),
 ];
 

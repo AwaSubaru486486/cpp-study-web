@@ -8,3 +8,4 @@ export { OperatorExpandViz } from './OperatorExpandViz';
 export { PolyMatrixViz } from './PolyMatrixViz';
 export { FileStreamByteViz } from './FileStreamByteViz';
 export { ExamBlueprintBar } from './ExamBlueprintBar';
+export { ReferenceHandbookSection } from './ReferenceHandbookSection';

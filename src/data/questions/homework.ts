@@ -36,7 +36,7 @@ export const HOMEWORK_CHOICES = ([
   {
     id: 'hw-ch08-q01', chapterId: 'ch08', pptRef: '课堂练习3 · 第 2 题', stars: 3,
     title: '基类指针下的动态绑定',
-    stem: '要通过基类指针执行派生类覆盖的实现，哪项不必额外写出？',
+    stem: '已知派生类公有、无歧义地继承基类。要通过基类指针执行派生类覆盖的实现，以下哪项可以省略？',
     options: ['基类指针实际指向派生类对象', '通过指针调用的是虚函数', '派生类提供签名匹配的覆盖', '显式把派生类指针转换为基类指针'],
     answerIndex: 3, explanation: '在公有、无歧义的继承中，向基类指针转换可以隐式完成。',
     optionExplanations: ['动态类型决定虚调用选中的实现。', '非虚函数按静态类型绑定。', '要运行派生实现，必须有适用的覆盖。', '可直接将派生类地址赋给基类指针，无需显式转换。'],
@@ -58,8 +58,8 @@ public:
     ~B() { delete[] extra; }
 };`,
     options: ['同一数组必然重复释放', '释放没有问题', 'delete[] 一定发生数组越界', 'A 的析构函数不是虚函数'],
-    answerIndex: 3, explanation: '当 delete 的静态指针类型为 A* 且实际指向 B 对象时，此例要求 A 有虚析构。',
-    optionExplanations: ['data 和 extra 各自独立分配。', '经 A* 删除 B 对象已触发未定义行为。', '代码没有执行数组下标写入，问题出在析构派发。', '应声明 virtual ~A() 以经基类接口正确销毁派生对象。'],
+    answerIndex: 3, explanation: '先看 delete 表达式的类型 A*，再看对象的实际类型 B。两者不同，且 A 没有虚析构函数，删除行为未定义，不能推演出固定结果。',
+    optionExplanations: ['data 和 extra 各自独立分配。', '经 A* 删除 B 对象会触发未定义行为。', '两个数组都由对应的指针交给 delete[]，没有下标越界操作。', '应声明 virtual ~A()。经 A* 删除时，先析构 B，再析构 A。'],
   },
   {
     id: 'hw-ch02-q01', chapterId: 'ch02', pptRef: '课堂练习3 · 第 4 题', stars: 3,
@@ -488,7 +488,7 @@ int main() {
         std::cout << '\n';  // 空格和星号都输出完后再换行
     }
 }`,
-    explanation: '每行左右各少一个前导偏移，星号宽度每次增加两个，中心位置始终相同。',
+    explanation: '每下一行少输出一个前导空格，多输出两个星号，星号的中心仍在第 4 列。',
     rubric: [[3, '恰好输出四行'], [3, '各行前导空格正确'], [4, '星号数及换行正确']],
     pitfalls: ['每一行开头重新计算空格数。'],
   },
@@ -496,10 +496,10 @@ int main() {
     id: 'hw-ch02-c01', chapterId: 'ch02', pptRef: '程序基础.docx · 第 2 题', stars: 1,
     title: '用函数输出正整数的相邻数',
     stem: '从键盘输入一个大于 0 的 int，在 main 中调用函数输出两个相邻数，先输出较大的。输入 6 时输出 7 和 5。',
-    thinkingSteps: ['读取正整数 n。', '相邻的两个整数为 n+1 和 n-1。', '用 long long 执行加减并按题目示例顺序输出。'],
+    thinkingSteps: ['读取正整数 n。', '相邻的两个整数为 n+1 和 n-1。', '先转为无符号整数再计算，按题目示例先输出较大者。'],
     modelAnswer: `#include <iostream>
 void printNeighbors(int n) {
-    long long x = n;  // 即使 n 为 INT_MAX，后一项仍可表示
+    unsigned int x = n;  // n > 0，n-1 和 INT_MAX+1 都能用 unsigned int 表示
     std::cout << x+1 << ' ' << x-1;
 }
 int main() {
@@ -681,18 +681,20 @@ int main() {
     id: 'hw-ch02-c03', chapterId: 'ch02', pptRef: '函数 · 第 1 题 / 程序基础.docx · 第 3 题', stars: 3,
     title: '值、引用、指针传参，返回 int*',
     stem: '分别以值、引用、指针三种形参方式实现两个 int 的求和，并在 main 测试。三种函数均返回 int*，且调用者能安全读出结果。假设和可用 int 表示，传入指针非空。',
-    thinkingSteps: ['为三种传参方式分别命名，避免同名值与引用重载歧义。', '使用 new int 分配结果，返回具有足够寿命的地址。', 'main 对每种方式解引用输出，再按单对象 delete 释放。'],
+    thinkingSteps: ['为三种传参方式分别命名，避免同名值与引用重载歧义。', '用 new int 保存结果，使该整数在函数返回后仍存活。', '每次调用后先解引用输出，再用单对象 delete 释放，然后测试下一种传参方式。'],
     modelAnswer: `#include <iostream>
 int* add(int a, int b) { return new int(a+b); }
 int* addRef(const int& a, const int& b) { return new int(a+b); }
 int* addPtr(const int* a, const int* b) { return new int(*a+*b); }
+void printAndDelete(int* result) {
+    std::cout << *result << ' ';
+    delete result;  // 与单对象 new int 配对
+}
 int main() {
     int x=3, y=7;
-    int* sums[] = {add(x,y), addRef(x,y), addPtr(&x,&y)};
-    for (int* p : sums) {
-        std::cout << *p << ' ';
-        delete p;  // 每个返回值指向一个独立堆对象
-    }
+    printAndDelete(add(x,y));
+    printAndDelete(addRef(x,y));
+    printAndDelete(addPtr(&x,&y));
 }`,
     explanation: '三种调用都得到 10。值形参读副本，引用绑定原变量，指针形参解引用后访问原变量。',
     rubric: [[4, '值、引用、指针三种形参完整'], [3, '三种函数均返回有效 int*'], [3, 'main 测试三种调用并释放结果']],
@@ -785,9 +787,10 @@ int main() { std::cout << loopPower(3,4) << ' ' << recursivePower(3,4); }`,
     thinkingSteps: ['定义 size(path) 表示该节点覆盖的文件字节总和。', '文件直接返回大小，目录累加各直接子项的递归值。', '空目录返回 0，并说明不跟随符号链接。'],
     modelAnswer: `size(path):
     if isLink(path): return 0  // 不跨链接，确保在有限目录树内递归
-    if isFile(path): return fileBytes(path)
+    if isFile(path): return fileBytes(path)  // 读取失败时将错误传给上一层
+    if not isDirectory(path): return 0  // 只统计普通文件
     total = 0
-    for each child in listDirectory(path):
+    for each child in listDirectory(path):  // 枚举失败时将错误传给上一层
         total += size(child)  // 子目录只交给这一层递归处理一次
     return total
 main():
@@ -847,7 +850,7 @@ int main() {
     thinkingSteps: ['先检查 pos 和数组剩余容量。', '从原末尾向前把 [pos,n) 逐个右移。', '写入 a[pos]，然后增长逻辑长度。'],
     modelAnswer: `#include <iostream>
 bool insert(int a[], int capacity, int& n, int pos, int x) {
-    if (pos < 0 || pos > n || n == capacity) return false;
+    if (n < 0 || n >= capacity || pos < 0 || pos > n) return false;
     for (int i=n; i>pos; --i) a[i]=a[i-1];  // 从尾到头，避免覆盖尚未移动的元素
     a[pos]=x;
     ++n;
@@ -1210,15 +1213,30 @@ int main() {
     modelAnswer: `#include <iostream>
 #include <string>
 struct Node { int id; std::string name; Node* next; };
+void clear(Node*& head) {
+    while (head) {
+        Node* old = head;
+        head = head->next;
+        delete old;
+    }
+}
 Node* create(int n) {
     Node* head=nullptr;
     Node** tail=&head;
-    for (int i=0; i<n; ++i) {
-        int id;
-        std::string name;
-        if (!(std::cin >> id >> name)) break;
-        *tail = new Node{id,name,nullptr};
-        tail = &(*tail)->next;
+    try {
+        for (int i=0; i<n; ++i) {
+            int id;
+            std::string name;
+            if (!(std::cin >> id >> name)) {
+                clear(head);  // 资料读不全，释放已经建好的节点
+                return nullptr;
+            }
+            *tail = new Node{id,name,nullptr};
+            tail = &(*tail)->next;
+        }
+    } catch (...) {
+        clear(head);
+        throw;
     }
     return head;
 }
@@ -1236,10 +1254,13 @@ Node** linkAt(Node*& head, int position) {
     while (position>0 && *link) { link=&(*link)->next; --position; }
     return position==0 ? link : nullptr;
 }
+void pushFront(Node*& head, int id, const std::string& name) {
+    head = new Node{id,name,head};
+}
 bool insert(Node*& head, int position, int id, const std::string& name) {
     Node** link=linkAt(head,position);
-    if (!link) return false;
-    *link=new Node{id,name,*link};  // 旧链接成为新节点的 next，位置 0 即头插
+    if (!link || !*link) return false;  // 按题意，位置须指向一个现有节点
+    *link=new Node{id,name,*link};  // 旧链接成为新节点的 next
     return true;
 }
 bool erase(Node*& head, int position) {
@@ -1255,17 +1276,23 @@ int main() {
     int n;
     if (!(std::cin >> n) || n<0) return 1;
     Node* head=create(n);
-    std::cout << count(head) << std::endl;
-    print(head);
-    insert(head,0,9001,"转入");
-    int pos;
-    if (std::cin >> pos && pos < count(head)) insert(head,pos,9002,"插入");
-    eraseTail(head);
-    if (std::cin >> pos) erase(head,pos);
-    print(head);
-    while (erase(head,0)) {}
+    if (n > 0 && !head) return 1;
+    try {
+        std::cout << count(head) << std::endl;
+        print(head);
+        pushFront(head,9001,"转入");
+        int pos;
+        if (std::cin >> pos) insert(head,pos,9002,"插入");
+        eraseTail(head);
+        if (std::cin >> pos) erase(head,pos);
+        print(head);
+    } catch (...) {
+        clear(head);
+        throw;
+    }
+    clear(head);
 }`,
-    explanation: '保存修改处的链接地址即可统一处理头部与中间位置。访问不存在的节点前先检查链接及其指向。位置等于当前长度时可追加。',
+    explanation: '先找到指向目标节点的链接。目标在表头时改 head，否则改前驱的 next。头插可用于空表。按位置插入与删除要求已有目标节点，因此位置等于长度时保持原表。',
     rubric: [[2, '定义节点并正确创建与返回表头'], [2, '正确计数和遍历输出'], [2, '实现头插和按位置插入'], [2, '实现删尾和按位置删除'], [2, 'main 演示操作并释放剩余节点']],
     pitfalls: ['删尾需兼容空表和单节点表。', '先保存并重连后继，再 delete。'],
   },
@@ -1277,7 +1304,7 @@ int main() {
 using namespace std;
 struct Data { int n; double score; };
 int main() {
-    Data a[3] = {1001,87,1002,72,1003,90}, *p=a;
+    Data a[3] = {{1001,87}, {1002,72}, {1003,90}}, *p=a;
     cout << (p++)->n << endl;
     cout << (p++)->n << endl;
     cout << p->n++ << endl;
@@ -1378,7 +1405,7 @@ int main() {
 调用析构函数.`,
     explanation: 'T(T& d) 没给 d2 的成员赋值，但程序只打印源对象成员。add 计算的是形参 x+y，使用默认第二参数 10。',
     rubric: [[3, '写全两次构造输出及值'], [3, '正确使用默认参数并说明未读 d2 成员'], [4, '写出两次析构及先后']],
-    pitfalls: ['两个构造函数输出的消息文字相同。', '读取 d2 未初始化的 int 成员会有问题，原程序的 add 不读取它们。'],
+    pitfalls: ['两个构造函数输出的消息文字相同。', '在 C++17 中读取 d2 未初始化的 int 成员会触发未定义行为。本例只读取 d1 的成员和 add 的参数。'],
   },
   {
     id: 'hw-ch05-c06', chapterId: 'ch05', pptRef: '类.docx · 第 6 题', stars: 3,
@@ -1586,7 +1613,7 @@ public:
 };
 class A : public Base1, public Base2 {
 public:
-    A(int a,int b,int c,int d) : Base2(b), Base1(c), b2(a), b1(d) {
+    A(int a,int b,int c,int d) : Base1(c), Base2(b), b1(d), b2(a) {
         cout << "调用派生类A的构造函数:" << a+b+c+d << endl;
     }
 private:
@@ -1600,7 +1627,7 @@ int main() { A obj(1,2,3,4); }`,
 调用基类Base1的构造函数:4  // 成员 b1(d)
 调用基类Base2的构造函数:1
 调用派生类A的构造函数:10`,
-    explanation: '这两个直接基类都不是虚基类。初始化列表写成反序也不会改变直接基类及成员声明规定的实际顺序。',
+    explanation: '先按继承列表构造两个直接基类，再按类体声明顺序构造成员 b1 和 b2，最后执行 A 的构造函数体。初始化列表按实际顺序书写，便于检查参数和避免编译警告。',
     rubric: [[4, '两个直接基类顺序和参数正确'], [4, '两个成员对象顺序和参数正确'], [2, '最后执行 A 构造函数体，输出 10']],
     pitfalls: ['用继承列表与成员声明确定先后，构造函数初始化列表只提供参数。'],
   },

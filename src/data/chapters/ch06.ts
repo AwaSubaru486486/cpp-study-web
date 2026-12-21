@@ -79,11 +79,11 @@ public:
               id: 'blank2',
               placeholder: '返回当前对象',
               answer: '*this',
-              acceptableAnswers: ['* this'],
+              acceptableAnswers: ['* this', '(*this)'],
               hint: '成员函数里对 this 解引用即当前对象'
             }
           ],
-          explanation: '复合赋值运算符（+=、=、前置++）修改调用对象本身，返回值类型应为 ClassName& 并 return *this。'
+          explanation: '这个 += 直接累加当前对象的 value 与 err。返回 MeasVal& 并写 return *this，让 (a += b) += c 的第二次 += 继续修改 a。'
         }
       ]
     },
@@ -147,7 +147,7 @@ ostream& operator<<(ostream& out, const Complex& c) {
         {
           id: 'ch06-ex-2',
           title: '随堂补全 · 友元重载流输出运算符 <<',
-          prompt: '补全全局友元输出流运算符的参数签名与返回语句，使其支持连续输出 cout << p1 << endl;。',
+          prompt: '为接收任意输出流的非成员 operator<< 补全友元形参和返回表达式，使 cout << p1 << endl 能继续在同一个流上输出。',
           codeTemplate: `class TriCoor {
     int x, y, z;
 public:
@@ -164,17 +164,18 @@ ostream& operator<<(ostream& os, const TriCoor& t) {
               id: 'blank1',
               placeholder: '输出流引用参数',
               answer: 'ostream&',
-              acceptableAnswers: ['ostream &', 'std::ostream&', 'std::ostream &', 'ostream& os'],
-              hint: 'ostream 对象禁止拷贝，第一个形参必须是输出流引用'
+              acceptableAnswers: ['ostream &', 'std::ostream&', 'std::ostream &', 'ostream& os', 'std::ostream& os'],
+              hint: '首个形参绑定到左侧输出流，用非常量 ostream 引用，形参名可省略。'
             },
             {
               id: 'blank2',
               placeholder: '返回流对象引用',
               answer: 'os',
+              acceptableAnswers: ['(os)'],
               hint: '把传入的输出流引用 os 原样返回，以支持链式 <<'
             }
           ],
-          explanation: 'ostream 不可复制，必须用 ostream& 接管并原样 return os;；由于左操作数是 cout 而非 TriCoor，只能作为友元/非成员函数重载。'
+          explanation: '输出流要通过非常量引用传入，插入操作会更新流状态。返回同一个 os 引用可继续插入后续内容。左操作数属于输出流，故把这个运算符定义为非成员函数，并用 friend 授权它访问 TriCoor 的私有成员。'
         }
       ]
     },
@@ -237,14 +238,19 @@ int main() {
     int val;
 public:
     Counter(int v = 0) : val(v) {}
-    friend Counter& operator++({{blank1}});         // 前置：必须传引用
-    friend Counter operator++(Counter& c, {{blank2}}); // 后置：增加哑元区分
+    friend Counter& operator++({{blank1}});              // 前置 ++
+    friend Counter operator++(Counter& c, {{blank2}});  // 后置 ++
 };
+
+Counter& operator++(Counter& c) {
+    ++c.val;
+    return c;
+}
 
 Counter operator++(Counter& c, int) {
     Counter old(c);
-    c.val++;
-    return {{blank3}};                              // 返回加之前的旧副本
+    ++c;
+    return {{blank3}};  // 自增前的值
 }`,
           blanks: [
             {
@@ -258,16 +264,18 @@ Counter operator++(Counter& c, int) {
               id: 'blank2',
               placeholder: '后置哑元标记类型',
               answer: 'int',
-              hint: 'C++ 规定用 int 占位哑元专门标记后置 ++ / --'
+              acceptableAnswers: ['int unused'],
+              hint: '后置 ++ 比前置 ++ 多一个 int 形参，可以省略参数名。'
             },
             {
               id: 'blank3',
               placeholder: '返回自增前副本',
               answer: 'old',
+              acceptableAnswers: ['(old)'],
               hint: '把保存了自增前状态的局部副本 old 返回出去'
             }
           ],
-          explanation: '前置友元签名 operator++(T&) 返回 T&；后置友元签名 operator++(T&, int) 先保存 old 再自增并返回 old 值拷贝。'
+          explanation: '前置 ++ 通过 Counter& 修改原对象并返回其引用。后置 ++ 多一个用于区分重载的 int 形参，先保存旧状态，再自增原对象，最后按值返回旧状态。'
         }
       ]
     }

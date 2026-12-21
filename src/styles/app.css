@@ -1601,6 +1601,8 @@
 }
 @media (min-width: 901px) and (max-width: 1220px) {
   .topbar-nav-hide-md { display: none; }
+  .brand-sub { display: none; }
+  .nav-link { padding-inline: 8px; }
 }
 @media (min-width: 901px) and (max-width: 1060px) {
   .topbar-inner {

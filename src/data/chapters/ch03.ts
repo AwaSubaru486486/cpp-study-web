@@ -88,7 +88,7 @@ int main() {
           codeTemplate: `int threshold = 80;
 
 int nextSampleId() {
-    {{blank1}} int sampleCount = 0;   // 仅首次调用初始化为 0
+    {{blank1}} int sampleCount = 0;   // 初始化一次，后续调用沿用累加值
     return ++sampleCount;
 }
 
@@ -101,17 +101,17 @@ void printThresholds() {
               id: 'blank1',
               placeholder: '静态存储类关键字',
               answer: 'static',
-              hint: '局部静态变量存储在全局数据区，离开函数不释放'
+              hint: '让这一个局部变量在函数返回后继续存活。'
             },
             {
               id: 'blank2',
               placeholder: '全局作用域访问写法',
               answer: '::threshold',
               acceptableAnswers: [':: threshold'],
-              hint: '在变量名前加作用域分辨符 :: 穿透局部遮蔽读取全局变量'
+              hint: '在名字前加 ::，从全局作用域查找。'
             }
           ],
-          explanation: 'static 让局部变量获得全程生命周期；::threshold 显式指定全局作用域，绕过同名的局部变量。'
+          explanation: 'sampleCount 只在函数内可见，但具有静态存储期，所有调用共用这一个计数变量。::threshold 从全局作用域查找名称，得到 80。'
         }
       ]
     },
@@ -170,15 +170,16 @@ int main() {
       microExercises: [
         {
           id: 'ch03-ex-2',
-          title: '随堂补全 · 正确绑定数组指针与线性扫描二维矩阵',
-          prompt: '补全数组指针声明与合法初始化，并通过等价指针表达式访问第 1 行第 2 列元素。',
+          title: '随堂补全 · 数组指针与二维数组的行指针',
+          prompt: '声明指向整个 row 数组的 pArr，再令 first 指向 mat 第 0 行的第 0 个元素。下标从 0 开始。',
           codeTemplate: `int row[4] = {10, 20, 30, 40};
-{{blank1}} = &row;                  // 声明指向 4 元整型数组的指针 pArr
-cout << (*pArr)[3] << endl;              // 输出 40
+{{blank1}} = &row;
+cout << (*pArr)[3] << endl;        // 输出 40
 
 int mat[2][4] = {{1, 2, 3, 4}, {5, 6, 7, 8}};
-int* linear = {{blank2}};                // 取第 0 行第 0 列元素地址给一级指针
-cout << *(*(mat + 1) + 2) << endl;       // 输出 7`,
+int* first = {{blank2}};
+cout << *first << endl;           // 输出 1
+cout << *(*(mat + 1) + 2) << endl; // 下标 [1][2]，输出 7`,
           blanks: [
             {
               id: 'blank1',
@@ -189,13 +190,13 @@ cout << *(*(mat + 1) + 2) << endl;       // 输出 7`,
             },
             {
               id: 'blank2',
-              placeholder: '一级指针初始化地址',
+              placeholder: '第 0 行首元素地址',
               answer: '&mat[0][0]',
               acceptableAnswers: ['*mat', 'mat[0]'],
-              hint: '*mat、mat[0] 或 &mat[0][0] 类型均为 int*'
+              hint: '可以直接取 mat[0][0] 的地址，或让整行数组转换成指向首元素的指针。'
             }
           ],
-          explanation: '数组指针必须把变量名写进括号内部：int (*pArr)[4] = &row;；线性扫描二维数组时用 *mat 或 &mat[0][0] 把行指针降维为 int*。'
+          explanation: 'pArr 的类型是 int (*)[4]，与 &row 一致。mat[0] 和 *mat 都表示第一行数组，在初始化 int* 时转换为首元素地址。要跨行访问，先通过 mat + 1 选中下一行，再在该行内移动。'
         }
       ]
     },
@@ -281,7 +282,7 @@ int main() {
               hint: '用 new[] 分配的数组必须带中括号释放'
             }
           ],
-          explanation: 'double*& pa 允许修改实参指针 buf 本身；凡是 new Type[n] 申请的连续数组必须使用 delete[] 释放，不能漏掉 []。'
+          explanation: 'pa 是 buf 的引用，给 pa 赋值会更新调用方的指针。new double[n] 创建的是数组，使用 delete[] 释放。置空 buf 可避免继续通过它访问已释放的数组。'
         }
       ]
     }

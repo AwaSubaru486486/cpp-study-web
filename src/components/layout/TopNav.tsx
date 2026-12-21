@@ -16,6 +16,7 @@ import {
   ListChecks,
   Menu,
   Moon,
+  Network,
   Search,
   Sun,
   X,
@@ -26,6 +27,7 @@ import type { TopNavPath } from '../../utils/navDirection';
 
 const NAV_ITEMS: Array<{ to: TopNavPath; label: string; icon: LucideIcon }> = [
   { to: '/', label: '课程总览', icon: BookOpen },
+  { to: '/atlas', label: '思维图谱', icon: Network },
   { to: '/labs', label: '交互实验室', icon: FlaskConical },
   { to: '/quiz', label: '刷题自测', icon: ListChecks },
   { to: '/mistakes', label: '错题本', icon: ClipboardCheck },
@@ -180,6 +182,9 @@ export function TopNav({
           <span className="segment-indicator" aria-hidden="true" />
           <NavLink to="/" end className={navClass} {...tabBind('/')}>
             课程总览
+          </NavLink>
+          <NavLink to="/atlas" className={navClass} {...tabBind('/atlas')}>
+            思维图谱
           </NavLink>
           <NavLink to="/labs" className={navClass} {...tabBind('/labs')}>
             交互实验室

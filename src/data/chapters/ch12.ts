@@ -64,26 +64,26 @@ int messageLoop() {
           id: 'ch12-ex-1',
           title: '随堂补全 · Windows 消息循环三步骤顺序',
           prompt: '补全 Win32 标准消息循环的取消息、译消息、派发消息核心 API 调用。',
-          codeTemplate: `MSG msg;
-while ({{blank1}}(&msg, NULL, 0, 0)) {   // 遇到 WM_QUIT 返回 0 退出循环
-    TranslateMessage(&msg);              // 转换键盘按键消息
-    {{blank2}}(&msg);                    // 派发给窗口过程 WndProc 处理
+          codeTemplate: `MSG msg{};
+while ({{blank1}}(&msg, nullptr, 0, 0) > 0) {
+    TranslateMessage(&msg);
+    {{blank2}}(&msg);
 }`,
           blanks: [
             {
               id: 'blank1',
               placeholder: '从队列取消息函数',
               answer: 'GetMessage',
-              hint: '从当前线程消息队列阻塞获取一条消息'
+              hint: '从当前线程的消息队列取消息，只在返回值为正时继续。'
             },
             {
               id: 'blank2',
               placeholder: '分发消息给窗口回调',
               answer: 'DispatchMessage',
-              hint: '把 msg 投送给对应 hwnd 注册的 WndProc 回调函数'
+              hint: '把取得的窗口消息派发给相应的窗口过程。'
             }
           ],
-          explanation: '消息循环固定三步：GetMessage → TranslateMessage → DispatchMessage；唯有 GetMessage 读到 WM_QUIT 时才返回 0 退出 while。'
+          explanation: 'GetMessage 返回正值时取得一条可处理的消息。TranslateMessage 可从虚拟键消息生成字符消息，DispatchMessage 把窗口消息交给窗口过程。返回 0 表示收到 WM_QUIT，返回 -1 表示出错，两种情况都不进入循环体。需要诊断错误时可单独保存并检查返回值。'
         }
       ]
     },
@@ -114,7 +114,7 @@ while ({{blank1}}(&msg, NULL, 0, 0)) {   // 遇到 WM_QUIT 返回 0 退出循环
         {
           id: 'ch12-ex-2',
           title: '随堂补全 · E-R 联系基数与 ADO 核心对象识别',
-          prompt: '补全 PPT 原题场景的实体联系基数，以及 ADO 中负责承载和操作查询返回记录集的对象名。',
+          prompt: '判断两条实体联系的基数，再填写 ADO 中表示查询结果行集的对象名。',
           codeTemplate: `// 1. 一台监测网关下挂多个传感器，每个传感器仅归属一台网关：网关与传感器联系为 {{blank1}}
 // 2. 一个学生选多门课，一门课有多个学生选：学生与课程联系为 {{blank2}}
 // 3. ADO 中负责建立连接的是 Connection，执行增删改命令的是 Command，遍历查询结果行的是 {{blank3}}`,
@@ -123,25 +123,25 @@ while ({{blank1}}(&msg, NULL, 0, 0)) {   // 遇到 WM_QUIT 返回 0 退出循环
               id: 'blank1',
               placeholder: '一对多表示',
               answer: '1:N',
-              acceptableAnswers: ['1:n', '1对多', '一对多'],
+              acceptableAnswers: ['1:n', '1对多', '一对多', '1:M', '1:m'],
               hint: '从网关到传感器是一对多关系'
             },
             {
               id: 'blank2',
               placeholder: '多对多表示',
               answer: 'M:N',
-              acceptableAnswers: ['m:n', '多对多', 'N:M'],
+              acceptableAnswers: ['m:n', '多对多', 'N:M', 'n:m'],
               hint: '双方互为多个，即多对多联系'
             },
             {
               id: 'blank3',
               placeholder: 'ADO 结果集对象',
               answer: 'Recordset',
-              acceptableAnswers: ['_RecordsetPtr'],
-              hint: '对应单词“记录集”'
+              acceptableAnswers: ['_RecordsetPtr', 'ADODB.Recordset'],
+              hint: '填写表示记录集的 ADO 对象名。'
             }
           ],
-          explanation: '一对多记作 1:N，多对多记作 M:N（建表时 M:N 必须拆出独立中间关联表）；ADO 查询记录集对象名为 Recordset。'
+          explanation: '网关到传感器为一对多，学生与课程为多对多。关系表设计中，可用选课关联表保存学生与课程的配对。ADO 的 Recordset 表示查询结果或表中的记录，游标每次定位到其中一行；在 VC++ 课件代码中常用智能指针 _RecordsetPtr 操作该对象。'
         }
       ]
     },
@@ -202,8 +202,8 @@ DELETE FROM Persons WHERE LastName = 'Wilson';`
       microExercises: [
         {
           id: 'ch12-ex-3',
-          title: '随堂补全 · 精准写出 SQL 模糊查询、更新与删除条件',
-          prompt: '补全下面 3 条针对传感器台账表 Sensors(sid, loc, status, val) 的标准 SQL 语句。',
+          title: '随堂补全 · SQL 前缀筛选、去重与定向更新',
+          prompt: '在 Sensors(sid, loc, status, val) 表中，查出以 Lab 开头的位置并去重，再把 sid 为 S01 的记录状态更新为 ALARM。',
           codeTemplate: `-- 1. 查询所有位置 loc 以 "Lab" 开头的传感器（去重展示 loc）
 SELECT {{blank1}} loc FROM Sensors WHERE loc {{blank2}} 'Lab%';
 
@@ -214,25 +214,25 @@ UPDATE Sensors {{blank3}} status = 'ALARM' WHERE sid = 'S01';`,
               id: 'blank1',
               placeholder: '查询去重关键字',
               answer: 'DISTINCT',
-              acceptableAnswers: ['distinct'],
-              hint: '去除查询结果中重复行的 SQL 关键字'
+              acceptableAnswers: ['distinct', 'Distinct'],
+              hint: '只保留不同的 loc 值。关键字写在 SELECT 后、列名前。'
             },
             {
               id: 'blank2',
               placeholder: '模糊匹配关键字',
               answer: 'LIKE',
-              acceptableAnswers: ['like'],
-              hint: '配合通配符 % 做字符串前缀匹配的关键字'
+              acceptableAnswers: ['like', 'Like'],
+              hint: '用模式匹配运算符。模式中的 % 可匹配零个或多个字符。'
             },
             {
               id: 'blank3',
               placeholder: 'UPDATE 赋值关键字',
               answer: 'SET',
-              acceptableAnswers: ['set'],
-              hint: 'UPDATE 表名 之后用什么关键字指定要修改的列与新值'
+              acceptableAnswers: ['set', 'Set'],
+              hint: '把新值赋给 status 的关键字写在表名之后、列名之前。'
             }
           ],
-          explanation: 'SELECT DISTINCT 去重、WHERE ... LIKE 配合 % 做通配模糊匹配、UPDATE 表名 SET 列=值 WHERE 条件，是闭卷 SQL 最高频三大句型。'
+          explanation: 'LIKE \'Lab%\' 匹配 Lab 后跟零个或多个字符的位置，大小写匹配受数据库设置影响。DISTINCT 对所选的 loc 去重。UPDATE 的 SET 指定新值，WHERE 限定要修改的行。'
         }
       ]
     }

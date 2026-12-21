@@ -99,6 +99,7 @@ function createLabsTabRoute() {
 
 const TAB_ROUTES = {
   '/': createTabRoute(() => import('./pages/HomePage').then((m) => m.HomePage)),
+  '/atlas': createTabRoute(() => import('./pages/AtlasPage').then((m) => m.AtlasPage)),
   '/labs': createLabsTabRoute(),
   '/quiz': createQuestionTabRoute(() => import('./pages/QuizHubPage').then((m) => m.QuizHubPage)),
   '/mistakes': createQuestionTabRoute(() => import('./pages/MistakeBookPage').then((m) => m.MistakeBookPage)),
@@ -121,7 +122,7 @@ type ModalKind = 'search' | 'sync';
 function prefetchSearch() { void preloadSearch().catch(() => undefined); }
 function prefetchSync() { void preloadSync().catch(() => undefined); }
 
-const TRACKED_PREFIXES = ['/study', '/labs', '/quiz', '/mistakes', '/mock', '/roadmap'];
+const TRACKED_PREFIXES = ['/study', '/atlas', '/labs', '/quiz', '/mistakes', '/mock', '/roadmap'];
 const selectTheme = (state: StudyProgressState) => state.theme;
 const selectClosedBook = (state: StudyProgressState) => state.closedBookMode;
 const selectCompletedSections = (state: StudyProgressState) => state.completedSectionIds;
@@ -307,8 +308,6 @@ function AppShell() {
     const warmUp = () => {
       void preloadSectionStudy().catch(() => undefined);
       void preloadSearch().catch(() => undefined);
-      void import('./data/searchContent').catch(() => undefined);
-      void TAB_ROUTES['/quiz'].prefetch().catch(() => undefined);
     };
     if (typeof win.requestIdleCallback === 'function') {
       const idleId = win.requestIdleCallback(warmUp, { timeout: 1800 });

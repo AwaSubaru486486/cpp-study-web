@@ -60,9 +60,11 @@ int main() {
       microExercises: [
         {
           id: 'ch02-ex-1',
-          title: '随堂补全 · 零拷贝只读引用参数与安全返回较大值地址',
-          prompt: '补全函数参数，使 swapValues 能直接修改调用方的两个变量，而 printSquare 不产生拷贝且禁止修改原值。',
-          codeTemplate: `void swapValues({{blank1}} a, {{blank1}} b) {
+          title: '随堂补全 · 用引用交换实参与只读传参',
+          prompt: '让 swapValues 原地交换两个 int 变量，让 printSquare 通过只读引用接收 int。假定平方在 int 的表示范围内。',
+          codeTemplate: `using SwapArg = {{blank1}};
+
+void swapValues(SwapArg a, SwapArg b) {
     int t = a; a = b; b = t;
 }
 void printSquare({{blank2}} v) {
@@ -71,10 +73,10 @@ void printSquare({{blank2}} v) {
           blanks: [
             {
               id: 'blank1',
-              placeholder: '可修改实参的引用类型',
+              placeholder: '可修改所绑定 int 的引用类型',
               answer: 'int&',
               acceptableAnswers: ['int &'],
-              hint: '函数内部直接用 a 和 b 交换，必须使用非常量引用传参'
+              hint: '两个交换参数都要绑定到调用方的 int 变量。'
             },
             {
               id: 'blank2',
@@ -84,7 +86,7 @@ void printSquare({{blank2}} v) {
               hint: '既要不复制副本又要防止误改原数据，用常引用'
             }
           ],
-          explanation: 'int& 允许函数原地交换两个实参的值；const int& 既保留引用传参的零拷贝优势，又通过 const 禁止函数内修改实参。'
+          explanation: 'SwapArg 是 int& 的别名，a 和 b 分别绑定到两个实参，给形参赋值会写回实参。const int& 形参直接绑定到同类型实参，通过 v 只能读值。'
         }
       ]
     },
@@ -136,7 +138,7 @@ long FibIter(int n) {
         {
           id: 'ch02-ex-2',
           title: '随堂补全 · 补齐递归终止条件与递推归约',
-          prompt: '补全计算正整数阶乘 n! 的递归函数（约定 0! = 1, 1! = 1）。',
+          prompt: '补全 n! 的递归。输入 n 限定为 0 到 12，0! 和 1! 都等于 1。',
           codeTemplate: `long factorial(int n) {
     if ({{blank1}}) return 1;       // 基准终止条件
     return n * {{blank2}};          // 向规模 n - 1 收敛
@@ -146,8 +148,8 @@ long FibIter(int n) {
               id: 'blank1',
               placeholder: '终止边界判断',
               answer: 'n <= 1',
-              acceptableAnswers: ['n == 0 || n == 1', 'n <= 0 || n == 1', 'n < 2'],
-              hint: '当 n 为 0 或 1 时停止往下调用'
+              acceptableAnswers: ['n == 0 || n == 1', 'n <= 0 || n == 1', 'n < 2', 'n < 1', 'n == 0'],
+              hint: '递归最迟要在 n 为 0 时停下。也可以让 n 为 1 时直接返回。'
             },
             {
               id: 'blank2',
@@ -157,7 +159,7 @@ long FibIter(int n) {
               hint: '调用自身计算 (n - 1)! 即可'
             }
           ],
-          explanation: '缺少 n <= 1 的终止分支会引发无限压栈直至栈溢出；n - 1 保证参数单调递减收敛到基准情形。'
+          explanation: 'n 为 0 或 1 时直接返回 1。n 大于 1 时计算 n × (n - 1)!。每次递归把 n 减 1，最终到达基准情形。'
         }
       ]
     },
@@ -222,7 +224,7 @@ int evaluate(char opcode, int a, int b) {
         {
           id: 'ch02-ex-3',
           title: '随堂补全 · 声明函数指针并完成运行时回调切换',
-          prompt: '补全函数指针类型声明与 compute 回调调用。',
+          prompt: '声明接收两个 int、返回 int 的函数指针形参 op，再把乘法函数传给 compute。',
           codeTemplate: `int add(int x, int y) { return x + y; }
 int mul(int x, int y) { return x * y; }
 
@@ -239,18 +241,18 @@ int main() {
               id: 'blank1',
               placeholder: '函数指针形参 op',
               answer: 'int (*op)(int, int)',
-              acceptableAnswers: ['int (*op)(int,int)', 'int(*op)(int,int)', 'int(*op)(int, int)'],
-              hint: '括号把 *op 捆在一起，后接参数表 (int, int)，前面写返回类型 int'
+              acceptableAnswers: ['int (*op)(int,int)', 'int(*op)(int,int)', 'int(*op)(int, int)', 'int op(int, int)'],
+              hint: '函数指针声明中，用括号把 *op 括起来，再写函数的参数类型。'
             },
             {
               id: 'blank2',
               placeholder: '传入乘法函数地址',
               answer: 'mul',
               acceptableAnswers: ['&mul'],
-              hint: '函数名不带括号即代表该函数的入口地址'
+              hint: '传函数名会发生函数到指针的转换，也可以显式写取地址运算符。'
             }
           ],
-          explanation: 'int (*op)(int, int) 声明了一个指向“两 int 参数、返回 int”的函数指针 op；实参传 mul（或 &mul）即可在运行时回调乘法。'
+          explanation: 'int (*op)(int, int) 中括号使 op 成为函数指针。调用时，函数名 mul 会隐式转换为函数指针，&mul 则显式取地址。'
         }
       ]
     },
@@ -300,9 +302,9 @@ int main() {
         {
           id: 'ch02-ex-4',
           title: '随堂补全 · 编写通用最小值函数模板',
-          prompt: '补全模板头与参数表，使 getMin 同时支持 int、double 等可比较类型且传参无多余拷贝。',
+          prompt: '补全模板头与返回类型，使 getMin 比较两个同类型的值，并以只读引用返回选中的对象。若要保存返回的引用，请传入仍会存活的对象。',
           codeTemplate: `{{blank1}}
-const T& getMin({{blank2}} a, {{blank2}} b) {
+{{blank2}} getMin(const T& a, const T& b) {
     return (a < b) ? a : b;
 }`,
           blanks: [
@@ -315,13 +317,13 @@ const T& getMin({{blank2}} a, {{blank2}} b) {
             },
             {
               id: 'blank2',
-              placeholder: '只读引用形参类型',
+              placeholder: '返回只读引用的类型',
               answer: 'const T&',
               acceptableAnswers: ['const T &', 'T const&', 'T const &'],
-              hint: '用 const T& 避免大对象拷贝同时禁止修改实参'
+              hint: '让返回值引用被选中的对象，并限制调用方通过这个引用写入。'
             }
           ],
-          explanation: 'template <typename T> 启动泛型定义，const T& 参数与 const T& 返回值兼顾了性能与只读安全（前提是传入实参非临时右值，否则返回值可直接写 T）。'
+          explanation: '模板参数 T 由实参类型推导。返回 const T& 时，调用方得到的是 a 或 b 所绑定对象的引用。临时实参在调用所在完整表达式结束时销毁，不能把结果引用留到之后使用。'
         }
       ]
     }

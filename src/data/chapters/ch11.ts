@@ -51,28 +51,27 @@ export const ch11: Chapter = {
       microExercises: [
         {
           id: 'ch11-ex-1',
-          title: '随堂补全 · 子网网络号与传输层唯一标识计算',
+          title: '随堂补全 · 计算 /27 子网的网络地址和可用主机数',
           prompt: '计算主机 IP 192.168.12.75 与掩码 255.255.255.224 所在子网的网络地址和可用主机数。',
-          codeTemplate: `// 掩码尾字节 224 = 二进制 11100000 (保留 5 位主机位)
-// IP 尾字节 75   = 二进制 01001011
-// 按位与结果     = 二进制 01000000 = 64
-// 1. 所在子网网络地址为：{{blank1}}
-// 2. 该子网最多可分配给普通主机的 IP 个数：2^5 - 2 = {{blank2}}`,
+          codeTemplate: `// IP 地址：192.168.12.75
+// 子网掩码：255.255.255.224（/27）
+// 网络地址：{{blank1}}
+// 可分配给主机的 IPv4 地址个数：{{blank2}}`,
           blanks: [
             {
               id: 'blank1',
               placeholder: '网络地址',
               answer: '192.168.12.64',
-              hint: '前三个字节掩码全 255 不变，第 4 字节 75 & 224 = 64'
+              hint: '前 3 个字节与 255 相与保持不变，最后一字节用 75 与 224 按位与。'
             },
             {
               id: 'blank2',
               placeholder: '可用主机数量',
               answer: '30',
-              hint: '32 减去全 0 网络地址和全 1 广播地址'
+              hint: '先算 5 个主机位能组成多少个地址，再扣除网络地址和广播地址。'
             }
           ],
-          explanation: '网络地址 = IP & 掩码；有 h 个主机位时，每个子网可用主机数为 2^h - 2（扣除全 0 网络号和全 1 广播地址）。'
+          explanation: '按位与只改变最后一个字节，75 & 224 = 64。这个 /27 子网有 5 个主机位，共 32 个地址。扣除网络地址 .64 和广播地址 .95，可分配 .65 到 .94，共 30 个。'
         }
       ]
     },
@@ -102,8 +101,8 @@ export const ch11: Chapter = {
       microExercises: [
         {
           id: 'ch11-ex-2',
-          title: '随堂补全 · TCP socket 参数与三次握手确认顺序',
-          prompt: '补全创建一个 IPv4 TCP 套接字的函数参数。',
+          title: '随堂补全 · IPv4 TCP 套接字的地址族与类型',
+          prompt: '假定 WSAStartup 已成功，补全创建 IPv4 TCP 套接字的地址族和类型。',
           codeTemplate: `// 创建 IPv4 面向字节流的 TCP 套接字：
 SOCKET sock = socket({{blank1}}, {{blank2}}, IPPROTO_TCP);`,
           blanks: [
@@ -112,16 +111,16 @@ SOCKET sock = socket({{blank1}}, {{blank2}}, IPPROTO_TCP);`,
               placeholder: 'IPv4 地址族宏',
               answer: 'AF_INET',
               acceptableAnswers: ['PF_INET'],
-              hint: 'TCP/IPv4 地址族固定填 AF_INET'
+              hint: 'AF_INET 是 IPv4 地址族。Winsock 中 PF_INET 是同值别名。'
             },
             {
               id: 'blank2',
               placeholder: '流式套接字类型',
               answer: 'SOCK_STREAM',
-              hint: 'TCP 对应面向连接的字节流 SOCK_STREAM（UDP 才是 SOCK_DGRAM）'
+              hint: 'TCP 传输有连接的字节流，选择对应的流式套接字类型。'
             }
           ],
-          explanation: 'AF_INET 指定 IPv4 地址族；SOCK_STREAM 指定可靠的面向连接字节流服务即 TCP。'
+          explanation: 'AF_INET 选择 IPv4，SOCK_STREAM 请求字节流类型，IPPROTO_TCP 指定 TCP。socket 失败时返回 INVALID_SOCKET。成功创建的句柄用 closesocket 释放。'
         }
       ]
     },
@@ -186,23 +185,29 @@ closesocket(slisten);`
         {
           id: 'ch11-ex-3',
           title: '随堂补全 · 完成 TCP Server 端口字节序转换与接收连接',
-          prompt: '补全 TCP Server 绑定端口时的网络字节序转换、开启监听、以及接受连接后用于 recv 的正确套接字句柄。',
-          codeTemplate: `sockaddr_in sin{};
-sin.sin_family = AF_INET;
-sin.sin_port = {{blank1}};                  // 端口 9000 转成网络字节序
-sin.sin_addr.S_un.S_addr = INADDR_ANY;
-bind(slisten, (sockaddr*)&sin, sizeof(sin));
-{{blank2}}(slisten, 5);                     // 将套接字置为监听模式
+          prompt: '在已初始化的 Winsock 中，slisten 是尚未绑定的 IPv4 TCP 套接字，buf 可写 capacity 个字节，且 capacity 为正。补全端口转换、监听函数与接收数据使用的句柄。',
+          codeTemplate: `int receiveOnce(SOCKET slisten, char* buf, int capacity) {
+    sockaddr_in sin{};
+    sin.sin_family = AF_INET;
+    sin.sin_port = {{blank1}};
+    sin.sin_addr.s_addr = INADDR_ANY;
+    if (bind(slisten, reinterpret_cast<const sockaddr*>(&sin), sizeof(sin))
+        == SOCKET_ERROR) return SOCKET_ERROR;
+    if ({{blank2}}(slisten, 5) == SOCKET_ERROR) return SOCKET_ERROR;
 
-SOCKET sClient = accept(slisten, (sockaddr*)&clientAddr, &len);
-int bytes = recv({{blank3}}, buf, sizeof(buf), 0);  // 用新连接套接字接收数据`,
+    SOCKET sClient = accept(slisten, nullptr, nullptr);
+    if (sClient == INVALID_SOCKET) return SOCKET_ERROR;
+    int bytes = recv({{blank3}}, buf, capacity, 0);
+    closesocket(sClient);
+    return bytes;
+}`,
           blanks: [
             {
               id: 'blank1',
               placeholder: '端口号网络字节序转换',
               answer: 'htons(9000)',
               acceptableAnswers: ['htons( 9000 )'],
-              hint: '16 位短整型主机序转网络序函数为 htons(...)'
+              hint: '用 htons 把 16 位主机序端口转成网络字节序。'
             },
             {
               id: 'blank2',
@@ -217,7 +222,7 @@ int bytes = recv({{blank3}}, buf, sizeof(buf), 0);  // 用新连接套接字接�
               hint: '收发通信数据用的是 accept 新返回的连接套接字，不是 slisten'
             }
           ],
-          explanation: 'TCP Server 标准顺序 socket → bind(用 htons) → listen → accept 返回 sClient → recv/send(sClient) → closesocket。'
+          explanation: 'htons 把端口 9000 转换为 16 位网络字节序。bind 后用 listen 开启监听，accept 再返回独立的已连接套接字。recv 使用这个新句柄，可能只收到一部分字节。0 表示对端正常关闭，SOCKET_ERROR 表示失败。监听句柄仍由调用方负责关闭。'
         }
       ]
     }

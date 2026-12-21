@@ -16,7 +16,7 @@ export const CODING_QUESTIONS: CodingQuestion[] = [
   coding('ch01', 1, {
     title: '用二级指针交换采样通道',
     stem: '实现 swapTargets(int** left, int** right)，交换两个通道指针保存的地址，不改采样值。任一外层指针为空时直接返回。再写出：用固定地址的指针更新 a，用只读指针先读取 a，再改指 b。a、b 初值为 10、20。',
-    hints: ['left 保存调用者指针变量的地址，*left 才是当前通道地址。', '先保存 *left；const 放在 * 的前后分别约束对象访问和指针值。'],
+    hints: ['先检查 left、right 是否为空。*left 和 *right 才是待交换的通道地址。', '用 int* 暂存 *left。读 const 声明时看它限定的是 int 还是指针本身。'],
     modelAnswer: String.raw`
 void swapTargets(int** left, int** right) {
     if (!left || !right) return;
@@ -46,7 +46,7 @@ int main() {
   coding('ch02', 1, {
     title: 'compute / evaluate 回调分发与 compare 模板',
     stem: '按课件实现二元整数回调：定义 fptOpe，编写 add、sub、compute、selectOperation 和 evaluate。非法操作符或空回调抛 std::invalid_argument；有效输入保证整数运算可表示。再写 compare 模板，只用 < 返回 -1、0、1。',
-    hints: ['把函数指针声明中的名字放在 (*fptOpe) 位置。', 'selectOperation 返回具体函数的地址，compute 只负责调用与空值校验。', '若 a < b 和 b < a 都为假，则返回 0。'],
+    hints: ['在 int (*)(int, int) 中，(*) 表明这是指针，后面的 (int, int) 是所指函数的参数列表。', 'selectOperation 选出函数地址，compute 检查非空后按原顺序传参。', '先比较 a < b，再比较 b < a；两次都为假时返回 0。'],
     modelAnswer: String.raw`
 #include <stdexcept>
 
@@ -86,14 +86,14 @@ int compare(const T& a, const T& b) {
   }),
   coding('ch03', 1, {
     title: '堆数组与 C 字符串边界',
-    stem: '实现 run(rows)，分配 rows×3 的动态 int 数组和可容纳 "CO2:OK" 的一维字符数组，置零、写一个矩阵元素并释放。实现 appendText(dst, capacity, src)，目的缓冲容量不足或没有终止符时保持原内容并返回 false；实现 firstChar(text, target) 返回首处地址或 nullptr，允许查找终止符。源串有效且与目的缓冲不重叠，rows > 0。',
+    stem: '实现 run(rows)，分配 rows×3 的动态 int 数组和可容纳 "CO2:OK" 的一维字符数组，置零、写一个矩阵元素并释放。实现 appendText(dst, capacity, src)，空指针、容量不足或目的缓冲没有终止符时返回 false，且不修改缓冲。实现 firstChar(text, target) 返回首处地址或 nullptr，允许查找终止符。非空输入串保证有效，目的缓冲实际容量为 capacity 且与源串不重叠，rows > 0。',
     hints: ['列数 3 固定时，new int[rows][3] 返回 int (*)[3]。', '目的串的扫描受 capacity 约束。写入前确认后缀及终止符合计能放下。', '查找时先比较当前字符与目标，再判是否遇到串尾。'],
     modelAnswer: String.raw`
 #include <cstddef>
 #include <cstring>
-#include <memory>
 
 bool appendText(char* dst, std::size_t capacity, const char* src) {
+    if (!dst || !src) return false;
     std::size_t end = 0;
     while (end < capacity && dst[end] != '\0') ++end;
     if (end == capacity) return false;
@@ -104,6 +104,7 @@ bool appendText(char* dst, std::size_t capacity, const char* src) {
 }
 
 const char* firstChar(const char* text, char target) {
+    if (!text) return nullptr;
     for (;;) {
         if (*text == target) return text;  // 包含搜索终止符的情况
         if (*text == '\0') return nullptr;
@@ -112,17 +113,18 @@ const char* firstChar(const char* text, char target) {
 }
 
 void run(std::size_t rows) {
-    std::unique_ptr<int[][3]> matrix(new int[rows][3]{});
-    auto text = std::unique_ptr<char[]>(new char[16]{});
+    if (rows == 0) return;
+    int (*matrix)[3] = new int[rows][3]{};  // 列宽 3 固定，行指针类型为 int (*)[3]
+    char* text = new char[16]{};            // 零初始化，起始自带 '\0'
     matrix[0][2] = 1;
-    appendText(text.get(), 16, "CO2:");
-    appendText(text.get(), 16, "OK");
-    const char* separator = firstChar(text.get(), ':');
+    appendText(text, 16, "CO2:");
+    appendText(text, 16, "OK");
+    const char* separator = firstChar(text, ':');
     if (separator && matrix[0][2] == 1) matrix[0][0] = 2;
-    delete[] text.release();
-    delete[] matrix.release();  // 数组型所有者也覆盖中途抛异常的释放
+    delete[] text;                          // new[] 必须配对 delete[]
+    delete[] matrix;                        // 动态二维数组连续分配，释放一次即可
 }`,
-    explanation: '动态二维数组是一组连续的固定尺寸行，释放时对首行指针调用一次 delete[]。拼接操作必须复制终止符。',
+    explanation: '动态二维数组由连续的固定宽度行组成，行指针类型为 int (*)[3]，new[] 申请后统一用一次 delete[] 释放。拼接前先检查现有终止符和剩余容量，为末尾 \\0 预留 1 字节。',
     rubric: [['按固定列宽申请并访问动态二维数组', 3], ['申请动态字符数组，两个分配均匹配 delete[]', 3],
       ['检查现有终止符和剩余容量，安全拼接', 4], ['查找支持终止符和未命中', 2]],
     pitfalls: ['用 int** 接 new int[rows][3]。', '用扫描无上界的 strlen 检查可能未终止的目的缓冲区。', '按新增字符数恰好填满数组，漏终止符。'],
@@ -166,7 +168,7 @@ bool eraseFirst(Node*& head, int value) {
     delete removed;
     return true;
 }`,
-    explanation: 'Node** 游标指向可改写的入边。统一处理空表、头结点、中间结点和尾结点，不读取已释放结点。',
+    explanation: 'link 指向保存当前结点地址的那个指针槽：表头是 head，其余是前驱的 next。改写 *link 可以用同一条语句完成头部或中间位置的接链。',
     rubric: [['正确实现结点定义与头插', 2], ['后插先保留原后继并处理空 p', 3],
       ['前插覆盖目标在表头、在中间及未找到三种情况', 4], ['按值定位首个结点并先重连后释放', 3]],
     pitfalls: ['按值传 head，调用者保留旧头。', '前插只修改局部 p，前驱没有接到新结点。', '先 delete 再访问 next。'],
@@ -175,7 +177,7 @@ bool eraseFirst(Node*& head, int value) {
   coding('ch04', 2, {
     title: 'Jonse 约瑟夫环报数出列',
     stem: '用 Jonse 单向循环链表实现 josephus(n, start, step)，按 1 至 n 编号。从 start 号报 1，报到 step 的结点移除，下一位重新报 1，返回完整出列顺序。n=0、start 不在编号内或 step=0 时返回空序列。n=8、start=1、step=3 时验证结果。',
-    hints: ['构建后将尾结点连回头，令前驱与当前一前一后。', '报数从 1 开始，每次向前移动 (step - 1) % remaining 次。', '只剩一个结点时释放它并结束，不能继续读取它自己的 next。'],
+    hints: ['尾结点连回头结点，再让 p 指向 start 号，prev 指向它的前驱。', 'p 已经报 1，每次只需向前走 (step - 1) % remaining 步。', '只剩一个结点时先记录它的编号，再释放它。'],
     modelAnswer: String.raw`
 #include <cstddef>
 #include <vector>
@@ -238,9 +240,11 @@ std::vector<std::size_t> josephus(std::size_t n, std::size_t start, std::size_t 
   }),
   coding('ch05', 1, {
     title: 'Sensor 封装量程、告警和静态计数',
-    stem: '设计 Sensor：初始化编号、闭区间量程、初始值和上限告警阈值。非法配置抛出 std::invalid_argument；setValue 拒绝不在量程中的采样且保留上次有效值；当前值大于阈值时告警。静态计数统计当前存活实例，允许禁用拷贝。',
+    stem: '设计 Sensor：初始化编号、有限闭区间量程、初始值和上限告警阈值。区间下界不得高于上界，初始值和阈值都须在量程内。非法配置抛出 std::invalid_argument；setValue 拒绝不在量程中的采样且保留上次有效值；当前值大于阈值时告警。在单线程中用静态计数统计当前存活实例，允许禁用拷贝。',
     hints: ['用初始化列表建立成员，再检查量程、初值和阈值。', '用 v >= min && v <= max 写接受条件，NaN 会被拒绝。', '成功构造后增加计数，析构减少。禁用复制可避免漏记。'],
     modelAnswer: String.raw`
+#include <cmath>
+#include <cstddef>
 #include <stdexcept>
 #include <string>
 #include <utility>
@@ -249,7 +253,8 @@ class Sensor {
 public:
     Sensor(std::string id, double low, double high, double initial, double threshold)
         : id_(std::move(id)), low_(low), high_(high), value_(initial), threshold_(threshold) {
-        if (!inRange(initial) || !inRange(threshold)) {
+        if (!std::isfinite(low_) || !std::isfinite(high_) ||
+            !inRange(initial) || !inRange(threshold)) {
             throw std::invalid_argument("invalid sensor range");
         }
         ++live_;  // 校验成功才计入存活对象
@@ -266,17 +271,17 @@ public:
     double value() const { return value_; }
     const std::string& id() const { return id_; }
     bool isAlarm() const { return value_ > threshold_; }
-    static int liveCount() { return live_; }
+    static std::size_t liveCount() { return live_; }
 
 private:
     bool inRange(double value) const { return low_ <= value && value <= high_; }
     std::string id_;
     double low_, high_, value_, threshold_;
-    static int live_;
+    static std::size_t live_;
 };
 
-int Sensor::live_ = 0;`,
-    explanation: '量程决定是否接受采样，较窄的告警阈值决定是否报警。类外定义的静态计数由各实例共享。',
+std::size_t Sensor::live_ = 0;`,
+    explanation: '先判断采样是否在闭区间内，再用已接受的采样值判断是否超过告警阈值。静态计数由所有实例共享。',
     rubric: [['私有数据与构造初始化列表，拒绝无效配置', 3], ['setValue 校验闭区间并保留之前的有效值', 3],
       ['const 接口正确报告当前值和告警', 2], ['类外定义静态计数并以构造析构维持一致', 2]],
     pitfalls: ['把告警阈值与量程上界混作同一条件。', '在检查前增加存活计数，异常触发时计数多一。'],
@@ -316,7 +321,7 @@ private:
 
     char* data_;
 };`,
-    explanation: '拷贝构造处理新对象，赋值给已有对象替换资源。两条路径都为目标对象单独分配内存。',
+    explanation: '新对象由拷贝构造分配自己的缓冲。给已有对象赋值时，先建好新缓冲，再释放旧缓冲，分配异常时原值仍可用。',
     rubric: [['构造分配并复制字符串含终止符', 2], ['复制构造生成独立缓冲', 3],
       ['赋值判断自赋值并返回对象引用', 2], ['按复制、释放、接管顺序实现异常安全', 3],
       ['析构使用 delete[]', 2]],
@@ -325,7 +330,7 @@ private:
   }),
   coding('ch06', 1, {
     title: 'MeasVal、Complex、TriCoor 与 Increase 运算符',
-    stem: '写四个短类型。MeasVal 支持成员 +（测量值、误差上界分别相加）和友元 <<；Complex 支持成员 += 和友元 +，分量分别相加；TriCoor 支持成员 +，各坐标分别相加；Increase 支持前置 ++ 和后置 ++(int)，返回符合内置自增习惯。',
+    stem: '写四个短类型。MeasVal 支持成员 +（测量值、非负绝对误差上界分别相加）和友元 <<；Complex 支持成员 += 和友元 +，分量分别相加；TriCoor 支持成员 +，各坐标分别相加。浮点输入及结果均保证可表示。Increase 使用初始值为 0 的 unsigned，支持前置 ++ 和后置 ++(int)，返回符合内置自增习惯。',
     hints: ['成员二元运算只有一个显式参数，非成员 + 有两个。', '+= 返回 *this 的引用；<< 的左操作数和返回值都是输出流的引用。', '后置自增先保存副本，前置自增返回更新后的自身引用。'],
     modelAnswer: String.raw`
 #include <ostream>
@@ -345,7 +350,7 @@ private:
 };
 
 struct Complex {
-    double re, im;
+    double re = 0, im = 0;
 
     Complex& operator+=(const Complex& rhs) {
         re += rhs.re;
@@ -359,7 +364,7 @@ struct Complex {
 };
 
 struct TriCoor {
-    double x, y, z;
+    double x = 0, y = 0, z = 0;
     TriCoor operator+(const TriCoor& rhs) const {
         return {x + rhs.x, y + rhs.y, z + rhs.z};
     }
@@ -378,7 +383,7 @@ struct Increase {
         return old;
     }
 };`,
-    explanation: '成员 + 的左操作数由 this 提供。可链式流插入应返回原流。前置和后置版本依靠 int 哑元区分。',
+    explanation: '成员 + 由左操作数调用。<< 返回原流引用以便继续输出。++ 的后置版本多写一个用来区分重载的 int 参数。',
     rubric: [['MeasVal 的 + 相加数值与误差', 2], ['友元 << 返回原 ostream&', 2],
       ['Complex += 就地更新且友元 + 不修改原对象', 3], ['TriCoor 分量相加返回值', 2],
       ['Increase 两种 ++ 签名与返回值正确', 3]],
@@ -387,7 +392,7 @@ struct Increase {
   }),
   coding('ch07', 1, {
     title: 'Point、Circle、Cylinder 三层继承与输出',
-    stem: '按课件实现公开继承链 Point → Circle → Cylinder。Point 保存圆心坐标；Circle 保存非负半径并求面积；Cylinder 保存非负高度并求总表面积、体积。负半径或高度按零处理。三类均支持链式 <<，构造函数使用初始化列表。',
+    stem: '按课件实现公开继承链 Point → Circle → Cylinder。Point 保存圆心坐标；Circle 保存非负半径并求面积；Cylinder 保存非负高度并求总表面积、体积。尺寸输入为有限实数且计算不会溢出，负尺寸按零处理。三类均支持链式 <<，构造函数使用初始化列表。',
     hints: ['每层构造函数只初始化直接基类和本层成员。', '输出派生对象时，可将其转成对直接基类的 const 引用以复用输出。', '总表面积包含两个底面和侧面，底面积通过 Circle::area() 访问。'],
     modelAnswer: String.raw`
 #include <ostream>
@@ -466,7 +471,7 @@ int main() {
     B* right = static_cast<B2*>(&c);
     return left == right && c.id == 7 ? 0 : 1;
 }`,
-    explanation: '普通菱形的两条继承路径都会生成 B，每个子对象都有独立 id。虚继承合并成一份 B，构造 C 时中间两类写的 B 初始化项不执行。',
+    explanation: '普通菱形的每条继承路径都有自己的 B 和 id。两条路径都改为虚继承后，共享的 B 由实际创建的最派生类初始化。',
     rubric: [['指出两个 B 子对象引起 c.id 二义性', 2], ['两个中间类均改为虚继承', 3],
       ['C 显式初始化 B；独立构造 B1、B2 仍有合法初始化', 3], ['用指针或成员访问验证共享', 1]],
     pitfalls: ['只把一条路径改成虚继承。', '仅限定 B1::id，访问虽明确但 B 仍存两份。'],
@@ -517,7 +522,7 @@ private:
 
 void inspectAll(Sensor* sensors[], int n) {
     int alarms = 0;
-    for (int i = 0; i < n; ++i) {
+    for (int i = 0; sensors && i < n; ++i) {
         const Sensor* sensor = sensors[i];
         if (!sensor) continue;
         sensor->showInfo();  // 根据对象动态类型选择实现
@@ -571,6 +576,7 @@ private:
 };
 
 double arrayPayroll(Employee* const* employees, std::size_t n) {
+    if (!employees) return 0;
     double total = 0;
     for (std::size_t i = 0; i < n; ++i) {
         if (employees[i]) total += employees[i]->earnings();
@@ -607,7 +613,7 @@ void destroyList(Employee*& head) {
   coding('ch09', 1, {
     title: '采样文件文本与二进制读写',
     stem: '用 C++ 文件流写入整数采样序列，文本格式每行一个值，二进制格式按当前平台的 std::int32_t 原始表示存储。实现文本与二进制的读取循环、从二进制文件读第 index 条记录（0 起算）。拒绝截断的二进制记录并检查打开、定位和读写结果。输入文本有效，或含无法解析的非整数标记。',
-    hints: ['文本使用 << 和 >>，二进制以 ios::binary 打开并传入 char* 与字节数。', '循环条件使用提取或 read 的结果。读完二进制文件时 gcount 为零；截断时可为正。', '随机定位的偏移是 index × sizeof(record)，选择 ios::beg。'],
+    hints: ['文本使用 << 和 >>，二进制用 ios::binary 打开，按字节读写。', '二进制读取失败后，若已到 EOF 且 gcount() 为 0，才算在记录边界正常读完。', '先检查 index，再用 index × sizeof(Sample) 从 ios::beg 定位。'],
     modelAnswer: String.raw`
 #include <cstdint>
 #include <fstream>
@@ -661,6 +667,7 @@ Sample readAt(const char* path, std::streamoff index) {
         throw std::out_of_range("index");
     }
     std::ifstream in(path, std::ios::binary);
+    if (!in) throw std::runtime_error("open");
     Sample value;
     if (!in.seekg(index * width, std::ios::beg) ||
         !in.read(reinterpret_cast<char*>(&value), sizeof value)) {
@@ -676,7 +683,7 @@ Sample readAt(const char* path, std::streamoff index) {
   }),
   coding('ch10', 1, {
     title: '传感器线程池的任务队列与有序停止',
-    stem: '实现共享的任务队列，任务类型 std::packaged_task<void()>。用 std::mutex 和 std::lock_guard 保护提交与停止，用条件变量 wait 谓词获取有任务或停止的信号。stop() 后拒绝新提交，工作线程完成剩余任务后退出。线程由调用者启动和 join。',
+    stem: '实现共享的任务队列，提交的是尚未执行的 std::packaged_task<void()>，拒绝空任务。用 std::mutex 和 std::lock_guard 保护提交与停止，用条件变量 wait 的谓词等待有任务或停止。stop() 后拒绝新提交，工作线程完成剩余任务后退出。调用者负责启动线程，停止后 join 所有工作线程再销毁队列。',
     hints: ['同一把锁保护队列和 stopping 标志。提交后 notify_one，停止后 notify_all。', 'wait 接收 unique_lock，因为阻塞时必须释放锁，唤醒后再取锁。', '取出任务之后结束持锁作用域，再执行任务。'],
     modelAnswer: String.raw`
 #include <condition_variable>
@@ -728,7 +735,7 @@ private:
     std::queue<Job> queue_;
     bool stopping_ = false;
 };`,
-    explanation: '状态改变在同一把互斥锁下发生。谓词缓冲虚假唤醒，停止信号只阻止新任务入队，已入队任务会执行完成。',
+    explanation: '队列和停止标志由同一把锁保护。wait 在唤醒后重查谓词，队列有任务或已收到停止信号才返回。只有收到停止信号且队列为空，工作线程才退出。',
     rubric: [['同一 mutex 保护队列和停止标志', 3], ['submit 正确入队与唤醒单线程', 2],
       ['unique_lock 和正确的 wait 谓词', 3], ['锁内移动任务并弹出，锁外执行', 3],
       ['stop 拒绝新任务并唤醒全部线程，耗尽后退出', 2]],
@@ -738,16 +745,21 @@ private:
   coding('ch11', 1, {
     title: 'Winsock 本地 TCP 回显服务端',
     stem: '用 Winsock2 编写服务端，在 127.0.0.1:8888 处理一条连接。依次初始化 Winsock、创建、绑定、监听、接收连接，然后循环读取并原样发回收到的字节。处理 recv 返回 0 或错误，以及 send 部分发送。退出时清理连接套接字、监听套接字与 Winsock。',
-    hints: ['用 htons 将端口转成网络字节序，accept 得到独立的连接套接字。', '收到 n 字节时发送的总量正好为 n，不能用 strlen 判定块大小。', '用作用域对象保证 bind、listen、accept 和收发失败时也能释放资源。'],
+    hints: ['用 htons 转换端口，accept 返回的套接字专门用于这条连接。', '按 recv 返回的正字节数回发，每次 send 从上次结束的位置继续。', '用作用域对象处理提前返回，确保先关闭套接字，再调用 WSACleanup。'],
     modelAnswer: String.raw`
 #include <winsock2.h>
+#ifdef _MSC_VER
 #pragma comment(lib, "Ws2_32.lib")
+#endif
 
 class Winsock {
 public:
     Winsock() {
         WSADATA data{};
-        ready = WSAStartup(MAKEWORD(2, 2), &data) == 0;
+        if (WSAStartup(MAKEWORD(2, 2), &data) == 0) {
+            ready = data.wVersion == MAKEWORD(2, 2);
+            if (!ready) WSACleanup();
+        }
     }
     ~Winsock() { if (ready) WSACleanup(); }
     Winsock(const Winsock&) = delete;
@@ -789,7 +801,10 @@ int main() {
     char buffer[1024];
     for (;;) {
         const int received = recv(peer.get(), buffer, sizeof buffer, 0);
-        if (received == 0) return 0;  // 对端正常结束发送
+        if (received == 0) {
+            // 已读到对端 FIN，完成本端发送方向的关闭
+            return shutdown(peer.get(), SD_SEND) == SOCKET_ERROR ? 8 : 0;
+        }
         if (received == SOCKET_ERROR) return 6;
 
         int sent = 0;
@@ -800,7 +815,7 @@ int main() {
         }
     }
 }`,
-    explanation: '监听套接字接受连接，连接套接字收发。三个资源按相反的构造次序释放。TCP 的每次 recv 结果只有当前可读的字节数。',
+    explanation: '监听套接字接受连接，连接套接字按字节收发。每次 recv 最多读满缓冲区，返回值表示实际收到的字节数。关闭两个套接字后才清理 Winsock。MinGW 构建时加 -lws2_32。',
     rubric: [['WSAStartup 并创建 TCP 监听套接字', 2], ['正确绑定地址、网络序端口并 listen', 3],
       ['accept 后用返回的套接字收发', 2], ['区分 recv 三种返回并循环完成短写', 3],
       ['正常和错误路径均正确关闭两个套接字和 Winsock', 3]],
@@ -809,7 +824,7 @@ int main() {
   }),
   coding('ch12', 1, {
     title: '教务数据库 SQL 查询与增删改',
-    stem: '有 Students(StudentId, Name, City)、Courses(CourseId, Title) 与 Enrollments(StudentId, CourseId, Grade)，选课表用 (StudentId, CourseId) 作联合主键。按顺序写 SQL：查询城市以 N 开头的去重城市；登记学生 101 选课程 7，初始成绩 0；把该学生该课程成绩改为 92；删除该学生课程 6 的选课记录；查询该学生成绩不低于 90 的课程名及成绩。',
+    stem: '有 Students(StudentId, Name, City)、Courses(CourseId, Title) 与 Enrollments(StudentId, CourseId, Grade)。前两表分别以 StudentId、CourseId 为主键，选课表用两列作联合主键，分别引用这两个表。学生 101 与课程 6、7 存在，101 已选 6 且尚未选 7。依次写 SQL：按数据库的 LIKE 大小写规则，查询匹配 N 前缀的去重城市；登记 101 选课程 7，初始成绩 0；把这门课的成绩改为 92；删除该生课程 6 的选课记录；查询该生所有成绩不低于 90 的课程名及成绩。',
     hints: ['LIKE 的通配符放在 N 后；DISTINCT 紧跟 SELECT 并只投影目标列。', '更新或删除一条选课记录时同时约束两个键。', '课程名来自 Courses，按 CourseId 连接到 Enrollments。'],
     modelAnswer: String.raw`
 SELECT DISTINCT City
@@ -821,7 +836,7 @@ VALUES (101, 7, 0);
 
 UPDATE Enrollments
 SET Grade = 92
-WHERE StudentId = 101 AND CourseId = 7;  -- 联合主键锁定一行
+WHERE StudentId = 101 AND CourseId = 7;  -- 同时匹配学号和课程号
 
 DELETE FROM Enrollments
 WHERE StudentId = 101 AND CourseId = 6;  -- 保留该学生的其他课程

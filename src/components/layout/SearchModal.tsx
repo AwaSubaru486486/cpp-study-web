@@ -23,6 +23,7 @@ const KIND_LABEL: Record<SearchHit['kind'], string> = {
   question: '题库',
   lab: '实验室',
   mock: '模拟卷',
+  atlas: '思维图谱',
 };
 
 type SearchContent = (query: string) => SearchHit[];
@@ -182,7 +183,7 @@ export function SearchModal({ open, onClose, onExited, draft }: SearchModalProps
         <div className="search-results-list" ref={listRef} role="listbox" aria-label="搜索结果">
           {!term && (
             <p style={{ color: 'var(--muted)', fontSize: 14, margin: '8px 0 0' }}>
-              可搜 12 章核心讲义、PPT 原题、平时作业、历年真题、3 套模拟卷、7 个交互实验室与逐行追踪器。
+              可搜 12 章核心讲义、思维图谱与易错卡、PPT 原题、平时作业、历年真题、3 套模拟卷、7 个交互实验室与逐行追踪器。
             </p>
           )}
 

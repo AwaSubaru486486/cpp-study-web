@@ -358,3 +358,54 @@
   - 根路径 `/` 与 `/cpp-study-web/` 双路径构建及 `verify-dist` 通过（入口 gzip `<= 65 KB`、0 旧 `.woff`、延迟 `questions` chunk 不被首屏预加载）；
   - 静态门禁通过（`tokens.css` 外裸 `#hex = 0`、`transition: all = 0`、0 HTML 转义、0 禁用套话、保护文件 0 改动）；
   - 无头 Chrome 多视口实测（`320 / 360 / 390 / 430 / 768 / 1024 / 1280 / 1440px` × 浅/深色）5 标签刷题中心、四题型模拟卷、大题思维卡、首页与页脚/桌宠均零溢出零遮挡、空闲 `0 rAF`。
+
+---
+
+## 13. 20 道新客观题课件核查入库与「思维图谱（`/atlas`）」交互复习板块
+
+> 已获用户回复「确认」授权：执行方案 `1A`（全部 20 道客观题经课件核对纠错入库）、脱敏通用化重构个人学习档案高频误区、以「思维图谱（`/atlas`）」作为顶栏一级导航独立板块（结合 A+B 风格，纯点击探索、零刷题压力），并融入教师最新评分细则与考场指导。
+
+### 1. 20 道新客观题核查与订正清单（`sourceTag: 'homework'`，`178 → 198` 题）
+- **来源**：`F:\c++学习\小雅作业\课堂练习2-面向对象客观题.md`（10 题）与 `课堂练习3-基础部分客观题.md`（10 题），逐题对照 `F:\c++学习\大二上PPT`：
+  - **课堂练习2**：
+    - 第 1 题 → `hw-ch05-q07`（构造函数自动调用）；第 2 题 → `hw-ch05-q08`（封装性：`private` + `public` 接口）；第 3 题 → `hw-ch07-q02`（继承访问权限）；
+    - 第 4 题 → `hw-ch05-q09`（**订正**：标准 C++ 允许 `p->~T()` 显式调用，错误项改为「析构函数可像构造函数一样按参数重载」，解析对齐 `7.类与对象2` S30/S32）；
+    - 第 5 题 → `hw-ch08-q05`（多态关键机制 `virtual`）；
+    - 第 6 题 → `hw-ch08-q06`（**订正**：补全 `virtual ~Shape() = default;` 消除未定义行为，对齐 `10虚函数与多态` S44/S46）；
+    - 第 7 题 → `hw-ch08-q07`（**订正**：修复缺字「实现接」并修正 B 项「仅包含纯虚函数」，对齐 `10虚函数与多态` S47/S48）；
+    - 第 8 题 → `hw-ch08-q08`（开闭/封装继承设计原则）；
+    - 第 9 题 → `hw-ch05-q10`（**订正**：原题 A/B/D 全合法，题干改为「说法错误的是」，答案 C「每个对象独立持有 count 副本」，对齐 `7.类与对象2` S61–S65）；
+    - 第 10 题 → `hw-ch08-q09`（虚析构函数作用）。
+  - **课堂练习3**：
+    - 第 1 题 → `hw-ch01-q01`（指针声明与初始化）；
+    - 第 2 题 → `hw-ch03-q02`（**订正**：将非标 `int arr[0] = {};` 改为合法 `int arr[3] = {};`，唯一错误项为 C）；
+    - 第 3 题 → `hw-ch02-q02`（**订正**：消除数组名退化与指针传递均可改调用方元素的歧义，解析辨析数组名退化传地址，对齐 `4.0函数` S6）；
+    - 第 4 题 → `hw-ch02-q03`（函数指针错误调用 `*func(5);`）；第 5 题 → `hw-ch03-q03`（`*(arr + 1)` 输出）；
+    - 第 6 题 → `hw-ch01-q02`（**订正**：修复 `nt &r = NULL;` 缺字并改为 `int &r = nullptr;`）；
+    - 第 7 题 → `hw-ch02-q04`（值传递输出 `5`）；第 8 题 → `hw-ch03-q04`（指针数组 `int *arr[5];`）；第 9 题 → `hw-ch02-q05`（函数指针调用方式）；
+    - 第 10 题 → `hw-ch01-q03`（**订正**：原题误将 `const 变量必须立即初始化` 标为错误；改为把 `const int* p = &y;` 含义写反，解析注明 `extern const` 声明例外，对齐 `2.2 程序设计基础-数据` S35/S39）。
+- 扩充后总数：`TOTAL_QUESTION_COUNT = 198`（课件原题 `62` + 高频变式 `27` + 平时作业 `90` + 历年真题 `19`）。
+
+### 2. 隐私脱敏与四区块学习编排（`/atlas` · `思维图谱`）
+- **脱敏原则**：依据 `F:\c++学习\cpp-personal-learning-history.md` 提炼 9 条跨章认知错因（`M1–M9`）及全链路可视化思路，**去除个人对话日期、聊天原话与私人弱项标记**，统一改写为通用教学表达，确保可安全推送至 GitHub。
+- **按学习逻辑递进排列的四大区块**（纯点击探索、零刷题计分）：
+  1. **01 · 全局知识网络图（`KnowledgeWebSvg`）**：4 条学习主脉（内存与类型 / 函数与对象 / 多态与重载 / 文件与工程应用），16–20 个交互节点，点击高亮前置依赖与跨章延伸并联动跳转章节/题库/下方剧场；
+  2. **02 · 六大直觉纠偏可视化剧场**：`CallbackFlowViz`（函数指针三段回调）、`CtorChainViz`（成员初始化顺序 & `return *this` 链式）、`ConstFriendLockViz`（`const` 权限锁 & `friend` 单向通行证）、`OperatorExpandViz`（`z+27`/`27+z`、`ostream&`、`++` 临时副本）、`PolyMatrixViz`（栈/堆 × `virtual` 四象限与虚析构诊断）、`FileStreamByteViz`（文本四读法双游标、文本/二进制、`write/read` 的 `const` 方向、`seekg`、流类继承）；
+  3. **03 · M1–M9 红绿反直觉查漏补缺速览墙**：24–27 张对比卡，支持按错因标签筛选及「先遮住真相、点开自查」记忆开关（不算分、不入错题本）；
+  4. **04 · 期末四题型得分骨架 & 教师考场心法**：交互式 30 分综合题官方评分条（`ExamBlueprintBar`：`5+7+7+7+4 = 30` 分）、四题型答题策略（设计题写完整类、综合题分小问绝不留空、只写关键代码、通信结合背景关键函数、`main` 展示调用顺序、链表不单独出大题）以及 Windows/串口/TCP/SQL 四张工程速览卡。
+
+### 3. 冻结共享数据契约（`src/types/atlas.ts`）
+- 导出类型：`AtlasTrackId`、`AtlasAccentToken`、`AtlasVizId`、`AtlasErrorGroupId`、`AtlasPriority`、`AtlasTrackMeta`、`AtlasNode`、`AtlasEdge`、`AtlasVizMeta`、`AtlasErrorGroupMeta`、`AtlasContrastCard`、`ExamRubricPart`、`ExamStrategyCard`、`EngineeringQuickCard`。
+- `src/types/course.ts` 中 `SearchHit['kind']` 扩展 `'atlas'`。
+
+### 4. 三方 Agent 零重叠目录分工与账号/模型约定
+- **Codex `gpt-6.2-sol`（`--effort xhigh`，独立工作树 `atlas-data-qbank`）**：`src/types/atlas.ts`、`src/types/course.ts`、`src/types/index.ts`、`src/data/questions/homework.ts`、`src/data/questionCatalog.ts`、`src/data/atlas.ts`、`src/engine/search.ts`、`src/data/searchContent.ts`、`tests/*`。
+- **Codex `gpt-6.3-astra`（`--effort high`，独立工作树 `atlas-visuals`）**：`src/components/atlas/*`、`src/styles/atlasViz.css`（纯 Token CSS，零裸 `#hex`、零 `transition: all`、零 Emoji、零空闲 `rAF`）。
+- **Antigravity (Gemini，主分支 `main`)**：`docs/PLAN.md`、`src/pages/AtlasPage.tsx`、`src/styles/atlas.css`、`src/styles/app.css`、`src/utils/navDirection.tsx`、`src/components/layout/TopNav.tsx`、`src/components/layout/SearchModal.tsx`、`src/components/common/ModuleTitle.tsx`、`src/styles/moduleTitle.css`、`src/pages/HomePage.tsx`、`src/App.tsx`、`vite.config.ts`。
+- **账号速率约定**：遵循用户说明，不在命令行强行开启 fast 加速，沿用当前账号默认配置。
+
+### 5. 验收门禁
+- 198 题全部通过课件核对、题库一致性校验与新增 C++17 编译实跑；
+- 静态门禁通过（`tokens.css` 外裸 `#hex = 0`、`transition: all = 0`、0 HTML 转义、保护文件 `GEMINI.md` / `AGENTS.md` / `src/styles/base.css` / `src/data/chapters/*` 零改动）；
+- `npm run typecheck`、`npm test`（0 跳过）、`/` 与 `/cpp-study-web/` 双路径构建及 `verify:dist` 全部退出 0（入口 gzip `<= 65 KB`，`atlas` 与 `questions` 均懒加载不预载）；
+- 独立只读 Codex QA 终审（≤ 2 轮），覆盖 `320/360/390/430/768/1024/1280/1440px` × 浅/深色 Chrome 实测、零溢出零遮挡、严格空闲 `0 rAF`；用户验收确认前不提交不推送。

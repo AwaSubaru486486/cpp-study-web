@@ -87,7 +87,7 @@ int main() {
         {
           id: 'ch08-ex-1',
           title: '随堂补全 · 激活基类指针多态与覆盖检查',
-          prompt: '补全基类方法使运行时通过 Base* bp 精确派发到 Derived::alert，并加上 C++11 覆盖检查关键字确保签名一致。',
+          prompt: '让 BaseDevice* 指向 GasSensor 对象时，调用 alert() 执行 GasSensor 的实现。用覆盖检查让签名不匹配时编译报错。',
           codeTemplate: `class BaseDevice {
 public:
     {{blank1}} void alert() { cout << "Base alert\\n"; }
@@ -108,10 +108,10 @@ public:
               id: 'blank2',
               placeholder: 'C++11 重写检查说明符',
               answer: 'override',
-              hint: '写在参数括号后，让编译器帮我们查明函数名和参数是否严格匹配基类虚函数'
+              hint: '在形参列表后写覆盖说明符，让编译器核对基类虚函数。'
             }
           ],
-          explanation: '基类写 virtual 建立 vtable 入口；派生类加 override（C++11 起支持）可在编译期杜绝因手误漏参数导致的“伪覆盖”。'
+          explanation: 'virtual 使经由 BaseDevice* 的调用根据对象的动态类型选取实现。override 让编译器检查 alert 是否覆盖了基类虚函数，参数或 const 限定写错都会报错。'
         }
       ]
     },
@@ -168,11 +168,11 @@ int main() {
         {
           id: 'ch08-ex-2',
           title: '随堂补全 · 声明抽象接口与安全虚析构',
-          prompt: '补全抽象类接口函数纯虚声明，以及多态删除基类指针时不发生内存泄漏的析构函数头。',
+          prompt: '把 execute 声明为纯虚函数，并让经 AbstractTask* 删除派生对象时调用完整的析构链。',
           codeTemplate: `class AbstractTask {
 public:
-    virtual void execute() {{blank1}};   // 声明为纯虚函数，强制子类实现
-    {{blank2}} ~AbstractTask() {}        // 确保通过基类指针 delete 时先触发子类析构
+    virtual void execute() {{blank1}};   // 纯虚函数
+    {{blank2}} ~AbstractTask() = default;
 };`,
           blanks: [
             {
@@ -180,16 +180,16 @@ public:
               placeholder: '纯虚函数标记',
               answer: '= 0',
               acceptableAnswers: ['=0'],
-              hint: '在虚函数签名后直接赋值 0 即定义为纯虚函数'
+              hint: '在 execute 声明末尾加上纯虚说明符 = 0。'
             },
             {
               id: 'blank2',
               placeholder: '虚析构修饰符',
               answer: 'virtual',
-              hint: '用虚析构让 delete basePtr 走动态联编寻找真实子类析构函数'
+              hint: '用虚析构使 delete 经基类指针选择实际对象的析构函数。'
             }
           ],
-          explanation: '= 0 让 AbstractTask 成为不可直接创建对象的抽象基类；virtual ~AbstractTask() 确保多态析构先子类后基类完整回收。'
+          explanation: '= 0 是纯虚说明符，AbstractTask 因此是抽象类。派生类若要实例化，execute 必须有非纯的最终覆盖实现。通过基类指针删除派生对象需要这里的虚析构，析构时先执行派生类析构，再执行基类析构。'
         }
       ]
     },
@@ -285,7 +285,7 @@ void cleanupEmployees(Employee* head) {
         {
           id: 'ch08-ex-3',
           title: '随堂补全 · 完成多态巡检循环与基类释放防漏',
-          prompt: '补全 Sensor 多态巡检函数 inspectAll 的指针数组参数类型，以及安全回收传感器指针数组的循环代码。',
+          prompt: '巡检时，sensors 的 n 个元素都指向有效对象。释放时，每个元素各自拥有一个用单对象 new 创建的传感器，Sensor 已声明公有虚析构函数。补全巡检形参和逐个释放对象的语句。',
           codeTemplate: `void inspectAll({{blank1}}, int n) {
     for (int i = 0; i < n; i++) {
         sensors[i]->showInfo();
@@ -314,7 +314,7 @@ void releaseSensors(Sensor* sensors[], int n) {
               hint: 'sensors[i] 是单个 new 出来的传感器对象指针，不能加 []'
             }
           ],
-          explanation: '在 C++ 函数形参表里，`Sensor* sensors[]` 与 `Sensor** sensors` 等价，使巡检函数通过基类指针在运行时多态派发至各类传感器实现。'
+          explanation: '形参 Sensor* sensors[] 会调整为 Sensor** sensors。这里的 delete 逐个销毁派生对象，再把对应元素置空。传感器指针数组自身的存储由调用方管理。'
         }
       ]
     }

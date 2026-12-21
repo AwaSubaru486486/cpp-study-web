@@ -38,28 +38,28 @@ export const ch09: Chapter = {
       microExercises: [
         {
           id: 'ch09-ex-1',
-          title: '随堂补全 · 二进制 vs 文本存储字节判断',
-          prompt: '补全程序把整数 314159 按原始内存字节写入磁盘而不转换成字符文本，文件体积恒为 4 字节。',
+          title: '随堂补全 · 按对象表示写入二进制文件',
+          prompt: '把 val 的原始字节写入 raw.dat。写入成功且文件关闭后，文件大小为 sizeof(val) 字节。',
           codeTemplate: `ofstream out("raw.dat", {{blank1}});
-int val = 314159;
-out.write({{blank2}}&val, sizeof(int));   // 直接搬运内存 4 字节`,
+long val = 314159;
+out.write({{blank2}}, sizeof(val));`,
           blanks: [
             {
               id: 'blank1',
               placeholder: '二进制写打开标志',
               answer: 'ios::binary',
-              acceptableAnswers: ['ios::out | ios::binary', 'ofstream::binary'],
-              hint: 'ofstream 默认已有 ios::out，必须加上 ios::binary 才关闭文本转换'
+              acceptableAnswers: ['ios::out | ios::binary', 'ofstream::binary', 'std::ios::binary', 'std::ios_base::binary', 'ios::binary | ios::out'],
+              hint: '给 ofstream 加上二进制打开模式。'
             },
             {
               id: 'blank2',
-              placeholder: 'write 第 1 参数指针强转',
-              answer: '(const char*)',
-              acceptableAnswers: ['(char*)', 'reinterpret_cast<const char*>'],
-              hint: 'write 第一参数固定接收 const char*，需把 &val（int*）强转为字符指针'
+              placeholder: '指向 val 对象字节的表达式',
+              answer: '(const char*)&val',
+              acceptableAnswers: ['(char*)&val', 'reinterpret_cast<const char*>(&val)', 'reinterpret_cast<char*>(&val)'],
+              hint: '先取 val 的地址，再转成 const char*，供 write 按字节读取。'
             }
           ],
-          explanation: 'ofstream::write(const char* buf, streamsize n) 要求字节流指针类型，必须显式把 int* 转为 const char*。'
+          explanation: 'ios::binary 以二进制模式打开文件，ofstream 会自动加入输出模式。write 接收 const char* 和字节数，课件中常用 (const char*)&val 或 (char*)&val，现代 C++ 也可写 reinterpret_cast<const char*>(&val)。字节数由 sizeof(val) 给出，跨平台交换时需另行约定长度、字节序和编码。'
         }
       ]
     },
@@ -123,33 +123,35 @@ int main() {
       microExercises: [
         {
           id: 'ch09-ex-2',
-          title: '随堂补全 · 补齐追加日志模式与批量二进制读取',
-          prompt: '向传感器日志文件尾部追加一行记录（不覆盖旧记录），并从二进制文件中安全读入一个结构体对象。',
-          codeTemplate: `ofstream logFile("sensor.log", {{blank1}});  // 保留历史内容并追加写入
+          title: '随堂补全 · 追加日志与完整记录读取',
+          prompt: '向 sensor.log 尾部追加一行。检查 rec.bin 打开成功后再读取记录。文件由相同布局和对象表示的程序按原始字节写成。',
+          codeTemplate: `ofstream logFile("sensor.log", {{blank1}});
 logFile << "T01=26.4\\n";
 
-struct Record { int id; double val; } rec;
+struct Record { int id; double val; } rec{};
 ifstream binIn("rec.bin", ios::binary);
-if ({{blank2}}) {                              // 检查文件成功打开
-    binIn.read((char*)&rec, sizeof(Record));
+if ({{blank2}}) {
+    if (binIn.read(reinterpret_cast<char*>(&rec), sizeof(rec))) {
+        cout << rec.id << ' ' << rec.val << endl;
+    }
 }`,
           blanks: [
             {
               id: 'blank1',
               placeholder: '追加模式标志',
               answer: 'ios::app',
-              acceptableAnswers: ['ios::out | ios::app', 'std::ios::app'],
+              acceptableAnswers: ['ios::out | ios::app', 'std::ios::app', 'ofstream::app', 'ios::app | ios::out'],
               hint: '使用 append 追加模式，保留文件已有内容'
             },
             {
               id: 'blank2',
               placeholder: '判断流打开成功',
               answer: 'binIn.is_open()',
-              acceptableAnswers: ['binIn', '!!binIn', '!binIn.fail()'],
+              acceptableAnswers: ['binIn', '!!binIn', '!binIn.fail()', 'binIn.good()', 'static_cast<bool>(binIn)'],
               hint: '直接判断流对象 binIn 或调用 binIn.is_open()'
             }
           ],
-          explanation: 'ios::app 防止历史日志被默认清空；二进制读取前必须校验 binIn.is_open() 或 if (binIn)。'
+          explanation: 'ios::app 保留旧内容，并让每次写入追加到文件末尾。刚构造的 binIn 可用 is_open() 或流状态判断是否成功打开。read 读取不足 sizeof(rec) 字节时会设置失败状态，因此只在 read 成功后使用 rec。'
         }
       ]
     },
@@ -190,8 +192,8 @@ fin.read(reinterpret_cast<char*>(&target), sizeof(int));`
       microExercises: [
         {
           id: 'ch09-ex-3',
-          title: '随堂补全 · 随机指针跳读第 k 个定长数据及正确读循环',
-          prompt: '把二进制输入流读指针定位到文件开头起第 4 个 double 元素，并用安全条件循环读完剩余全部元素。',
+          title: '随堂补全 · 按字节定位并逐项读取 double',
+          prompt: 'fin 已按二进制模式打开，内容是按当前机器的 double 表示连续写入的值。跳过前 4 个，从第 5 个读取，每读满一个 double 就输出。',
           codeTemplate: `double v = 0.0;
 fin.seekg({{blank1}}, ios::beg);              // 跳过前 4 个 double 定位到第 5 个
 while ({{blank2}}) {                          // 只有真正读成功才进入循环体，杜绝末尾重复一次
@@ -202,18 +204,18 @@ while ({{blank2}}) {                          // 只有真正读成功才进入�
               id: 'blank1',
               placeholder: '字节偏移量表达式',
               answer: '4 * sizeof(double)',
-              acceptableAnswers: ['sizeof(double) * 4', '(streamoff)(4 * sizeof(double))'],
+              acceptableAnswers: ['sizeof(double) * 4', '(streamoff)(4 * sizeof(double))', '4 * sizeof(v)', 'sizeof(v) * 4', 'static_cast<std::streamoff>(4 * sizeof(double))'],
               hint: '前 4 个 double 一共占据 4 * sizeof(double) 个字节'
             },
             {
               id: 'blank2',
               placeholder: '安全二进制读取条件',
-              answer: 'fin.read((char*)&v, sizeof(double))',
-              acceptableAnswers: ['fin.read(reinterpret_cast<char*>(&v), sizeof(double))', 'fin.read((char*)&v, sizeof(v))'],
+              answer: 'fin.read(reinterpret_cast<char*>(&v), sizeof(v))',
+              acceptableAnswers: ['fin.read((char*)&v, sizeof(double))', 'fin.read(reinterpret_cast<char*>(&v), sizeof(double))', 'fin.read((char*)&v, sizeof(v))', 'fin.read(reinterpret_cast<char*>(&v), sizeof(v)).good()'],
               hint: '把 fin.read(...) 本身作为 while 循环判断条件'
             }
           ],
-          explanation: '输入流用 seekg（记忆 get），跳字节数用 索引 * sizeof(类型)；把 read(...) 直接放入 while 条件可确保读失败后立刻退出循环，不重复处理尾记录。'
+          explanation: 'seekg 的偏移以字节计数。从文件开头跳过前 4 个 double 后，读位置在下标 4，也就是第 5 项。read 放在循环条件中，遇到短读或文件末尾时不会进入循环体。'
         }
       ]
     }

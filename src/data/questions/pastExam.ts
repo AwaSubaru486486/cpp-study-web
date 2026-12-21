@@ -62,9 +62,9 @@ int main() {
     for (auto [i, j] : pairs(a, 4, 9))
         std::cout << '[' << i << ',' << j << ']';
 }`,
-    explanation: '相同数值出现在不同位置时仍是独立位置。例如 [2,2,7] 的目标 9 有两对。',
+    explanation: '外层固定左下标，内层从 i+1 开始选右下标，既不会选中同一位置，也不会重复枚举反向组合。对 [2,2,7] 和目标 9，应返回 [0,2]、[1,2]。',
     rubric: [[3, '遍历全部 i < j 的索引对'], [4, '正确比较并保存全部命中'], [3, '返回下标对并在 main 中测试']],
-    pitfalls: ['命中后继续遍历。', '先扩大类型再做加法，避免 int 加法溢出。'],
+    pitfalls: ['命中后继续遍历。', '本例按课程工具链的 32 位 int、64 位 long long 编写。先转换再相加，避免在 int 中先溢出。'],
   },
   {
     id: 'exam-ch03-c03', chapterId: 'ch03', pptRef: '真题示例 · 编程题 3',
@@ -145,7 +145,7 @@ int main() {
     sortByDensity(a, 2);
     for (const auto& m : a) std::cout << m.getDensity() << ' ';
 }`,
-    explanation: '保留题给 Material 的 name、density、strength 和 plasticity 四个私有成员。通过构造函数初始化，通过 getDensity() 读取密度。排序交换完整的材料对象，其他属性仍与各自材料对应。',
+    explanation: '用构造函数初始化四个属性，通过 getDensity() 读取排序键。密度取有限数值。排序移动整个材料对象，名称、强度和可塑性随它一起移动。',
     rubric: [[4, '保留四个私有属性并实现初始化和密度访问'], [4, '实现按密度升序排序'], [2, '构造实例并输出测试结果']],
     pitfalls: ['比较器不能用 <=。', '不要只交换密度字段。'],
   },
@@ -189,7 +189,7 @@ bool CSet::Remove(int elem) {
     --count;
     return true;
 }`,
-    explanation: '按升序可停在第一个大于等于 elem 的位置。删除后原末尾单元落在有效区外。',
+    explanation: '删除时找到第一个大于等于 elem 的位置。越过末尾或该位置不等于 elem，都表示查找失败。命中后把右边的元素逐个左移，再减小 count，原末尾单元就落到有效区以外。',
     rubric: [[2, 'Empty 清除有效长度'], [2, 'Isin 正确查询有效元素'], [2, 'Print 输出全部有效元素'], [4, 'Remove 正确处理命中、左移和未命中']],
     pitfalls: ['先检查 i == count 再读 data[i]。', '初始为空，接口按题面只实现清空、查询、输出和删除。'],
   },
@@ -246,7 +246,7 @@ Counter-destroyed
 B::Dtor  // main 返回，栈上的 b1 开始析构
 A::Dtor
 Counter-destroyed`,
-    explanation: '虚析构使 delete c 先调用 A 的析构。b1 按自动对象的寿命在 main 退出时销毁。',
+    explanation: '先构造局部 B，再构造堆上的 A。通过 c 调用 fun() 时查静态类型 Counter，调用 proce() 时查动态类型 A。delete c 逆序析构 A 和 Counter。main 退出时，局部 B 再按 B、A、Counter 的顺序析构。',
     rubric: [[3, '两组构造完整且顺序正确'], [3, '两次函数输出及静态、动态绑定解释正确'], [4, '分别写对 delete 和作用域结束时的析构链']],
     pitfalls: ['A::fun 隐藏基类同名函数，Counter* 的非虚调用仍到 Counter::fun。'],
   },
@@ -322,7 +322,7 @@ Max destructor`,
     stem: '素数是大于 1 且只有 1 和它本身两个正约数的整数。如 2、3、5、7、11 等都是素数，而 4、6、9 等都不是素数。写函数，输出 [n1,n2] 之间的素数，并注释说明算法思路。\n\n' +
       'n1 和 n2 为整数，且 n1 <= n2。区间包含两个端点。\n' +
       '（原课件标 12 分，本卷按新题型配 10 分）',
-    thinkingSteps: ['将单个数是否为质数拆成独立判断函数。', '先排除小于 2 的数，再检验到平方根。', '两端都要检查，用较宽的循环变量遍历 int 区间。'],
+    thinkingSteps: ['将单个数是否为质数拆成独立判断函数。', '先排除小于 2 的数，再检验到平方根。', '遍历闭区间，处理右端点后立即退出，防止右端点为 INT_MAX 时溢出。'],
     modelAnswer: `#include <iostream>
 bool isPrime(int n) {
     if (n < 2) return false;
@@ -331,8 +331,10 @@ bool isPrime(int n) {
     return true;
 }
 void printPrimes(int n1, int n2) {
-    for (long long n = n1; n <= n2; ++n)
-        if (isPrime(static_cast<int>(n))) std::cout << n << ' ';
+    for (int n = n1; n <= n2; ++n) {
+        if (isPrime(n)) std::cout << n << ' ';
+        if (n == n2) break;  // 右端点已经处理，无需再做 ++n
+    }
 }
 int main() { printPrimes(1, 11); }  // 2 3 5 7 11`,
     explanation: '合数的一对因子里至少有一个不超过平方根，所以只需试除这一侧。',
@@ -391,7 +393,7 @@ int main() {
     }
     std::cout << upper << ' ' << lower << ' ' << digit << ' ' << other << '\n' << s;
 }`,
-    explanation: '输入 Ab9 ! 时四类计数为 1、1、1、2，转换为 aB9 !。空格和标点都属于其他字符。',
+    explanation: '输入 Ab9 ! 时四类计数为 1、1、1、2，转换为 aB9 !。空格和标点都属于其他字符。长度正好 100 且下一字符为换行时，getline 会提取并丢弃换行，读取成功。再多一个字符则设置失败状态。',
     rubric: [[3, 'getline 缓冲区大小及停止条件正确'], [3, '按转换前字符完成四类计数'], [4, '正确互换大小写并输出']],
     pitfalls: ['使用 else if 防止同一字符重复分类。', '结束符不计入字符个数。'],
   },
@@ -419,8 +421,10 @@ class PrimeCounter {
 public:
     int count(int a, int b) const {
         int total = 0;
-        for (long long n = a; n <= b; ++n)
-            if (checker.isPrime(static_cast<int>(n))) ++total;
+        for (int n = a; n <= b; ++n) {
+            if (checker.isPrime(n)) ++total;
+            if (n == b) break;  // 已检查闭区间最后一项，避免对 INT_MAX 自增
+        }
         return total;
     }
 };
@@ -555,6 +559,7 @@ int main() {
     if (!file) return 1;
     const CWhuter* people[] = {&t, &s, &e};  // 借用栈对象，不负责释放
     for (auto p : people) { p->save(file); p->print(cout); }
+    file.close();  // 检查最终写入和关闭是否成功
     return file ? 0 : 1;
 }`,
     explanation: '示例以文本流持久化模拟数据，控制台与文件可以共享记录格式。角色特有字段由各自派生类写出。',
@@ -605,7 +610,7 @@ int main() {
     for (auto p : projects)
         cout << p->label() << ' ' << (p->checkQuality() ? "达标" : "未达标") << endl;
 }`,
-    explanation: '两项目的等级都是 3，但示例阈值不同，分别得到达标和未达标。遍历代码无需判断具体类型。',
+    explanation: '示例给建筑设最低等级 3，桥梁设最低等级 4。两个项目的等级都是 3，因此分别输出达标和未达标。每个派生类管理自己的判定规则。',
     rubric: [[5, '基类字段、构造与质量接口'], [6, '两个派生类分别实现质量规则'], [4, 'main 存储异质项目'], [5, '正确动态绑定并输出各工程结果']],
     pitfalls: ['checkQuality 要声明为 virtual，覆盖签名保持一致。'],
   },
@@ -654,7 +659,11 @@ public:
     void updateData(const string& data) override {
         istringstream in(data);
         double t, h;
-        if (in >> t >> h) { temperature = t; humidity = h; }  // 两项都读到才更新
+        char extra;
+        if ((in >> t >> h) && !(in >> extra) && h >= 0 && h <= 100) {
+            temperature = t;
+            humidity = h;  // 恰好两项且湿度百分比有效，才整体更新
+        }
     }
     void printData() const override { cout << temperature << ' ' << humidity; }
 };
@@ -703,7 +712,7 @@ int main() {
 }`,
     explanation: '容器按 ID 寻址，三种节点各自实现更新与输出。示例先展示三条更新后的数据，删除 D1 时立即打印 D1 (门窗) destroyed。main 结束时，容器释放其余节点并打印各自的销毁提示。',
     rubric: [[5, '基类初始化 ID 和类型，提供数据接口和打印销毁提示的虚析构函数'], [6, '三类节点分别初始化、更新和输出状态'], [5, '用异质容器完成增删与按 ID 更新'], [4, 'main 演示增删、更新和多态展示']],
-    pitfalls: ['先查找有效 ID 再调用更新。', '存放对象的容器须避免切片。'],
+    pitfalls: ['先查找有效 ID 再调用更新。', '温湿度报文格式是两个以空白分隔的数值，湿度单位为百分比。', '用基类智能指针保存派生对象，保留动态类型。'],
   },
   {
     id: 'exam-ch08-c05', chapterId: 'ch08', pptRef: '真题示例 · 设计题 5',
@@ -750,7 +759,7 @@ int main() {
     for (auto s : shapes)
         std::cout << s->type() << ' ' << s->area() << ' ' << s->perimeter() << std::endl;
 }`,
-    explanation: '半径 1 的圆得到 π、2π，2×3 矩形得到 6、10。新增形状只需实现三个接口。',
+    explanation: '构造时传入正的半径、宽和高。半径 1 的圆得到 π、2π，2×3 矩形得到 6、10。新增形状只需实现三个接口。',
     rubric: [[3, '继承关系图正确'], [5, '抽象接口与虚析构完整'], [6, '两派生类类型、面积和周长正确'], [3, 'main 保存异质图形'], [3, '遍历并动态输出计算结果']],
     pitfalls: ['圆的两个公式分别是 πr² 和 2πr。', '容器中用 Shape 指针访问具体对象。'],
   },
@@ -769,53 +778,73 @@ int main() {
 | 趋势图（选择指标与时间） | 摄像头/实时视频     |
 | 告警列表：时间 | 节点 | 指标 | 数值 | 状态     |
 +------------------------------------------------+`,
-    thinkingSteps: ['画地块选择、实时列表、趋势、视频和告警区，给按钮标消息处理入口。', '统一节点编号与采样接口，区分土壤、气候与摄像节点的记录类型。', '画节点到网关再到 TCP 后台的路径，补分帧、校验和落库。', '把阈值判断、历史查询和云端上传接起来，用样本跑通 main。'],
-    modelAnswer: `// C++ 接口与关键流程伪代码
-struct Sample { string nodeId, kind, metric, unit, mediaRef; Time time; double value; };
+    thinkingSteps: ['把地块、开始停止、历史和上传四个操作画在窗口上，标明事件如何触发后台。', '先定义统一的记录格式，把土壤、气候和摄像设备的差异放进三个派生类。', '沿节点、WSN 网关、TCP 连接、接收缓存画一条数据路径，写清一条记录何时完整。', '写下文件字段与统计分组，按时间排好，再计算同一指标的均值和趋势。', '用固定样本验证实时显示、告警和历史回读，把调用顺序写进 main。'],
+    modelAnswer: `// 考场手写精炼版（C++ 接口 + 关键流程伪代码，按 5+7+7+7+4 采分结构组织）
+// (1) 界面事件映射：WM_COMMAND 通过 LOWORD(wParam) 分发控件动作
+OnStartStop(): startOrStopMonitoring()
+OnSiteChanged(): selectPlot(); refreshLiveAndVideo()
+OnHistory(): showTrend(queryHistory(plot, metric, range))
+OnUpload(): uploadSavedRows(); updateCursorAfterAck()
+OnSampleMsg(): drainQueue(); refreshTableVideoAndAlarms()  // 后台通过 PostMessageW 通知
+
+// (2) 多类型节点类设计：统一记录结构 + 抽象基类 + 三类派生节点
+struct Sample { string plot, node, metric, mediaRef; int64_t t; double value; };
 class Node {
-    string id;
 protected:
-    const string& nodeId() const { return id; }
+    string plot, id;
 public:
-    Node(string id) : id(id) {}
+    Node(string p, string i) : plot(p), id(i) {}
     virtual ~Node() = default;
-    virtual vector<Sample> collect() = 0;
+    virtual Sample collect() = 0;  // 纯虚接口，便于多态统一调度
 };
 class SoilNode : public Node {
 public:
     using Node::Node;
-    vector<Sample> collect() override { return readMoistureAndNutrients(nodeId()); }
+    Sample collect() override { return readSoil(plot, id); }
 };
 class ClimateNode : public Node {
 public:
     using Node::Node;
-    vector<Sample> collect() override { return readTemperatureAndLight(nodeId()); }
+    Sample collect() override { return readClimate(plot, id); }
 };
 class CameraNode : public Node {
 public:
     using Node::Node;
-    vector<Sample> collect() override { return captureAndIndexStream(nodeId()); }
+    Sample collect() override { return indexVideo(plot, id); }
 };
-gatewayLoop():
-    for each Node* node: sendAll(tcp, packLengthAndPayload(node->collect()))
-        // 节点经 WSN 多跳到网关，网关用长度前缀发送，重连后继续采集
+
+// (3) TCP 通信与分帧解析：WSN 网关 -> 后台监听 -> 接收线程按行拆帧
 serverLoop():
-    listen; accept; parseFramesFromRecvBuffer(client)
-    for each valid sample in frame:  // 校验帧长、设备号、单位、时间和值域
-        db.transaction(INSERT samples(nodeId, time, metric, value, unit, mediaRef))
-        if numeric(sample) and outsideConfiguredRange(sample): persistAlarm(sample)
-        PostMessage(window, WM_APP_SAMPLE, queueSample(sample))
-        // 消息触发窗口线程刷新列表、趋势或视频索引
-OnStartStop(): startOrStopWorkerAndVideo()
-OnSiteChanged(): selectPlotAndRefreshLiveTable()
-OnHistory(): plot(db.query(plotId, metric, timeRange))
-OnUpload(): queueCloudUpload(db.pendingRows()); markUploadedAfterAck()
+    listenSock = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP)
+    bind(listenSock, localAddr, sizeof(localAddr)); listen(listenSock, SOMAXCONN)
+    while running:
+        client = accept(listenSock, nullptr, nullptr)
+        if client != INVALID_SOCKET: startWorker(receive, client)
+    closesocket(listenSock)
+receive(client):
+    while (n = recv(client, buf, sizeof buf, 0)) > 0:
+        pending.append(buf, n)  // 半行留在当前连接缓冲，防止粘包/拆包
+        for line in extractLines(pending):  // 如 "P1,S1,moisture,1000,12,-"
+            s = parseAndValidate(line)
+            if valid(s) && appendLog(s): queueAndPostAlarm(s); PostMessageW(hwnd, WM_APP+1, 0, 0)
+    closesocket(client)
+
+// (4) 文件读写、筛选与均值/趋势分析（视频行含 mediaRef，跳过数值平均）
+appendLog(s): lock(mtx); ofstream("samples.csv", ios::app) << toCsv(s) << "\\n"; return ok
+queryHistory(plot, metric, range):
+    lock(mtx); ifstream f("samples.csv")
+    while getline(f, line): if matchNumericRow(line, plot, metric, range): series.push(row)
+    sortByTime(series); return series.empty() ? noData : {avg(series), trend(series)}
+
+// (5) main 按执行先后串联关键模块（不重复抄写函数实现）
 main():
-    openDb; createWindow; runWindowsMessageLoop; joinWorkers; closeDb
-    // 仿真：测试土壤低水分产生告警，记录可从历史查询到`,
-    explanation: '监测节点经 WSN 网关汇聚，后台 TCP 接收后以节点、时间和指标索引样本。图像与视频存文件或流地址，表中保存引用，窗口线程处理数据显示。',
-    rubric: [[10, '画 Windows 控件并说明实时、历史、视频、告警和上传交互'], [10, '用统一采样接口描述多类型节点与数据'], [10, '描述分帧传输、校验、持久化及闭环测试']],
-    pitfalls: ['TCP 按字节流处理，需缓存拆帧。', '接收线程通过消息通知窗口线程刷新控件。'],
+    WSAStartup(MAKEWORD(2, 2), &wsa); createWindow(); startServer()
+    simulateLine("P1,S1,moisture,1000,12,-"); simulateLine("P1,S1,moisture,1001,18,-")
+    queryHistory("P1", "moisture", all)  // 校验均值 15%、趋势上升
+    runMessageLoop(); joinWorkers(); WSACleanup()`,
+    explanation: '题干保留原卷的三个小问。本卷按五项给分。窗口线程处理控件，后台线程负责接收与落盘。数值与视频共用设备、指标和时间字段，视频行保存媒体引用。历史均值只计算同一地块、同一指标的有效数值。',
+    rubric: [[5, '界面包含实时、历史、视频、告警和上传，并说明控件的处理入口'], [7, '共享记录和抽象节点完整，三个派生类覆盖采样接口'], [7, '写清 WSN 到网关及 TCP 建连、收发、分帧和实时刷新'], [7, '存储字段明确，可回读筛选并计算均值和趋势'], [4, 'main 串联初始化、接收、样本验证和资源清理']],
+    pitfalls: ['检查 socket 返回 INVALID_SOCKET，以及 connect、bind、listen、send 是否返回 SOCKET_ERROR，失败时关闭已打开的套接字。', '分帧只处理完整记录，尾部半行留到下一次接收。视频记录不参与数值平均。', '工作线程先把数据放入同步队列，再用四参数 PostMessageW 通知窗口。'],
   },
   {
     id: 'exam-ch12-c02', chapterId: 'ch12', pptRef: '真题示例 · 综合题 2',
@@ -840,44 +869,73 @@ main():
 | 历史明细与曲线     | 告警列表 [确认]        |
 | 统计：响应耗时 / 告警次数 / 指标变化        |
 +---------------------------------------------+`,
-    thinkingSteps: ['画选择器、实时数据、详情趋势和统计控件。', '共享读数格式，按房间设备和患者设备划分采集接口。', '跟踪一条 TCP 帧，经解析、单位统一和校验进入样本表。', '说明阈值告警与滑动均值，再模拟一条异常读数和一次确认。'],
-    modelAnswer: `// C++ 接口与关键流程伪代码
-struct Sample { int ward, sensor, patient; Time time; Metric metric; double value; };
-struct Ward { int id; string roomName; vector<int> sensorIds, patientIds; };
+    thinkingSteps: ['对照小问画实时、历史、告警和统计区，给历史查询与告警确认留入口。', '用同一条读数结构表示环境数据与生命体征，设备和病房登记关系放在类里。', '检查 TCP 要依次做建连、接收、拆帧、清洗、落盘和通知窗口。', '回读时先筛病房、患者、指标和时间，再计算滑动均值与告警响应时间。', '用分两次送达的测试帧检查解析、告警和查询，main 只写关键调用。'],
+    modelAnswer: `// 考场手写精炼版（C++ 接口 + 关键流程伪代码，按 5+7+7+7+4 采分结构组织）
+// (1) 界面事件映射：实时区按病房/患者刷新，历史区查曲线，告警区确认
+OnSampleMsg(): drainQueue(); updateLiveAndAlarms()
+OnQuery(): showTrend(queryHistory(wardId, patientId, metric, range))
+OnAck(): saveAlarmAck(alarmId, now())
+
+// (2) 类设计：统一读数 + 抽象传感器基类 + 病房监控聚合类
+struct Sample { int ward, patient, sensor; string metric; int64_t t; double value; };
 class Sensor {
+protected:
+    int id, ward;
 public:
+    Sensor(int i, int w) : id(i), ward(w) {}
     virtual ~Sensor() = default;
-    virtual vector<Sample> decode(Frame frame) = 0;
+    virtual Sample decode(const string& payload) const = 0;
 };
-class RoomSensor : public Sensor { vector<Sample> decode(Frame) override; };  // 温湿度，按病房关联
-class VitalSensor : public Sensor { vector<Sample> decode(Frame) override; };  // 体温、心率、血氧，按患者关联
+class RoomSensor : public Sensor {
+public:
+    using Sensor::Sensor;
+    Sample decode(const string& p) const override { return parseRoom(ward, id, p); }
+};
+class VitalSensor : public Sensor {
+public:
+    using Sensor::Sensor;
+    Sample decode(const string& p) const override { return parseVital(ward, id, p); }
+};
+class WardMonitor {
+    map<int, unique_ptr<Sensor>> sensors;  // 维护本病房已登记设备
+public:
+    Sample decodeRegistered(int id, const string& p) const { return sensors.at(id)->decode(p); }
+    bool isAlarm(const Sample& s) const { return exceedsLimit(s); }
+};
+
+// (3) TCP 接收、长度拆帧与数据清洗（帧格式：4 字节长度 + "2,17,41,spo2,92,%,1000"）
 serverLoop():
-    listenSocket = socket(TCP); bind; listen
-    while client = accept(listenSocket): worker(client)
-worker(client):
-    while recvInto(client, buffer) > 0:  // recv 返回 0 表示对端关闭，错误也退出循环
-        for frame in completeLengthPrefixedFrames(buffer):
-            if !knownAndRegisteredSensor(frame.sensorId): continue
-            for sample in sensors[frame.sensorId]->decode(frame):
-                if !normalizeUnitsAndTime(sample) or outsideValidRange(sample): continue
-                db.transaction:
-                    insertSample(sample)
-                    if outsideConfiguredAlarmRange(sample): insertAlarm(sample, now())
-                PostMessage(window, WM_APP_SAMPLE, queueRecord(sample))  // 只由窗口线程更新控件
-    close(client)
-OnQuery():
-    rows = querySamples(ward, patient, selectedTimeRange)  // 以主体、指标与时间为索引
-    showHistoryAndMovingMean(rows, byMetric=true)
-    showStats(alarmCount, mean(ackTime-createdTime), metricChangeBetweenPeriods)
-    if sustainedDeviation(rows): showReviewSuggestion("请复核连续异常记录")
-OnAcknowledge(): saveAckTime(selectedAlarm)
+    listenSock = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP)
+    bind(listenSock, localAddr, sizeof(localAddr)); listen(listenSock, SOMAXCONN)
+    while running:
+        client = accept(listenSock, nullptr, nullptr)
+        if client != INVALID_SOCKET: startWorker(receive, client)
+    closesocket(listenSock)
+receive(client):
+    while (n = recv(client, buf, sizeof buf, 0)) > 0:
+        pending.append(buf, n)
+        for payload in extractLengthPrefixed(pending):  // 半帧留待下次 recv，超长断连
+            s = monitor.decodeRegistered(sensorId(payload), payload)
+            if normalizeAndValidate(s) && appendLog(s, monitor.isAlarm(s)):
+                queueUiRecord(s); PostMessageW(hwnd, WM_APP + 1, 0, 0)
+    closesocket(client)
+
+// (4) 文件落盘、历史回读与三点滑动均值趋势
+appendLog(s, alarm): lock(mtx); ofstream("ward.csv", ios::app) << toCsv(s, alarm) << "\\n"; return ok
+queryHistory(ward, patient, metric, range):
+    lock(mtx); ifstream f("ward.csv")
+    rows = filterAndSortByTime(f, ward, patient, metric, range)
+    for each 3-sample window in rows: trend.push(sum(window) / 3.0)
+    return {trend, alarmCount(rows), meanAckDelay(confirmedAlarms)}
+
+// (5) main 按执行先后串联关键流程
 main():
-    openDb; createWindow; startTcpServer
-    feedTestFrame(highTestValue); verify(sampleSaved && alarmVisible && queryCanFindSample)
-    runMessageLoop; stopTcpAndJoin; closeDb  // 测试确认一次后统计响应耗时`,
-    explanation: '正常采集值先按合法设备、量程和标准单位清洗。超过配置告警阈值时保存告警，历史按指标分组后才取趋势均值。响应耗时可由确认时间减告警时间得到。',
-    rubric: [[5, '界面覆盖实时、明细、趋势、告警与统计'], [8, '病房、两类采集设备及告警和分析职责明确'], [6, 'TCP 监听、接收分帧与数据标准化'], [6, '持久化、检索、趋势与护理统计'], [5, 'main 测试异常数据链路与结果']],
-    pitfalls: ['TCP 可能把一帧拆成多次读取。', '缺失单位、无效设备身份与配置告警阈值分开判断。'],
+    WSAStartup(MAKEWORD(2, 2), &wsa); createWindow(); startServer()
+    simulateSplitFrame(); queryHistory(2, 17, "spo2", all)  // 验证拆帧、告警与查询
+    runMessageLoop(); joinWorkers(); WSACleanup()`,
+    explanation: '先清洗再判断告警。合法读数即使超过配置的告警阈值，也应保存。趋势按相同病房、患者和指标排序后取三点滑动均值。护理响应耗时只统计已确认的告警，时间差从告警产生算到确认。',
+    rubric: [[5, '界面覆盖病房与患者的实时、历史、趋势、告警和统计'], [7, '定义病房、环境和生命体征设备、统一读数以及告警与分析职责'], [7, 'TCP 监听和收包正确，处理拆帧、设备归属、单位和量程'], [7, '持久化记录可检索，能计算滑动均值、告警及响应统计'], [4, 'main 串联初始化、分帧样例、告警与查询验证以及清理']],
+    pitfalls: ['同一连接的半帧须留在该连接的缓存中。帧长超限应结束该连接并清理。', '检查 WSAStartup 为 0、socket 和 accept 不为 INVALID_SOCKET，bind 和 listen 不为 SOCKET_ERROR，失败时回收已打开的资源。', '合法读数才参与分析。少于三个样本时仅展示原数据。没有已确认的告警时，平均响应时间显示无数据。'],
   },
   {
     id: 'exam-ch12-c05', chapterId: 'ch12', pptRef: '真题示例 · 综合题 5',
@@ -897,46 +955,64 @@ main():
 | 趋势曲线            | 待下发配时 [确认]      |
 | 告警与指令回执：时间 | 路口 | 序号 | 状态    |
 +----------------------------------------------+`,
-    thinkingSteps: ['在界面上画实时流量、信号相位、历史和回执。', '给各路口定 ID，用统一报文区分上报、下行计划和回执。', '完成 TCP 双向分帧、路口归属校验和实时存储。', '按流量分绿灯时间，先留黄灯与全红清空间隔，下一周期生效。', '在 main 仿真上报、下发、确认及断网回退。'],
-    modelAnswer: `// C++ 接口与关键流程伪代码。仅用模拟路口验证配时。
-struct Flow { string junction; int seq, ns, ew; Time time; };
+    thinkingSteps: ['画路口选择、流量与在线状态、历史趋势、自动和手动下发、回执区。', '写 SignalLight 的路口 ID、状态、采样和下一周期生效方法，画出互斥相位顺序。', '写出 FLOW、PLAN、ACK 三种示例报文，把 TCP 缓冲拆行和路口、序号校验放在接收端。', '保存流量和计划，查询均值与趋势；再用流量比例和最小绿时算配时。', '在 main 用模拟路口核对上报、下发、确认、超时回退和退出清理。'],
+    modelAnswer: `// 考场手写精炼版（C++ 接口 + 关键流程伪代码，按 5+7+7+7+4 采分结构组织）
+// (1) 界面事件映射：路口选择刷新实时状态，历史按钮查趋势，自动/确认下发配时
+OnHistory(): show(queryHistory(junction, range))
+OnConfirm(): sendPendingPlan(junction)
+
+// (2) 信号灯类与配时模型（互斥相位，下一完整周期生效，超时回退默认方案）
 struct Plan { int nsGreen, ewGreen, yellow, allRed; };
+Plan computePlan(int ns, int ew) {
+    constexpr int green = 60 - 2 * (3 + 2);  // 60s 周期扣除两向黄灯(3)与全红(2)
+    int total = ns + ew;
+    int nsG = total == 0 ? green / 2 : clamp(int(round(green * double(ns) / total)), 10, green - 10);
+    return {nsG, green - nsG, 3, 2};
+}
 class SignalLight {
-    string id;
-    Plan current, fallback;
+    string id; Plan current, fallback; optional<Plan> next; int lastSeq = 0;
 public:
-    Flow sampleFlow();
-    bool stageForNextCycle(Plan p);  // 校验各时长，当前相位完整结束后切换
-    void tick();  // 南北绿、黄、全红，再东西绿、黄、全红，循环
+    SignalLight(string i, Plan local) : id(i), current(local), fallback(local) {}
+    bool stage(int seq, const Plan& p) {
+        if (seq <= lastSeq || !validTimes(p)) return false;
+        next = p; lastSeq = seq; return true;  // ACK 表示已排入下一周期
+    }
+    void onTimeout() { next = fallback; }
+    void onCycleBoundary() { if (next) { current = *next; next.reset(); } }
 };
-computePlan(ns, ew):
-    greenBudget = 60 - 2*(3+2)  // 两个方向各留 3 秒黄灯、2 秒全红
-    nsGreen = (ns+ew == 0 ? 25 : round(greenBudget * ns / double(ns+ew)))
-    nsGreen = clamp(nsGreen, 10, greenBudget-10)
-    return Plan{nsGreen, greenBudget-nsGreen, 3, 2}
-signalLoop():
-    connect(controlCenter)
-    sendAll("FLOW,J17,42,08:00:00,30,10" + newline)
-    onValidPlan("PLAN,J17,42,38,12,3,2"):
-        if stageForNextCycle(parsedPlan): sendAll("ACK,J17,42" + newline)
-    onTimeout(): stageForNextCycle(fallback)
-centerLoop():
-    socket; bind; listen; accept; recvPerConnection()
-    parse complete newline frames, split on comma
-    validate type/field count/junction/sequence/numbers; ignore stale frames
-    on FLOW:
-        db.transaction(insertFlow, insertPendingPlan(computePlan(ns, ew)))  // 流量与配时按路口、序号关联
-        if automaticMode: sendAll(planFor(junction, seq))
-        PostMessage(window, WM_APP_FLOW, queueUpdate(junction))
-    on ACK: markPlanAccepted(junction, seq)
-OnHistory(): show(queryByJunctionAndTime())
-OnConfirm(): sendStoredPlanForSelectedJunction()
+
+// (3) 应用报文示例 + TCP 双向收发与拆行（FLOW / PLAN / ACK）
+// FLOW,J17,42,1000,30,10 | PLAN,J17,42,38,12,3,2 | ACK,J17,42
+centerReceive(client):
+    while (n = recv(client, buf, sizeof buf, 0)) > 0:
+        pending.append(buf, n)
+        for line in extractLines(pending):
+            msg = parseAndValidate(line)
+            if isNewFlow(msg):
+                plan = computePlan(msg.ns, msg.ew)
+                if saveFlowAndPlan(msg, plan) && autoMode: sendAll(client, formatPlan(plan, msg))
+            if isValidAck(msg): markAccepted(msg.junction, msg.seq)
+            PostMessageW(hwnd, WM_APP + 1, 0, 0)
+    closesocket(client)
+
+// (4) SQLite 原子写入与历史查询（复合主键 (junction, seq) 防重）
+saveFlowAndPlan(flow, plan):
+    BEGIN;
+    INSERT INTO flow(junction,seq,t,ns,ew) VALUES(?,?,?,?,?);
+    INSERT INTO plans(junction,seq,nsGreen,ewGreen,yellow,allRed,accepted) VALUES(?,?,?,?,?,?,0);
+    COMMIT;  // 任一步失败即 ROLLBACK
+markAccepted(j, seq): execute("UPDATE plans SET accepted=1 WHERE junction=? AND seq=?", j, seq)
+queryHistory(j, range):
+    rows = query("SELECT t,ns,ew FROM flow WHERE junction=? AND t>=? AND t<? ORDER BY t,seq", j, range)
+    return rows.empty() ? noData : {avgNs(rows), avgEw(rows), rows}
+
+// (5) main 按执行先后串联关键功能与回退验证
 main():
-    startCenterOnLoopback; createWindow; runSimulatedSignal("J17")
-    assert plan == (38,12,3,2) and dbHasFlowAndAck()
-    assert noConflictingGreen() and fallbackWorksOnTimeout()  // 断网仍保持互斥相位`,
-    explanation: '示例周期 60 秒，先预留两个黄灯和全红间隔，剩 50 秒按两方向流量分配，且每侧至少 10 秒。30:10 在等半向上取整时得 38 秒和 12 秒。回执表示已接受计划，当前相位完成后再按计划切换。',
-    rubric: [[5, '清楚画出界面并对应控件处理'], [4, '信号灯类包含采集、状态与切换接口'], [4, '给出三类应用报文示例及解析校验'], [5, '用 TCP 流程完成双向收发与回执'], [5, '实时存储流量、配时并支持检索'], [7, '正确建模配时和清空间隔（4），在 main 测试（3）']],
-    pitfalls: ['同一 TCP 连接可能一次收到多帧或只收到半帧。', '计划要按路口和序号关联。', '调整须保留互斥相位及最小绿灯时间。'],
+    openDb(); WSAStartup(MAKEWORD(2, 2), &wsa); createWindow(); startCenter()
+    runSimulatedSignal("J17"); checkPlan(42, 38, 12); checkTimeoutFallback()
+    runMessageLoop(); joinWorkers(); WSACleanup(); closeDb()`,
+    explanation: '60 秒周期扣掉两次黄灯和两次全红后，剩 50 秒供绿灯。南北 30、东西 10 时，按比例算南北 37.5 秒，四舍五入后为 38 秒，东西分得 12 秒。计划关联路口与上报序号，在下一完整周期才启用。',
+    rubric: [[5, '界面控件对应实时、历史趋势、两种配时模式和回执'], [7, '信号灯类体现采集、配时状态、互斥相位和下一周期切换'], [7, '给出三种报文格式，正确完成双向 TCP 分帧、解析和回执'], [7, '实时存储与历史检索（3），分配绿时并保持最小绿灯及清空间隔（4）'], [4, 'main 验证上报、配时、回执、超时回退及清理']],
+    pitfalls: ['回执只表示接受该计划。完整周期结束后再切换两方向配时。', '每个连接独立缓存，校验消息归属与序号后才登记。重连保留路口的上报序号。', '无车流时平分绿时；零样本的历史区间显示无数据。'],
   },
 ] satisfies ExamQuestion[]).map(examQuestion);

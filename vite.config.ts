@@ -44,6 +44,9 @@ export default defineConfig({
             !dep.includes('supabase-') &&
             !dep.includes('gsap-') &&
             !dep.includes('questions-') &&
+            !dep.includes('atlasData-') &&
+            !dep.includes('atlasViz-') &&
+            !dep.includes('AtlasPage-') &&
             !dep.includes('searchContent-'),
         );
       },
@@ -57,6 +60,8 @@ export default defineConfig({
           if (path.includes('/node_modules/lucide-react/')) return 'icons';
           if (path.includes('/node_modules/')) return 'vendor';
           if (path.includes('/src/data/questions/')) return 'questions';
+          if (path.includes('/src/data/atlas')) return 'atlasData';
+          if (path.includes('/src/components/atlas/')) return 'atlasViz';
         },
       },
     },

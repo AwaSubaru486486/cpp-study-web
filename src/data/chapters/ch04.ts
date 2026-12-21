@@ -58,7 +58,7 @@ int main() {
         {
           id: 'ch04-ex-1',
           title: '随堂补全 · 指针方式安全访问结构体成员',
-          prompt: '补全结构指针声明与通过箭头运算符写入采样数值的语句。',
+          prompt: '声明 p 为指向 NodeData 的指针，再通过 p 把 rec 的 temp 改为 26.8。',
           codeTemplate: `struct NodeData {
     int id;
     double temp;
@@ -80,10 +80,10 @@ NodeData rec = {101, 22.5};
               placeholder: '指针访问 temp 成员',
               answer: 'p->temp',
               acceptableAnswers: ['(*p).temp'],
-              hint: '结构指针访问成员使用箭头运算符 ->'
+              hint: '可以写 p->temp，也可以先用括号包住解引用表达式再访问成员。'
             }
           ],
-          explanation: '结构变量用 rec.temp，结构指针用 p->temp（或 (*p).temp，注意括号不能省因为 . 优先级高于 *）。'
+          explanation: 'p->temp 等价于 (*p).temp。点运算符的优先级高于解引用运算符，所以解引用写法需要括号。'
         }
       ]
     },
@@ -167,12 +167,12 @@ void deleteAfter(Node* q, Node* p) {
         {
           id: 'ch04-ex-2',
           title: '随堂补全 · 正确顺序完成 *p 后插结点与安全删结点',
-          prompt: '补全 *p 之后插入新结点 *s 的第 1 步，以及删除 *p（前驱为 *q）的断链语句。',
-          codeTemplate: `// 在结点 *p 之后插入新结点 *s（严防断链失联）
+          prompt: '已知 q->next 指向由 new 分配的 p，s 是尚未入链的新结点。先在 p 后插入 s，再摘除并销毁 p。',
+          codeTemplate: `// 在结点 *p 后插入新结点 *s
 {{blank1}}
 p->next = s;
 
-// 删除由前驱 q 指向的结点 *p
+// 删除结点 *p，q 是 p 的前驱
 {{blank2}}
 delete p;`,
           blanks: [
@@ -180,18 +180,18 @@ delete p;`,
               id: 'blank1',
               placeholder: '先保住原后继链',
               answer: 's->next = p->next;',
-              acceptableAnswers: ['s->next=p->next;', 's -> next = p -> next ;'],
+              acceptableAnswers: ['s->next=p->next;', 's -> next = p -> next ;', '(*s).next = (*p).next;'],
               hint: '修改 p->next 之前，先把 p 原来指着的后继地址存进 s->next'
             },
             {
               id: 'blank2',
               placeholder: '前驱跳过 p 直连后继',
               answer: 'q->next = p->next;',
-              acceptableAnswers: ['q->next=p->next;', 'q -> next = p -> next ;'],
-              hint: '先让前驱 q 的 next 绕过 p 指向 p->next，之后才能安全 delete p'
+              acceptableAnswers: ['q->next=p->next;', 'q -> next = p -> next ;', '(*q).next = (*p).next;'],
+              hint: 'q 指向 p 的前驱。删除 p 前，先把 q->next 改成 p->next。'
             }
           ],
-          explanation: '链表操作的核心原则就是“先牵新线、保住后继，再改旧线或 delete 节点”。'
+          explanation: '插入时先把 p 的原后继交给 s，再让 p 指向 s。删除时让 q 接到 p 的当前后继 s，再销毁 p，链表仍连通。'
         }
       ]
     },
@@ -273,41 +273,43 @@ void Out(Jonse* h, int i, int d) {
         {
           id: 'ch04-ex-3',
           title: '随堂补全 · 约瑟夫环闭环、循环终止条件与安全出列',
-          prompt: '补全循环链表最后首尾闭合的一行、循环判断环未只剩 1 人的条件，以及删除出列节点后的指针重置。',
-          codeTemplate: `// 1. 建表收尾：让尾结点 p 指向头结点 h 形成圆环
+          prompt: '已知 h 是非空链表的头结点，p 是尾结点，结点分别由 new 创建，报数步长 d ≥ 1。补全闭环、根据 p 的后继判断是否继续循环，以及删除后的下一轮起点。',
+          codeTemplate: `// 让尾结点 p 指向头结点 h 形成环
 {{blank1}}
+q = p;    // 头结点的前驱是尾结点
+p = h;    // 从头结点报 1
 
-// 2. 只要环中节点数大于 1 就继续报数淘汰：
 while ({{blank2}}) {
     for (int k = 1; k < d; k++) { q = p; p = p->next; }
     q->next = p->next;
     delete p;
-    {{blank3}}                       // p 指向下一轮从 1 开始报数的起点
-}`,
+    {{blank3}}    // 后继从 1 开始新一轮报数
+}
+// p 指向唯一留下的结点`,
           blanks: [
             {
               id: 'blank1',
               placeholder: '尾首闭合语句',
               answer: 'p->next = h;',
-              acceptableAnswers: ['p->next=h;', 'p -> next = h ;'],
+              acceptableAnswers: ['p->next=h;', 'p -> next = h ;', '(*p).next = h;'],
               hint: '把最后一个节点 p 的 next 赋值为头节点指针 h'
             },
             {
               id: 'blank2',
-              placeholder: '环中节点不止一个的条件',
+              placeholder: '根据 p 的后继判断是否继续',
               answer: 'p != p->next',
-              acceptableAnswers: ['p->next != p', 'p!=p->next', 'q != p'],
+              acceptableAnswers: ['p->next != p', 'p!=p->next', '!(p == p->next)', '!(p->next == p)'],
               hint: '循环链表只剩最后一个节点时，它的 next 会指向自己'
             },
             {
               id: 'blank3',
               placeholder: '出列后移动 p 到下一起点',
               answer: 'p = q->next;',
-              acceptableAnswers: ['p=q->next;', 'p = q -> next ;'],
+              acceptableAnswers: ['p=q->next;', 'p = q -> next ;', 'p = (*q).next;'],
               hint: '刚刚已让 q->next 接上了 p 的原后继，所以 p 从 q->next 重新出发'
             }
           ],
-          explanation: '当只剩最后一个结点时，p->next == p（即不满足 p != p->next）跳出主循环，单独输出并 delete 即可避免对空环继续访问。'
+          explanation: 'q 始终是当前报数结点 p 的前驱，因此 d 为 1 时也能正确摘链。删除 p 后，通过 q->next 取得下一轮起点。剩下一个结点时 p->next == p。用完最后这个结点后也要 delete。'
         }
       ]
     }

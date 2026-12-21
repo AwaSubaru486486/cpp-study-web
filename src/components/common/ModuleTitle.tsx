@@ -12,6 +12,7 @@ import '../../styles/moduleTitle.css';
 
 export type ModuleTitleVariant =
   | 'overview'
+  | 'atlas'
   | 'labs'
   | 'quiz'
   | 'mistakes'
@@ -397,6 +398,14 @@ export function ModuleTitle({
               ref={curtainRef}
               className={`mt-seal-curtain ${isForward ? '' : 'is-back'}`.trim()}
             />
+          </span>
+        )}
+
+        {variant === 'atlas' && (
+          <span className="mt-atlas-rule" aria-hidden="true">
+            <span className="mt-atlas-node" />
+            <span className="mt-atlas-line" />
+            <span className="mt-atlas-node is-end" />
           </span>
         )}
 

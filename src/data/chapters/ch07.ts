@@ -41,8 +41,8 @@ export const ch07: Chapter = {
       microExercises: [
         {
           id: 'ch07-ex-1',
-          title: '随堂补全 · 基类 protected 成员跨子类接口复用',
-          prompt: '让 TempSensor 公有继承 Sensor，并在重载逻辑中复用基类的保护成员 curValue 做出高温告警判断。',
+          title: '随堂补全 · 公有继承与 protected 成员',
+          prompt: '让 TempSensor 公有继承 Sensor，并允许其成员函数读取基类的 curValue 来判断是否超温。',
           codeTemplate: `class Sensor {
 {{blank1}}:
     double curValue;
@@ -61,7 +61,7 @@ public:
               id: 'blank1',
               placeholder: '允许子类但禁止外部访问的权限字',
               answer: 'protected',
-              hint: '要让派生类函数里可以直接写 curValue，又禁止 main 函数直接篡改它'
+              hint: 'curValue 要对派生类开放，并限制普通外部代码访问。'
             },
             {
               id: 'blank2',
@@ -70,7 +70,7 @@ public:
               hint: '派生类声明冒号后面写继承方式和基类名'
             }
           ],
-          explanation: 'protected 向派生类开放同时向外界封闭；public 继承保证基类对外接口在派生类身上维持 public。'
+          explanation: 'protected 允许派生类成员通过自己的基类子对象访问 curValue。公有继承保持 Sensor 的公有接口对外可用，curValue 仍受保护。'
         }
       ]
     },
@@ -147,7 +147,7 @@ public:
       microExercises: [
         {
           id: 'ch07-ex-2',
-          title: '随堂补全 · 多层继承初始化列表与显式调用被隐藏的基类函数',
+          title: '随堂补全 · 初始化直接基类与调用隐藏的基类函数',
           prompt: '补全派生类 Cuboid 构造函数对直接基类 Rect 的初始化传参，以及表面积计算中避免递归死循环的基类函数限定名。',
           codeTemplate: `class Rect {
 protected:
@@ -170,18 +170,18 @@ public:
               id: 'blank1',
               placeholder: '初始化直接基类 Rect',
               answer: 'Rect(a, b)',
-              acceptableAnswers: ['Rect( a, b )'],
+              acceptableAnswers: ['Rect( a, b )', 'Rect{a, b}'],
               hint: '在冒号后调用直接基类的带参构造函数传给它 a 和 b'
             },
             {
               id: 'blank2',
               placeholder: '调用基类面积函数',
               answer: 'Rect::area()',
-              acceptableAnswers: ['Rect::area( )'],
+              acceptableAnswers: ['Rect::area( )', 'this->Rect::area()'],
               hint: '直接写 area() 会调到 Cuboid::area() 引发无限递归，必须加基类作用域限定'
             }
           ],
-          explanation: '派生类只能通过初始化列表初始化直接基类；重名函数内部若只写 area() 会无限递归自身，必须加上 Rect::。'
+          explanation: 'Rect(a, b) 在构造函数初始化列表中初始化直接基类。Cuboid::area 隐藏了基类的同名成员，写 Rect::area() 明确调用底面积函数，避免在 Cuboid::area 中递归调用自身。'
         }
       ]
     },
@@ -234,9 +234,9 @@ int main() {
         {
           id: 'ch07-ex-3',
           title: '随堂补全 · 消除菱形继承二义性的虚继承写法',
-          prompt: '改造中间类 CommDevice 和 SensorDevice，使汇合子类 SmartNode 对象只保留一份唯一 Device 基类子对象。',
+          prompt: 'CommDevice 已虚继承 Device。补全 SensorDevice 的继承说明和 SmartNode 的初始化列表，让 SmartNode 共享同一个 Device 子对象，并用 i 初始化它。',
           codeTemplate: `class Device { public: int id; Device(int i = 0) : id(i) {} };
-class CommDevice : {{blank1}} Device {};
+class CommDevice : public virtual Device {};
 class SensorDevice : {{blank1}} Device {};
 
 class SmartNode : public CommDevice, public SensorDevice {
@@ -253,13 +253,13 @@ public:
             },
             {
               id: 'blank2',
-              placeholder: '最远派生类直接构造虚基类',
+              placeholder: '初始化共享的 Device 子对象',
               answer: 'Device(i)',
-              acceptableAnswers: ['Device( i )'],
-              hint: '由最终汇合子类 SmartNode 直接向虚基类 Device 传递构造参数'
+              acceptableAnswers: ['Device( i )', 'Device{i}'],
+              hint: '在 SmartNode 的初始化列表中直接把 i 传给 Device。'
             }
           ],
-          explanation: 'virtual public 让公共祖先在菱形汇合处合并为唯一子对象；最远派生类直接初始化虚基类避免两边重复构造冲突。'
+          explanation: '从 CommDevice 和 SensorDevice 两条路径虚继承的 Device 在 SmartNode 中是同一个子对象。构造 SmartNode 时，由最派生类 SmartNode 负责初始化 Device。'
         }
       ]
     }

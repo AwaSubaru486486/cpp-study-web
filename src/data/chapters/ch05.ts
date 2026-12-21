@@ -85,11 +85,11 @@ public:
               id: 'blank2',
               placeholder: '解引用当前对象指针',
               answer: '*this',
-              acceptableAnswers: ['* this'],
-              hint: '函数返回类型是 Point2D&，必须对指针 this 解引用'
+              acceptableAnswers: ['* this', '(*this)'],
+              hint: 'this 是指针，对它解引用得到当前对象，供 Point2D& 绑定。'
             }
           ],
-          explanation: '每个非静态成员函数都隐含一个类型为 ClassName* const 的 this 指针；*this 表示调用该函数的对象本身。'
+          explanation: '在这个非 const 成员函数中，this 是指向当前 Point2D 对象的指针，表达式的类型为 Point2D*。this->x 指定成员 x，右侧裸写的 x 指的是同名形参。*this 可绑定到返回类型 Point2D&。'
         }
       ]
     },
@@ -136,7 +136,7 @@ void test() {
         {
           id: 'ch05-ex-2',
           title: '随堂补全 · 用初始化列表初始化 const 学号成员',
-          prompt: '补全 Student 构造函数的初始化列表，在进入函数体前把只读常量成员 code 初始化为 num。',
+          prompt: '用 num 初始化 const 成员 code，用 s 初始化 score，再写出析构函数。',
           codeTemplate: `class Student {
     const int code;
     int score;
@@ -151,8 +151,8 @@ public:
               id: 'blank1',
               placeholder: '成员初始化列表',
               answer: ': code(num), score(s)',
-              acceptableAnswers: [':code(num), score(s)', ': code(num),score(s)', ': code( num ), score( s )'],
-              hint: '在参数列表圆括号后写冒号，依次用 member(arg) 形式初始化成员'
+              acceptableAnswers: [':code(num), score(s)', ': code(num),score(s)', ': code( num ), score( s )', ': code{num}, score{s}', ': code(num), score{s}', ': code{num}, score(s)'],
+              hint: '在参数列表后的冒号处开始，按成员声明顺序写初始化项。'
             },
             {
               id: 'blank2',
@@ -162,7 +162,7 @@ public:
               hint: '波浪线加类名、无参数、无返回值类型'
             }
           ],
-          explanation: 'const 成员只能初始化不能赋值，必须写在构造函数的成员初始化列表 `: code(num)` 中；析构函数签名固定为 `~类名()`。'
+          explanation: '成员初始化先于构造函数体，顺序由成员在类中的声明顺序决定。这里 code 必须用 num 初始化，在构造函数体中给 const 成员赋值会报错。析构函数无返回类型，名称为 ~Student。'
         }
       ]
     },
@@ -242,24 +242,36 @@ int main() {
         {
           id: 'ch05-ex-3',
           title: '随堂补全 · 补全深拷贝构造函数与赋值自检防线',
-          prompt: '补全深拷贝构造函数的形参签名、堆内存独立申请语句，以及赋值运算符防止自赋值毁数据的保护语句。',
-          codeTemplate: `class Buffer {
+          prompt: 'Buffer 独占一个以空字符结尾的字符数组，text 须指向有效的 C 字符串。补全拷贝构造形参、独立数组分配和自赋值检查。',
+          codeTemplate: `#include <cstddef>
+#include <cstring>
+
+class Buffer {
+    std::size_t len;
     char* data;
-    int len;
 public:
-    Buffer({{blank1}} src) {         // 深拷贝构造形参
-        len = src.len;
-        data = {{blank2}};           // 申请独立字符数组内存（留出结束符位）
-        strcpy(data, src.data);
+    explicit Buffer(const char* text)
+        : len(std::strlen(text)), data(new char[len + 1]) {
+        std::strcpy(data, text);
     }
+
+    Buffer({{blank1}} src) {
+        len = src.len;
+        data = {{blank2}};           // len 不含末尾空字符
+        std::strcpy(data, src.data);
+    }
+
     Buffer& operator=(const Buffer& rhs) {
-        {{blank3}} return *this;     // 自赋值防护，直接返回
+        {{blank3}} return *this;
+        char* next = new char[rhs.len + 1];
+        std::strcpy(next, rhs.data);
         delete[] data;
         len = rhs.len;
-        data = new char[len + 1];
-        strcpy(data, rhs.data);
+        data = next;
         return *this;
     }
+
+    ~Buffer() { delete[] data; }
 };`,
           blanks: [
             {
@@ -267,24 +279,24 @@ public:
               placeholder: '拷贝构造常引用形参类型',
               answer: 'const Buffer&',
               acceptableAnswers: ['const Buffer &', 'Buffer const&'],
-              hint: '必须带引用 & 防止无穷递归调用拷贝构造，带 const 支持拷贝常对象与右值'
+              hint: '拷贝构造函数的首个参数应是本类的引用。加 const 可从常对象复制。'
             },
             {
               id: 'blank2',
               placeholder: '动态申请 char 数组',
               answer: 'new char[len + 1]',
-              acceptableAnswers: ['new char[src.len + 1]'],
-              hint: '根据长度 len 申请包含结束符的字符堆空间'
+              acceptableAnswers: ['new char[src.len + 1]', 'new char[1 + len]', 'new char[1 + src.len]'],
+              hint: 'len 是字符串长度，数组还需要一个 char 保存结束符。'
             },
             {
               id: 'blank3',
               placeholder: '自赋值判断条件',
               answer: 'if (this == &rhs)',
-              acceptableAnswers: ['if(this==&rhs)', 'if (this == & rhs)'],
-              hint: '比较当前对象地址 this 是否等于右侧对象地址 &rhs'
+              acceptableAnswers: ['if(this==&rhs)', 'if (this == & rhs)', 'if (&rhs == this)'],
+              hint: '比较 this 和 &rhs。地址相同表示正在给自己赋值。'
             }
           ],
-          explanation: '深拷贝三步曲：const T& 形参 + 申请独立堆内存 + 拷贝内容；赋值重载多一步 if (this == &rhs) 和 delete[] 旧空间。'
+          explanation: '拷贝构造用 const Buffer& 绑定源对象，再为内容和末尾空字符分配独立数组。赋值先检查两侧是否为同一个对象。需要复制时，先申请并填好新数组，再释放旧数组，分配失败也能保留原内容。析构函数释放当前对象持有的数组。'
         }
       ]
     },
@@ -332,7 +344,7 @@ int Counter::count = 0;              // 必须在类外定义并初始化（不�
         {
           id: 'ch05-ex-4',
           title: '随堂补全 · static 成员变量类外定义与常成员函数修饰',
-          prompt: '补全传感器静态总数 activeCount 的类外初始化语句，以及允许常对象调用的只读成员函数后缀。',
+          prompt: '补全 getId 的只读限定符，再在类外定义静态数据成员 activeCount，初值为 0。',
           codeTemplate: `class NodeSensor {
     int id;
 public:
@@ -354,11 +366,11 @@ public:
               id: 'blank2',
               placeholder: '静态成员类外定义',
               answer: 'int NodeSensor::activeCount = 0',
-              acceptableAnswers: ['int NodeSensor::activeCount=0'],
-              hint: '格式为 类型 类名::静态成员名 = 初始值'
+              acceptableAnswers: ['int NodeSensor::activeCount=0', 'int NodeSensor::activeCount{0}', 'int NodeSensor::activeCount = {0}'],
+              hint: '在类外写类型、NodeSensor::activeCount 和初值。'
             }
           ],
-          explanation: '常成员函数把 const 放在函数头末尾；静态成员必须在类外加上类名作用域进行唯一一次存储空间分配与初始化。'
+          explanation: 'getId() 后的 const 允许通过常对象调用它。类内的 static int activeCount 只声明了成员，这里的非 inline 静态成员还需要一个带 NodeSensor:: 限定名的类外定义。示例只统计构造函数执行次数。'
         }
       ]
     }

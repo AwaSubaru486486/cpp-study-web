@@ -9,6 +9,7 @@ import {
   ClipboardCheck,
   FileSpreadsheet,
   FlaskConical,
+  Network,
 } from 'lucide-react';
 import { ExamCountdown } from '../components/common/ExamCountdown';
 import { SegmentedTabs } from '../components/common/SegmentedTabs';
@@ -263,7 +264,7 @@ export function HomePage() {
             <span className="editorial-dot" aria-hidden="true" />
             <span>《测控软件设计基础（C++）》备考</span>
           </span>
-          <span className="editorial-masthead-mid">12 章精读 · 7 实验台 · {TOTAL_QUESTION_COUNT} 题 · {MOCK_PAPER_COUNT} 套四题型模考</span>
+          <span className="editorial-masthead-mid">思维图谱 · 12 章精读 · 7 实验台 · {TOTAL_QUESTION_COUNT} 题 · {MOCK_PAPER_COUNT} 套模考</span>
         </div>
 
         <HeroParticleCanvas />
@@ -290,6 +291,9 @@ export function HomePage() {
               <Link to={resumePath} className="btn-primary">
                 {hasVisitedBefore ? '继续上次进度' : '开始第 1 章精读'}
                 <ArrowRight size={15} />
+              </Link>
+              <Link to="/atlas" className="btn-secondary">
+                <Network size={15} /> 思维图谱
               </Link>
               <Link to="/quiz" className="btn-secondary">
                 <ClipboardCheck size={15} /> 刷题自测

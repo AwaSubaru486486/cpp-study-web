@@ -46,13 +46,11 @@ export const ch10: Chapter = {
       microExercises: [
         {
           id: 'ch10-ex-1',
-          title: '随堂补全 · 串口通信速率与 MSComm 参数解析',
-          prompt: '补全 MSComm 打开 COM3、设置为波特率 115200 无校验 8 数据位 1 停止位的配置语句。',
-          codeTemplate: `m_mscomm.put_CommPort({{blank1}});         // 选中 COM3 端口
-m_mscomm.put_Settings(_T("{{blank2}}")); // 115200 波特率、无校验、8 数据位、1 停止位
-if (!m_mscomm.get_PortOpen()) {
-    m_mscomm.put_PortOpen(TRUE);
-}`,
+          title: '随堂补全 · MSComm 串口配置',
+          prompt: '假定已创建 MSComm 控件，串口当前关闭且 COM3 可用。设置 115200 波特、无校验、8 个数据位、1 个停止位，再打开端口。配置空填写带双引号的字符串。',
+          codeTemplate: `m_mscomm.put_CommPort({{blank1}});
+m_mscomm.put_Settings(_T({{blank2}}));
+m_mscomm.put_PortOpen(TRUE);`,
           blanks: [
             {
               id: 'blank1',
@@ -62,13 +60,13 @@ if (!m_mscomm.get_PortOpen()) {
             },
             {
               id: 'blank2',
-              placeholder: '串口参数配置串',
-              answer: '115200,n,8,1',
-              acceptableAnswers: ['115200,N,8,1', '115200, n, 8, 1'],
-              hint: '参照默认 "9600,n,8,1" 写法把波特率换成 115200'
+              placeholder: '带引号的串口配置字符串',
+              answer: '"115200,n,8,1"',
+              acceptableAnswers: ['"115200,N,8,1"'],
+              hint: '用双引号包住配置。先写 115200，再按顺序用逗号连接无校验、8 数据位和 1 停止位。'
             }
           ],
-          explanation: '串口设置字符串顺序永远为“波特率,校验位(n/o/e),数据位,停止位”；在 115200,N,8,1 下每字节占 10 bit（1 起始+8 数据+1 停止），最大字节吞吐率约 11520 B/s。'
+          explanation: 'MSComm 的 CommPort 用整数指定端口号。Settings 的字符串依次填写波特率、校验、数据位、停止位。8N1 每帧有 1 个起始位、8 个数据位和 1 个停止位。连续发送时，115200 波特的理论上限是 11520 个数据字节每秒。'
         }
       ]
     },
@@ -97,13 +95,13 @@ if (!m_mscomm.get_PortOpen()) {
         {
           id: 'ch10-ex-2',
           title: '随堂补全 · 启动并安全汇合子线程防崩溃',
-          prompt: '创建一个执行 collectTask 函数的子线程并等待其完整结束，防止作用域结束崩溃。',
+          prompt: '启动工作线程执行 collectTask(1)，并在 main 返回前等待它结束。',
           codeTemplate: `void collectTask(int channelId);
 
 int main() {
-    std::thread worker({{blank1}}, 1);   // 传入线程入口函数及参数 1
-    // ... 主线程并行做其他准备 ...
-    worker.{{blank2}};                   // 必须等待子线程完成或显式分离，否则析构崩溃
+    std::thread worker({{blank1}}, 1);
+    // 主线程可在这里并行准备其他工作
+    worker.{{blank2}};
     return 0;
 }`,
           blanks: [
@@ -119,10 +117,10 @@ int main() {
               placeholder: '阻塞等待线程结束调用',
               answer: 'join()',
               acceptableAnswers: ['join( )'],
-              hint: '需要阻塞等子线程完成再退出 main，调用 join()'
+              hint: '对 worker 调用 join()，等待对应线程结束。'
             }
           ],
-          explanation: 'C++11 起 std::thread 析构前若仍是 joinable 状态未处理，会立刻触发 terminate() 崩溃；主线程要等子线程结果必用 join()。'
+          explanation: 'std::thread 接收函数和它的实参。join() 等待工作线程结束，并使 worker 不再处于 joinable 状态。析构仍 joinable 的 std::thread 会调用 std::terminate，即使工作函数已经执行完。'
         }
       ]
     },
@@ -193,22 +191,24 @@ public:
         {
           id: 'ch10-ex-3',
           title: '随堂补全 · 线程池入队保护与条件变量唤醒防线',
-          prompt: '补全线程安全队列入队时的 RAII 自动互斥锁，以及工作线程等待任务时的条件变量谓词判断。',
+          prompt: 'mtx 同时保护任务队列 tasks 和停机标志 stop。补全入队的作用域锁，以及唤醒后允许工作线程继续执行的条件。',
           codeTemplate: `void pushTask(function<void()> job) {
-    {{blank1}} lock(mtx);                    // RAII 自动加解锁
+    {{blank1}} lock(mtx);
     tasks.push(move(job));
     cv.notify_one();
 }
 
-// 工作线程阻塞等待（直到需要停止 stop==true 或队列非空）：
-cv.wait(ulock, [&] { return {{blank2}}; });`,
+// 工作线程中的片段
+unique_lock<mutex> ulock(mtx);
+cv.wait(ulock, [&] { return {{blank2}}; });
+// 返回时仍持锁，可以检查 stop 或取出任务`,
           blanks: [
             {
               id: 'blank1',
               placeholder: '互斥锁守卫类型',
               answer: 'lock_guard<mutex>',
-              acceptableAnswers: ['std::lock_guard<std::mutex>', 'unique_lock<mutex>', 'std::unique_lock<std::mutex>'],
-              hint: '普通作用域自动加解锁优先使用 std::lock_guard<std::mutex>'
+              acceptableAnswers: ['std::lock_guard<std::mutex>', 'unique_lock<mutex>', 'std::unique_lock<std::mutex>', 'lock_guard', 'std::lock_guard', 'unique_lock', 'std::unique_lock'],
+              hint: '选择构造时加锁、析构时解锁的互斥锁包装类型。'
             },
             {
               id: 'blank2',
@@ -218,7 +218,7 @@ cv.wait(ulock, [&] { return {{blank2}}; });`,
               hint: '要么收到停机信号 stop，要么任务队列里还有任务（非空）'
             }
           ],
-          explanation: 'lock_guard<mutex> 保证离开作用域必释放锁；cv.wait 配合条件谓词 stop || !tasks.empty() 可精确拦截系统虚假唤醒。'
+          explanation: '入队时用作用域锁保护 tasks。cv.wait 在阻塞期间通过 ulock 解锁 mtx，唤醒后重新加锁并检查谓词。stop 为真或队列非空时才结束等待，单独一次虚假唤醒无法继续执行。'
         }
       ]
     }

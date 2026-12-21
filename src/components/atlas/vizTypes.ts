@@ -1,0 +1,47 @@
+export type AtlasTrackId = 'memory' | 'object' | 'poly' | 'io-app';
+export type AtlasAccentToken = 'indigo' | 'vermilion' | 'pine' | 'amber';
+export type AtlasVizId =
+  'callback-flow' | 'ctor-chain' | 'const-friend' | 'operator-expand' | 'poly-matrix' | 'file-stream';
+export type AtlasErrorGroupId = 'M1' | 'M2' | 'M3' | 'M4' | 'M5' | 'M6' | 'M7' | 'M8' | 'M9';
+
+export interface AtlasTrackMeta {
+  id: AtlasTrackId;
+  order: number;
+  label: string;
+  shortLabel: string;
+  accent: AtlasAccentToken;
+  summary: string;
+}
+
+export interface AtlasNode {
+  id: string;
+  label: string;
+  trackId: AtlasTrackId;
+  col: 0 | 1 | 2 | 3;
+  chapterIds: string[];
+  summary: string;
+  truth: string;
+  examFocus: string;
+  studyPath: string;
+  quizPath: string;
+  vizId?: AtlasVizId;
+  errorGroups: AtlasErrorGroupId[];
+}
+
+export interface AtlasEdge {
+  from: string;
+  to: string;
+  kind: 'prerequisite' | 'cross-chapter';
+  note: string;
+}
+
+export interface ExamRubricPart {
+  id: string;
+  order: number;
+  label: string;
+  points: number;
+  summary: string;
+  scoringPoints: string[];
+  practicalTip: string;
+  skeletonCode: string;
+}

@@ -7,7 +7,7 @@ export interface NavDirectionState {
   transitionId: number;
 }
 
-const TOP_NAV_PATHS = ['/', '/labs', '/quiz', '/mistakes', '/mock', '/roadmap'] as const;
+const TOP_NAV_PATHS = ['/', '/atlas', '/labs', '/quiz', '/mistakes', '/mock', '/roadmap'] as const;
 export type TopNavPath = (typeof TOP_NAV_PATHS)[number];
 
 export function getTopNavIndex(pathname: string): number | null {

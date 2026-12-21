@@ -75,7 +75,7 @@ cout << *ip;       // 对：强转回具体指针后再解引用`
         {
           id: 'ch01-ex-1',
           title: '随堂补全 · 二级指针与 void* 安全解引用',
-          prompt: '补全下面代码中的两个空，使 p2 指向指针 p1，并通过 void* 指针正确读出整型值 65。',
+          prompt: '让二级指针 p2 指向 p1，再通过 vp 读取 val，使两次输出都为 65。',
           codeTemplate: `int val = 65;
 int* p1 = &val;
 int** p2 = {{blank1}};
@@ -93,11 +93,11 @@ cout << **p2 << " " << *({{blank2}})vp << endl;`,
               id: 'blank2',
               placeholder: '目标指针类型',
               answer: 'int*',
-              acceptableAnswers: ['int *'],
-              hint: '先把 void* 转回指向 int 的指针类型，外层 * 才能解引用'
+              acceptableAnswers: ['int *', 'const int*', 'int const*'],
+              hint: 'vp 指向一个 int 对象。先把它转换为指向 int 的指针，外层 * 才能读值。'
             }
           ],
-          explanation: '二级指针 p2 存放一级指针 p1 的地址（&p1），解引用两次 **p2 得到 val；void* 必须先强制转换为 int* 再通过外层 * 读取 4 字节整型。'
+          explanation: '&p1 的类型是 int**。*p2 得到 p1，再解引用一次得到 val。vp 保存的是 val 的地址，转回 int* 后才能按 int 类型解引用。'
         }
       ]
     },
@@ -154,7 +154,7 @@ int main() {
         {
           id: 'ch01-ex-2',
           title: '随堂补全 · 用引用改写别名同步修改',
-          prompt: '为传感器读数 rawVal 建立引用别名 alias，并通过引用和指针联动将结果更新为 120。',
+          prompt: '把 alias 绑定到 rawVal。第一次用引用把读数翻倍，第二次通过 ptr 把当前读数再翻倍。',
           codeTemplate: `int rawVal = 30;
 {{blank1}} = rawVal;
 int* ptr = &rawVal;
@@ -165,18 +165,18 @@ alias = alias * 2;        // rawVal 变为 60
               id: 'blank1',
               placeholder: '声明整型引用',
               answer: 'int& alias',
-              acceptableAnswers: ['int &alias', 'int & alias'],
-              hint: '在变量名前用 int& 声明引用别名并绑定 rawVal'
+              acceptableAnswers: ['int &alias', 'int & alias', 'decltype(rawVal)& alias', 'auto& alias'],
+              hint: '& 放在类型后的声明中表示引用，初始化时绑定到 rawVal。'
             },
             {
               id: 'blank2',
-              placeholder: '通过指针把当前值乘 2',
+              placeholder: '当前读数的两倍',
               answer: '*ptr * 2',
-              acceptableAnswers: ['2 * *ptr', 'rawVal * 2', 'alias * 2'],
-              hint: '左值 *ptr 读出来也是当前值 60，乘以 2 即得 120'
+              acceptableAnswers: ['2 * *ptr', 'rawVal * 2', 'alias * 2', '2 * rawVal', '2 * alias'],
+              hint: '第二次读取发生在 alias 更新之后，此时 *ptr、alias 和 rawVal 都是 60。'
             }
           ],
-          explanation: 'alias 与 rawVal 绑定同一内存地址，alias *= 2 后 rawVal 变为 60，再通过 *ptr = *ptr * 2 写入同一地址，最终三者同为 120。'
+          explanation: 'alias 和 rawVal 指的是同一个 int 对象，*ptr 也访问这个对象。先写入 60，再写入 120。'
         }
       ]
     },
@@ -241,16 +241,16 @@ int main() {
       microExercises: [
         {
           id: 'ch01-ex-3',
-          title: '随堂补全 · 精准写出只读目标指针与只读自身指针',
-          prompt: '按注释权限要求补全两行指针声明（必须能通过编译并锁死对应权限）。',
+          title: '随堂补全 · 指向 const 的指针与 const 指针',
+          prompt: '给 pRead 选择允许改指向且只读目标的类型，再给 pFixed 选择固定指向且可修改目标的类型。',
           codeTemplate: `int sensorMax = 100;
 const int sensorMin = 0;
 
-// 1. 允许后续改指 sensorMax，但绝不允许通过 pRead 修改值：
+// pRead 可以改指，但不能通过 pRead 写入目标
 {{blank1}} pRead = &sensorMin;
 pRead = &sensorMax;
 
-// 2. 死锁在 sensorMax 上不许换目标，但允许通过 pFixed 修改 sensorMax 的值：
+// pFixed 固定指向 sensorMax，但可以通过它修改 sensorMax
 {{blank2}} pFixed = &sensorMax;
 *pFixed = 120;`,
           blanks: [
@@ -259,17 +259,17 @@ pRead = &sensorMax;
               placeholder: '指向常量的指针类型',
               answer: 'const int*',
               acceptableAnswers: ['const int *', 'int const*', 'int const *'],
-              hint: 'const 放在 * 左侧，锁住解引用目标 *pRead'
+              hint: '让 const 修饰 * 左边的 int，通过 pRead 只能读取目标。'
             },
             {
               id: 'blank2',
               placeholder: '指针常量类型',
               answer: 'int* const',
               acceptableAnswers: ['int *const', 'int * const'],
-              hint: 'const 放在 * 右侧，锁住指针本身的地址不变'
+              hint: '把 const 放在 * 右边，限制指针本身重新赋值。'
             }
           ],
-          explanation: 'const 在 * 左边（const int*）限制不能通过指针改值；const 在 * 右边（int* const）限制指针不能再指向别的变量。'
+          explanation: 'const int* 中 const 修饰 int，限制通过该指针写入目标。int* const 中 const 修饰指针本身，初始化后不能给指针重新赋地址。'
         }
       ]
     }

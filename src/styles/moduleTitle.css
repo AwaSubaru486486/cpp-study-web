@@ -178,3 +178,34 @@
   border-radius: 50%;
   box-shadow: 0 0 0 3px var(--accent-tint);
 }
+
+.mt-atlas-rule {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -7px;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  pointer-events: none;
+}
+
+.mt-atlas-line {
+  flex: 1 1 auto;
+  height: 1.5px;
+  background-color: var(--accent);
+  opacity: 0.55;
+}
+
+.mt-atlas-node {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--accent);
+  flex-shrink: 0;
+}
+
+.mt-atlas-node.is-end {
+  background-color: var(--bg);
+  border: 1.5px solid var(--accent);
+}

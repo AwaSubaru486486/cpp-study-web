@@ -950,6 +950,74 @@
   text-decoration-style: solid;
 }
 
+/* Interactive Workflow Code Block (05 · Tab 3) */
+.av-wf-code .code-card-head {
+  gap: 8px 12px;
+  flex-wrap: wrap;
+}
+
+.code-card-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.code-card-hint {
+  font: 400 11.5px/1.3 var(--sans);
+  color: var(--muted);
+}
+
+.av-wf-sym {
+  display: inline;
+  padding: 0 1.5px;
+  margin: 0;
+  min-height: 0;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  font: inherit;
+  line-height: inherit;
+  color: inherit;
+  vertical-align: baseline;
+  cursor: help;
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in srgb, var(--bp-color, var(--accent)) 62%, transparent);
+  transition:
+    background-color 140ms var(--ease-out),
+    box-shadow 140ms var(--ease-out),
+    text-decoration-color 140ms var(--ease-out);
+}
+
+.av-wf-sym:focus-visible {
+  outline: 2px solid var(--bp-color, var(--accent));
+  outline-offset: 1px;
+}
+
+.av-wf-sym.is-sym-active {
+  background: color-mix(in srgb, var(--bp-color, var(--accent)) 20%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--bp-color, var(--accent)) 42%, transparent);
+  text-decoration-style: solid;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .av-wf-sym:hover {
+    background: color-mix(in srgb, var(--bp-color, var(--accent)) 16%, transparent);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--bp-color, var(--accent)) 34%, transparent);
+    text-decoration-style: solid;
+  }
+}
+
+@media (max-width: 640px) {
+  .code-card-hint {
+    display: none;
+  }
+}
+
 /* VS IntelliSense Quick Info Portal Popover */
 .av-qi-popover {
   box-sizing: border-box;
@@ -1314,6 +1382,9 @@
 :root[data-motion='reduced'] .av-qi-popover {
   animation: none;
 }
+:root[data-motion='reduced'] .av-wf-sym {
+  transition: none;
+}
 @media (prefers-reduced-motion: reduce) {
   .av {
     --av-duration: 0s;
@@ -1339,5 +1410,8 @@
   }
   .av-qi-popover {
     animation: none;
+  }
+  .av-wf-sym {
+    transition: none;
   }
 }

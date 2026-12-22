@@ -11,7 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import { SegmentedTabs } from '../common/SegmentedTabs';
-import { CodeBlock } from '../study';
+import { InteractiveWorkflowCode } from './InteractiveWorkflowCode';
 import {
   ATLAS_FUNCTION_CATEGORIES,
   ATLAS_FUNCTIONS,
@@ -30,6 +30,7 @@ interface ReferenceHandbookSectionProps {
   activeTab: AtlasRefTabId;
   onTabChange: (tab: AtlasRefTabId) => void;
   focusedItemId: string | null;
+  onJumpToRef?: (refItemId: string) => void;
 }
 
 const EXAM_LEVEL_META: Record<AtlasExamLevel, { label: string; cls: string }> = {
@@ -52,6 +53,7 @@ export function ReferenceHandbookSection({
   activeTab,
   onTabChange,
   focusedItemId,
+  onJumpToRef,
 }: ReferenceHandbookSectionProps) {
   const [headerCat, setHeaderCat] = useState<string>('all');
   const [functionCat, setFunctionCat] = useState<string>('all');
@@ -508,10 +510,12 @@ export function ReferenceHandbookSection({
                       </div>
                     </div>
 
-                    <CodeBlock
+                    <InteractiveWorkflowCode
+                      scopeId={item.id}
                       code={item.code}
                       language={item.language}
                       title={item.codeTitle}
+                      onJumpToRef={onJumpToRef}
                     />
 
                     <div className="atlas-link-row">

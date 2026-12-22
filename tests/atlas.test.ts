@@ -162,6 +162,13 @@ describe('思维图谱数据', () => {
       });
       expect(matched.length, part.id).toBeGreaterThanOrEqual(6);
     }
+    for (const wf of ATLAS_WORKFLOWS) {
+      const matched = EXAM_CODE_SYMBOLS.filter((sym) => {
+        if (sym.partIds && !sym.partIds.includes(wf.id)) return false;
+        return wf.code.includes(sym.token);
+      });
+      expect(matched.length, wf.id).toBeGreaterThanOrEqual(8);
+    }
     expect(atlasCodeSymbolsSource).not.toMatch(/(?:19|20)\d{2}[-/.年]|\b(?:0?[1-9]|1[0-2])[-/](?:0?[1-9]|[12]\d|3[01])\b/);
     expect(atlasCodeSymbolsSource).not.toMatch(/用户|历史原话|私人原话|我不熟|我忘了|聊天记录|ChatGPT|GPT/i);
     expect(atlasCodeSymbolsSource).not.toMatch(/&(?:lt|gt|amp|quot|apos|#\d+|#x[\da-f]+);/i);

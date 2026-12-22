@@ -812,6 +812,7 @@ export function AtlasPage() {
             setSearchParams(next, { replace: true });
           }}
           focusedItemId={focusedRefItemId}
+          onJumpToRef={handleJumpToRef}
         />
       </section>
     </main>

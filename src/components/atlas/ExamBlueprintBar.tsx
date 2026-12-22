@@ -1,13 +1,18 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { createPortal } from 'react-dom';
-import { ArrowRight, Check, Copy, X } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Check, Copy } from 'lucide-react';
 import { EXAM_CODE_SYMBOLS } from '../../data/atlasCodeSymbols';
+import {
+  QuickInfoPopover,
+  findSymbolsForScope,
+  isInsideStringLiteral,
+  matchesWithBoundary,
+  useQuickInfoPopover,
+} from './QuickInfoPopover';
 import type {
   AtlasAccentToken,
   ExamCodeRoleGroup,
   ExamCodeSymbolInfo,
   ExamRubricPart,
-  ExamSymbolKind,
 } from './vizTypes';
 
 interface Props {
@@ -23,14 +28,6 @@ const CIRCLED_NUM = {
   3: '③',
 } as const;
 
-const SYMBOL_KIND_LABEL: Record<ExamSymbolKind, string> = {
-  function: '函数',
-  type: '类 / 结构体',
-  object: '对象 / 变量',
-  member: '成员 / 字段',
-  const: '常量 / 模式',
-};
-
 type HighlightKind = 'role' | 'param' | 'symbol' | 'comment';
 
 interface SpanMatch {
@@ -41,57 +38,8 @@ interface SpanMatch {
   symbol?: ExamCodeSymbolInfo;
 }
 
-interface ActivePopover {
-  symbol: ExamCodeSymbolInfo;
-  anchorEl: HTMLElement;
-  pinned: boolean;
-}
-
 function accentVarClass(accent: AtlasAccentToken): string {
   return `av-bp-accent-${accent}`;
-}
-
-function isWordChar(ch: string | undefined): boolean {
-  return ch !== undefined && /[A-Za-z0-9_]/.test(ch);
-}
-
-function matchesWithBoundary(line: string, idx: number, token: string): boolean {
-  const startNeedsBoundary = isWordChar(token[0]);
-  const endNeedsBoundary = isWordChar(token[token.length - 1]);
-  if (startNeedsBoundary && isWordChar(line[idx - 1])) return false;
-  if (endNeedsBoundary && isWordChar(line[idx + token.length])) return false;
-  return true;
-}
-
-function findApplicableSymbols(partId: string): Map<string, ExamCodeSymbolInfo> {
-  const map = new Map<string, ExamCodeSymbolInfo>();
-  for (const sym of EXAM_CODE_SYMBOLS) {
-    if (sym.partIds && !sym.partIds.includes(partId)) continue;
-    const existing = map.get(sym.token);
-    if (!existing) {
-      map.set(sym.token, sym);
-    } else if (!existing.partIds && sym.partIds) {
-      map.set(sym.token, sym);
-    }
-  }
-  return map;
-}
-
-function isInsideStringLiteral(line: string, index: number): boolean {
-  let quote: string | null = null;
-  for (let i = 0; i < index; i++) {
-    const ch = line[i];
-    if (ch === '\\' && quote) {
-      i++;
-      continue;
-    }
-    if (quote) {
-      if (ch === quote) quote = null;
-    } else if (ch === '"' || ch === "'") {
-      quote = ch;
-    }
-  }
-  return quote !== null;
 }
 
 function findNonOverlappingSpans(
@@ -155,7 +103,6 @@ function findNonOverlappingSpans(
     }
   }
 
-  // Prefer longest match first; on ties: role > param > symbol
   const priority = (k: HighlightKind) => (k === 'role' ? 3 : k === 'param' ? 2 : k === 'symbol' ? 1 : 0);
   candidates.sort((a, b) => {
     const lenDiff = b.end - b.start - (a.end - a.start);
@@ -197,130 +144,38 @@ export function ExamBlueprintBar({ parts, activePartId, onSelectPart, onJumpToRe
   const [pinnedPoint, setPinnedPoint] = useState<number | null>(null);
   const [hoveredPoint, setHoveredPoint] = useState<number | null>(null);
   const [copied, setCopied] = useState(false);
-  const [popover, setPopover] = useState<ActivePopover | null>(null);
-  const [popPos, setPopPos] = useState<{ top: number; left: number; place: 'above' | 'below' } | null>(null);
-
   const copyTimerRef = useRef<number | null>(null);
-  const closeTimerRef = useRef<number | null>(null);
-  const popoverRef = useRef<HTMLDivElement | null>(null);
+
+  const {
+    popover,
+    clearCloseTimer,
+    scheduleClose,
+    closeNow,
+    handleHover,
+    handleClick,
+  } = useQuickInfoPopover();
 
   const ordered = useMemo(() => [...parts].sort((a, b) => a.order - b.order), [parts]);
   const current = ordered.find((p) => p.id === (activePartId ?? id)) ?? ordered[0];
   const focusedPoint = hoveredPoint ?? pinnedPoint;
 
   const symbolMap = useMemo(
-    () => (current ? findApplicableSymbols(current.id) : new Map<string, ExamCodeSymbolInfo>()),
+    () => (current ? findSymbolsForScope(current.id, EXAM_CODE_SYMBOLS) : new Map<string, ExamCodeSymbolInfo>()),
     [current],
   );
-
-  const clearCloseTimer = useCallback(() => {
-    if (closeTimerRef.current !== null) {
-      window.clearTimeout(closeTimerRef.current);
-      closeTimerRef.current = null;
-    }
-  }, []);
-
-  const scheduleClosePopover = useCallback(() => {
-    clearCloseTimer();
-    closeTimerRef.current = window.setTimeout(() => {
-      setPopover((prev) => (prev?.pinned ? prev : null));
-      closeTimerRef.current = null;
-    }, 140);
-  }, [clearCloseTimer]);
-
-  const closePopoverNow = useCallback(() => {
-    clearCloseTimer();
-    setPopover(null);
-  }, [clearCloseTimer]);
 
   useEffect(() => {
     setPinnedPoint(null);
     setHoveredPoint(null);
     setCopied(false);
-    closePopoverNow();
-  }, [current?.id, closePopoverNow]);
+    closeNow();
+  }, [current?.id, closeNow]);
 
   useEffect(() => {
     return () => {
       if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
-      clearCloseTimer();
     };
-  }, [clearCloseTimer]);
-
-  // Dismiss popover on Escape, outside pointerdown, or scroll/resize
-  useEffect(() => {
-    if (!popover) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        const anchor = popover.anchorEl;
-        closePopoverNow();
-        anchor?.focus?.();
-      }
-    };
-    const onPointerDown = (e: PointerEvent) => {
-      const target = e.target as Node | null;
-      if (!target) return;
-      if (popoverRef.current?.contains(target)) return;
-      if (popover.anchorEl.contains(target)) return;
-      closePopoverNow();
-    };
-    const onScrollOrResize = (e: Event) => {
-      if (e.type === 'scroll' && popoverRef.current?.contains(e.target as Node)) return;
-      closePopoverNow();
-    };
-
-    window.addEventListener('keydown', onKeyDown);
-    window.addEventListener('pointerdown', onPointerDown);
-    window.addEventListener('scroll', onScrollOrResize, true);
-    window.addEventListener('resize', onScrollOrResize);
-    return () => {
-      window.removeEventListener('keydown', onKeyDown);
-      window.removeEventListener('pointerdown', onPointerDown);
-      window.removeEventListener('scroll', onScrollOrResize, true);
-      window.removeEventListener('resize', onScrollOrResize);
-    };
-  }, [popover, closePopoverNow]);
-
-  // Viewport-clamped smart placement (prefers staying clear of sticky topbar/TOC)
-  const updatePopoverPosition = useCallback(() => {
-    if (!popover || !popoverRef.current) return;
-    const anchorRect = popover.anchorEl.getBoundingClientRect();
-    const vw = Math.min(window.innerWidth, document.documentElement.clientWidth || window.innerWidth);
-    const vh = window.innerHeight;
-    const margin = 12;
-    const gap = 8;
-
-    const topObstacleEl = document.querySelector('.atlas-toc') ?? document.querySelector('.topbar');
-    const obstacleBottom = topObstacleEl ? Math.max(margin, topObstacleEl.getBoundingClientRect().bottom + 8) : margin + 52;
-
-    const width = Math.min(popoverRef.current.offsetWidth || 360, vw - margin * 2);
-    const height = popoverRef.current.offsetHeight || 180;
-
-    let place: 'above' | 'below' = 'below';
-    let top = anchorRect.bottom + gap;
-    if (top + height > vh - margin) {
-      const aboveTop = anchorRect.top - height - gap;
-      if (aboveTop >= obstacleBottom || anchorRect.top - obstacleBottom > vh - anchorRect.bottom) {
-        place = 'above';
-        top = Math.max(margin, aboveTop);
-      } else {
-        top = Math.max(margin, vh - height - margin);
-      }
-    }
-
-    const centeredLeft = anchorRect.left + anchorRect.width / 2 - width / 2;
-    const left = Math.max(margin, Math.min(vw - width - margin, centeredLeft));
-
-    setPopPos({ top: Math.round(top), left: Math.round(left), place });
-  }, [popover]);
-
-  useLayoutEffect(() => {
-    if (!popover) {
-      setPopPos(null);
-      return;
-    }
-    updatePopoverPosition();
-  }, [popover, updatePopoverPosition]);
+  }, []);
 
   if (!current) return null;
 
@@ -361,25 +216,6 @@ export function ExamBlueprintBar({ parts, activePartId, onSelectPart, onJumpToRe
     }
   };
 
-  const handleSymHover = (symbol: ExamCodeSymbolInfo, el: HTMLElement) => {
-    clearCloseTimer();
-    setPopover((prev) => {
-      if (prev?.pinned && prev.symbol.id !== symbol.id) return prev;
-      if (prev?.pinned && prev.anchorEl === el) return prev;
-      return { symbol, anchorEl: el, pinned: false };
-    });
-  };
-
-  const handleSymClick = (symbol: ExamCodeSymbolInfo, el: HTMLElement) => {
-    clearCloseTimer();
-    setPopover((prev) => {
-      if (prev?.pinned && prev.anchorEl === el && prev.symbol.id === symbol.id) {
-        return null;
-      }
-      return { symbol, anchorEl: el, pinned: true };
-    });
-  };
-
   const renderLine = (line: string, lineIdx: number, roleGroup: ExamCodeRoleGroup | undefined): ReactNode => {
     if (!line.length) return ' ';
     const spans = findNonOverlappingSpans(line, roleGroup, paramTokens, symbolMap);
@@ -412,11 +248,11 @@ export function ExamBlueprintBar({ parts, activePartId, onSelectPart, onJumpToRe
             className={classes.join(' ')}
             aria-haspopup="dialog"
             aria-expanded={isSymActive && popover?.pinned ? true : undefined}
-            onMouseEnter={(e) => handleSymHover(span.symbol!, e.currentTarget)}
-            onMouseLeave={scheduleClosePopover}
+            onMouseEnter={(e) => handleHover(span.symbol!, e.currentTarget)}
+            onMouseLeave={scheduleClose}
             onClick={(e) => {
               e.stopPropagation();
-              handleSymClick(span.symbol!, e.currentTarget);
+              handleClick(span.symbol!, e.currentTarget);
             }}
           >
             {text}
@@ -614,83 +450,13 @@ export function ExamBlueprintBar({ parts, activePartId, onSelectPart, onJumpToRe
         </div>
       </div>
 
-      {popover &&
-        typeof document !== 'undefined' &&
-        createPortal(
-          <div
-            ref={popoverRef}
-            role="dialog"
-            aria-label={`${popover.symbol.token} 符号说明`}
-            className={`av-qi-popover av-bp-accent-${popover.symbol.accent}${popover.pinned ? ' is-pinned' : ''}`}
-            data-place={popPos?.place ?? 'above'}
-            style={{
-              top: popPos?.top ?? -9999,
-              left: popPos?.left ?? -9999,
-              visibility: popPos ? 'visible' : 'hidden',
-            }}
-            onMouseEnter={clearCloseTimer}
-            onMouseLeave={scheduleClosePopover}
-          >
-            <div className="av-qi-head">
-              <div className="av-qi-head-meta">
-                <span className="av-qi-kind">{SYMBOL_KIND_LABEL[popover.symbol.kind]}</span>
-                <span className="av-qi-owner">{popover.symbol.owner}</span>
-              </div>
-              {popover.pinned && (
-                <button
-                  type="button"
-                  className="av-qi-close"
-                  aria-label="关闭符号提示"
-                  onClick={closePopoverNow}
-                >
-                  <X size={13} aria-hidden="true" />
-                </button>
-              )}
-            </div>
-
-            <div className="av-qi-sig">{popover.symbol.signature}</div>
-            <p className="av-qi-summary">{popover.symbol.summary}</p>
-
-            {popover.symbol.details && popover.symbol.details.length > 0 && (
-              <dl className="av-qi-details">
-                {popover.symbol.details.map((d) => (
-                  <div key={d.name} className="av-qi-detail-row">
-                    <dt>
-                      <span className="av-qi-param-name">{d.name}</span>
-                      <span className="av-qi-param-type">{d.type}</span>
-                    </dt>
-                    <dd>{d.note}</dd>
-                  </div>
-                ))}
-              </dl>
-            )}
-
-            {(popover.symbol.examTip || (popover.symbol.refItemId && onJumpToRef)) && (
-              <div className="av-qi-foot">
-                {popover.symbol.examTip && (
-                  <p className="av-qi-tip">
-                    <strong>考场提示：</strong>
-                    {popover.symbol.examTip}
-                  </p>
-                )}
-                {popover.symbol.refItemId && onJumpToRef && (
-                  <button
-                    type="button"
-                    className="av-qi-jump"
-                    onClick={() => {
-                      const target = popover.symbol.refItemId!;
-                      closePopoverNow();
-                      onJumpToRef(target);
-                    }}
-                  >
-                    查看 05 速查 <ArrowRight size={12} aria-hidden="true" />
-                  </button>
-                )}
-              </div>
-            )}
-          </div>,
-          document.body,
-        )}
+      <QuickInfoPopover
+        popover={popover}
+        onMouseEnter={clearCloseTimer}
+        onMouseLeave={scheduleClose}
+        onClose={closeNow}
+        onJumpToRef={onJumpToRef}
+      />
     </div>
   );
 }

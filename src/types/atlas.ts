@@ -83,6 +83,14 @@ export interface AtlasContrastCard {
   vizId?: AtlasVizId;
 }
 
+export interface ExamCodeRoleGroup {
+  pointIndex: 1 | 2 | 3;
+  label: string;
+  accent: AtlasAccentToken;
+  lines: number[];
+  keyTokens: string[];
+}
+
 export interface ExamRubricPart {
   id: string;
   order: number;
@@ -92,6 +100,8 @@ export interface ExamRubricPart {
   scoringPoints: string[];
   practicalTip: string;
   skeletonCode: string;
+  codeGroups?: ExamCodeRoleGroup[];
+  paramTokens?: string[];
 }
 
 export interface ExamStrategyCard {

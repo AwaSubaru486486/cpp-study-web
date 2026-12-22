@@ -1082,6 +1082,30 @@ void onSample(const Sample& s, const Monitor& monitor) {
     showStatistics();
     showAlarm(monitor.isAlarm(s));
 }`,
+    codeGroups: [
+      {
+        pointIndex: 1,
+        label: '实时画面与刷新',
+        accent: 'indigo',
+        lines: [2, 5, 6],
+        keyTokens: ['实时区', 'onSample', 'updateCurve'],
+      },
+      {
+        pointIndex: 2,
+        label: '状态栏与启停控件',
+        accent: 'vermilion',
+        lines: [1],
+        keyTokens: ['[启动]', '[停止]', '状态：已连接/已断开'],
+      },
+      {
+        pointIndex: 3,
+        label: '统计分析与越限预警',
+        accent: 'pine',
+        lines: [3, 4, 7, 8],
+        keyTokens: ['统计区', '预警区', 'showStatistics', 'showAlarm', 'monitor.isAlarm'],
+      },
+    ],
+    paramTokens: ['温度曲线', '（℃）', '红色提示'],
   },
   {
     id: 'cpp-class-design',
@@ -1107,6 +1131,30 @@ public:
     explicit Monitor(double limit) : limit_(limit) {}
     bool isAlarm(const Sample& s) const { return s.value() > limit_; }
 };`,
+    codeGroups: [
+      {
+        pointIndex: 1,
+        label: '数据类 Sample 封装',
+        accent: 'indigo',
+        lines: [1, 2, 3, 4, 5, 6],
+        keyTokens: ['class Sample', 'explicit Sample', 'value() const'],
+      },
+      {
+        pointIndex: 2,
+        label: '业务类 Monitor 构造',
+        accent: 'vermilion',
+        lines: [7, 8, 9, 10, 12],
+        keyTokens: ['class Monitor', 'explicit Monitor'],
+      },
+      {
+        pointIndex: 3,
+        label: '类间协作与告警判定',
+        accent: 'pine',
+        lines: [11],
+        keyTokens: ['isAlarm', 'const Sample& s', 's.value() > limit_'],
+      },
+    ],
+    paramTokens: ['value_', 'limit_', 'public:', ': value_(value)', ': limit_(limit)'],
   },
   {
     id: 'tcp-socket',
@@ -1138,6 +1186,30 @@ while ((n = recv(client, chunk, sizeof chunk, 0)) > 0) {
 closesocket(client);
 closesocket(server);
 WSACleanup();`,
+    codeGroups: [
+      {
+        pointIndex: 1,
+        label: '建连监听四步曲',
+        accent: 'indigo',
+        lines: [1, 2, 3, 4, 5, 6, 7, 8, 9],
+        keyTokens: ['WSAStartup', 'socket', 'bind', 'listen', 'accept', 'SOCKET client'],
+      },
+      {
+        pointIndex: 2,
+        label: '连接套接字循环收包',
+        accent: 'vermilion',
+        lines: [10, 11, 12, 13, 14],
+        keyTokens: ['recv(client', 'appendAndParseLines'],
+      },
+      {
+        pointIndex: 3,
+        label: '退出路径与资源关闭',
+        accent: 'pine',
+        lines: [15, 16, 17, 18],
+        keyTokens: ['n == 0', 'SOCKET_ERROR', 'closesocket(client)', 'closesocket(server)', 'WSACleanup()'],
+      },
+    ],
+    paramTokens: ['AF_INET', 'SOCK_STREAM', 'IPPROTO_TCP', 'htonl(INADDR_ANY)', 'htons(9000)', 'SOMAXCONN'],
   },
   {
     id: 'file-analysis',
@@ -1153,7 +1225,7 @@ WSACleanup();`,
     practicalTip: '用两个相邻且均有数据的窗口说明趋势，给出横平判定所用容差。',
     skeletonCode: `std::ofstream out("samples.txt", std::ios::app);
 if (!out) return false;
-out << timestamp << ' ' << deviceId << ' ' << value << '\n';
+out << timestamp << ' ' << deviceId << ' ' << value << '\\n';
 out.close();
 if (!out) return false;
 
@@ -1167,6 +1239,30 @@ while (std::getline(in, line)) {
 in.close();
 // 空窗不给趋势；否则计算两窗均值并以差值与容差判断升降
 publishWindowStatistics();`,
+    codeGroups: [
+      {
+        pointIndex: 1,
+        label: '打开写入与状态检查',
+        accent: 'indigo',
+        lines: [1, 2, 3, 4, 5],
+        keyTokens: ['std::ofstream', 'if (!out)', 'out.close()'],
+      },
+      {
+        pointIndex: 2,
+        label: '逐行读取与记录解析',
+        accent: 'vermilion',
+        lines: [7, 8, 9, 10, 11, 12, 13, 14],
+        keyTokens: ['std::ifstream', 'if (!in)', 'std::getline', 'accumulateValidRecord', 'in.close()'],
+      },
+      {
+        pointIndex: 3,
+        label: '窗口均值与趋势判定',
+        accent: 'pine',
+        lines: [15, 16],
+        keyTokens: ['两窗均值', '差值与容差', 'publishWindowStatistics()'],
+      },
+    ],
+    paramTokens: ['"samples.txt"', 'std::ios::app', 'timestamp', 'deviceId', 'value'],
   },
   {
     id: 'main-test',
@@ -1188,6 +1284,30 @@ publishWindowStatistics();`,
     stopMonitoring();
     return 0;
 }`,
+    codeGroups: [
+      {
+        pointIndex: 1,
+        label: '构造对象与初始化检查',
+        accent: 'indigo',
+        lines: [2, 3],
+        keyTokens: ['Monitor monitor', 'startMonitoring(monitor)'],
+      },
+      {
+        pointIndex: 2,
+        label: '代入样本核对日志告警',
+        accent: 'vermilion',
+        lines: [4, 5],
+        keyTokens: ['runSampleTest', 'verifyLogAndDisplay()'],
+      },
+      {
+        pointIndex: 3,
+        label: '有序停止与资源收尾',
+        accent: 'pine',
+        lines: [6, 7],
+        keyTokens: ['stopMonitoring()', 'return 0'],
+      },
+    ],
+    paramTokens: ['30.0', '{24.0, 32.0}', '均值 28.0'],
   },
 ];
 

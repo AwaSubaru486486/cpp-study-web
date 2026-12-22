@@ -107,6 +107,40 @@ describe('思维图谱数据', () => {
     expect(EXAM_STRATEGY_CARDS.map(({ pointsLabel }) => pointsLabel)).toEqual(['20 分', '30 分', '20 分', '30 分']);
   });
 
+  it('综合题五个部分均配齐三色分组、无重叠行号与有效关键词', () => {
+    for (const part of EXAM_RUBRIC_PARTS) {
+      expect(part.skeletonCode.includes('\0'), part.id).toBe(false);
+      expect(part.codeGroups, part.id).toHaveLength(3);
+      const groups = part.codeGroups!;
+      expect(groups.map((g) => g.pointIndex), part.id).toEqual([1, 2, 3]);
+      expect(new Set(groups.map((g) => g.accent)), part.id).toEqual(new Set(['indigo', 'vermilion', 'pine']));
+
+      const lines = part.skeletonCode.split('\n');
+      const seenLines = new Set<number>();
+      for (const group of groups) {
+        expect(group.label.trim(), `${part.id}-${group.pointIndex}`).not.toBe('');
+        expect(group.lines.length, `${part.id}-${group.pointIndex}`).toBeGreaterThan(0);
+        for (const ln of group.lines) {
+          expect(ln, `${part.id} line ${ln}`).toBeGreaterThanOrEqual(1);
+          expect(ln, `${part.id} line ${ln}`).toBeLessThanOrEqual(lines.length);
+          expect(seenLines.has(ln), `${part.id} duplicate line ${ln}`).toBe(false);
+          seenLines.add(ln);
+        }
+        const groupText = group.lines.map((ln) => lines[ln - 1]).join('\n');
+        for (const tok of group.keyTokens) {
+          expect(groupText.includes(tok), `${part.id} missing keyToken "${tok}"`).toBe(true);
+        }
+      }
+
+      for (const tok of part.paramTokens ?? []) {
+        expect(part.skeletonCode.includes(tok), `${part.id} missing paramToken "${tok}"`).toBe(true);
+      }
+    }
+
+    const filePart = EXAM_RUBRIC_PARTS.find((p) => p.id === 'file-analysis');
+    expect(filePart?.skeletonCode.includes("'\\n'")).toBe(true);
+  });
+
   it('全量源码无个人日期、私人表述或 HTML 实体', () => {
     expect(atlasSource).not.toMatch(/(?:19|20)\d{2}[-/.年]|\b(?:0?[1-9]|1[0-2])[-/](?:0?[1-9]|[12]\d|3[01])\b/);
     expect(atlasSource).not.toMatch(/用户|历史原话|私人原话|我不熟|我忘了|聊天记录|ChatGPT|GPT/i);

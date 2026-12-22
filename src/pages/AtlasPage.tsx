@@ -690,7 +690,7 @@ export function AtlasPage() {
             <p className="editorial-kicker mono-num">EXAM STRATEGY · 把每一行代码写进采分点</p>
             <h2 className="atlas-sec-title">期末得分骨架与考场实战心法</h2>
             <p className="atlas-sec-lede">
-              结合教师公布的 30 分综合题真实评分分布与答题建议：设计题用完整类拿稳结构分，综合题分小问绝不留空，只写核心解题逻辑，让 `main` 清晰串联调用顺序。
+              结合教师公布的 30 分综合题真实评分分布与答题建议：设计题用完整类拿稳结构分，综合题分小问绝不留空，只写核心解题逻辑，让 <code className="atlas-inline-code">main</code> 清晰串联调用顺序。
             </p>
           </div>
         </div>

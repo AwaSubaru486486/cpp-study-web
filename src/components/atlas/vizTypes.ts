@@ -35,6 +35,28 @@ export interface AtlasEdge {
   note: string;
 }
 
+export type ExamSymbolKind = 'function' | 'type' | 'object' | 'member' | 'const';
+
+export interface ExamSymbolParam {
+  name: string;
+  type: string;
+  note: string;
+}
+
+export interface ExamCodeSymbolInfo {
+  id: string;
+  token: string;
+  partIds?: string[];
+  kind: ExamSymbolKind;
+  accent: AtlasAccentToken;
+  owner: string;
+  signature: string;
+  summary: string;
+  details?: ExamSymbolParam[];
+  examTip?: string;
+  refItemId?: string;
+}
+
 export interface ExamCodeRoleGroup {
   pointIndex: 1 | 2 | 3;
   label: string;

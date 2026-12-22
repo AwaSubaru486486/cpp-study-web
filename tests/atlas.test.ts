@@ -14,6 +14,8 @@ import {
   ATLAS_WORKFLOWS,
 } from '../src/data/atlasReference';
 import atlasReferenceSource from '../src/data/atlasReference.ts?raw';
+import { EXAM_CODE_SYMBOLS } from '../src/data/atlasCodeSymbols';
+import atlasCodeSymbolsSource from '../src/data/atlasCodeSymbols.ts?raw';
 import { searchCourseContent } from '../src/data/searchContent';
 import { QUESTION_IDS_BY_CHAPTER, VALID_QUESTION_ID_SET } from '../src/data/questionCatalog';
 import type { ChapterId } from '../src/types';
@@ -139,6 +141,31 @@ describe('思维图谱数据', () => {
 
     const filePart = EXAM_RUBRIC_PARTS.find((p) => p.id === 'file-analysis');
     expect(filePart?.skeletonCode.includes("'\\n'")).toBe(true);
+  });
+
+  it('VS Quick Info 符号词典覆盖全部五个部分，引用合法且无禁词与日期', () => {
+    expect(new Set(EXAM_CODE_SYMBOLS.map((s) => s.id)).size).toBe(EXAM_CODE_SYMBOLS.length);
+    const validRefIds = new Set(
+      [...ATLAS_HEADERS, ...ATLAS_FUNCTIONS, ...ATLAS_WORKFLOWS].map((x) => x.id),
+    );
+    for (const sym of EXAM_CODE_SYMBOLS) {
+      expect(sym.signature.trim(), sym.id).not.toBe('');
+      expect(sym.owner.trim(), sym.id).not.toBe('');
+      if (sym.refItemId) {
+        expect(validRefIds.has(sym.refItemId), `${sym.id} -> ${sym.refItemId}`).toBe(true);
+      }
+    }
+    for (const part of EXAM_RUBRIC_PARTS) {
+      const matched = EXAM_CODE_SYMBOLS.filter((sym) => {
+        if (sym.partIds && !sym.partIds.includes(part.id)) return false;
+        return part.skeletonCode.includes(sym.token);
+      });
+      expect(matched.length, part.id).toBeGreaterThanOrEqual(6);
+    }
+    expect(atlasCodeSymbolsSource).not.toMatch(/(?:19|20)\d{2}[-/.年]|\b(?:0?[1-9]|1[0-2])[-/](?:0?[1-9]|[12]\d|3[01])\b/);
+    expect(atlasCodeSymbolsSource).not.toMatch(/用户|历史原话|私人原话|我不熟|我忘了|聊天记录|ChatGPT|GPT/i);
+    expect(atlasCodeSymbolsSource).not.toMatch(/&(?:lt|gt|amp|quot|apos|#\d+|#x[\da-f]+);/i);
+    expect(atlasCodeSymbolsSource).not.toMatch(/值得注意的是|一般来说|通常情况下|某种程度上|从严格意义上讲|并非绝对|视具体情况而定/);
   });
 
   it('全量源码无个人日期、私人表述或 HTML 实体', () => {

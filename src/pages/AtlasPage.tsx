@@ -292,6 +292,16 @@ export function AtlasPage() {
     scrollToEl(vizRef.current);
   };
 
+  const handleJumpToRef = (refItemId: string) => {
+    const nextTab = inferRefTab(null, refItemId);
+    setActiveRefTab(nextTab);
+    setFocusedRefItemId(refItemId);
+    const next = new URLSearchParams(searchParams);
+    next.set('ref', nextTab);
+    next.set('refItem', refItemId);
+    setSearchParams(next, { replace: true });
+  };
+
   const handleSelectGroup = (group: AtlasErrorGroupId | 'all') => {
     const next = new URLSearchParams(searchParams);
     next.delete('card');
@@ -696,7 +706,7 @@ export function AtlasPage() {
         </div>
 
         <div className="atlas-surface-panel">
-          <ExamBlueprintBar parts={EXAM_RUBRIC_PARTS} />
+          <ExamBlueprintBar parts={EXAM_RUBRIC_PARTS} onJumpToRef={handleJumpToRef} />
         </div>
 
         <h3 className="atlas-subhead">
